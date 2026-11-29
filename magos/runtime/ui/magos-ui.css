@@ -1,0 +1,33 @@
+/* MAGOS UI v0.1 — opt-in, locally owned, no external dependencies. */
+.mg-ui {
+  --mg-bg:#0b1712; --mg-surface:#12251c; --mg-border:#41634f;
+  --mg-text:#eaf4ec; --mg-muted:#a9c1b0; --mg-accent:#bde58e;
+  --mg-on-accent:#102215; --mg-focus:#bde58e;
+  --mg-space-1:.25rem; --mg-space-2:.5rem; --mg-space-3:.75rem; --mg-space-4:1rem; --mg-space-6:1.5rem;
+  --mg-radius:12px; --mg-duration:140ms;
+  color-scheme:dark; color:var(--mg-text); background:var(--mg-bg);
+  font:15px/1.5 system-ui,sans-serif;
+}
+.mg-ui[data-theme="light"] {color-scheme:light;--mg-bg:#f5f8f5;--mg-surface:#fff;--mg-border:#71877a;--mg-text:#14291c;--mg-muted:#41594a;--mg-accent:#245e37;--mg-on-accent:#fff;--mg-focus:#245e37}
+.mg-ui *, .mg-ui *::before,.mg-ui *::after {box-sizing:border-box}
+.mg-ui .mg-container {max-width:90rem;margin:auto;padding:clamp(1rem,3vw,2rem)}
+.mg-ui .mg-stack {display:grid;gap:var(--mg-space-4);min-width:0}
+.mg-ui .mg-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--mg-space-4)}
+.mg-ui .mg-card {padding:var(--mg-space-6);border:1px solid var(--mg-border);border-radius:var(--mg-radius);background:var(--mg-surface);min-width:0;overflow-wrap:anywhere}
+.mg-ui .mg-card h2,.mg-ui .mg-card h3 {margin:0 0 var(--mg-space-2)}
+.mg-ui .mg-muted {color:var(--mg-muted)}
+.mg-ui .mg-actions {display:flex;flex-wrap:wrap;gap:var(--mg-space-2)}
+.mg-ui .mg-button {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem 1rem;border:1px solid transparent;border-radius:8px;background:var(--mg-accent);color:var(--mg-on-accent);font:inherit;font-weight:650;cursor:pointer;transition:filter var(--mg-duration) ease}
+.mg-ui .mg-button--secondary {background:var(--mg-surface);color:var(--mg-text);border-color:var(--mg-border)}
+.mg-ui .mg-button:hover:not(:disabled) {filter:brightness(.92)}
+.mg-ui .mg-button:disabled {opacity:.55;cursor:not-allowed}
+.mg-ui :is(button,input,select,a,summary):focus-visible {outline:2px solid var(--mg-focus);outline-offset:3px}
+.mg-ui .mg-field {display:grid;gap:var(--mg-space-2)}
+.mg-ui .mg-input {width:100%;min-width:0;min-height:44px;padding:.6rem .75rem;font:inherit;color:var(--mg-text);background:var(--mg-surface);border:1px solid var(--mg-border);border-radius:8px}
+.mg-ui .mg-status {display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .65rem;border:1px solid var(--mg-border);border-radius:999px;font-size:.85rem;font-weight:650;max-width:100%;overflow-wrap:anywhere}
+.mg-ui .mg-table-wrap {overflow:auto;max-width:100%}
+.mg-ui .mg-table {width:100%;border-collapse:collapse;min-width:25rem;text-align:left}
+.mg-ui .mg-table :is(th,td) {padding:.75rem;border-bottom:1px solid var(--mg-border);vertical-align:top}
+.mg-ui .mg-table th {color:var(--mg-muted);font-size:.85rem}
+.mg-ui [hidden] {display:none!important}
+@media(prefers-reduced-motion:reduce){.mg-ui .mg-button{transition:none}}
