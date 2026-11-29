@@ -2,12 +2,17 @@
 
 > **Authoritative current index.** Read this file **first**, then [MAGOS-STATUS.md](MAGOS-STATUS.md) for append-only engineering history, the relevant subsystem runbook, source code, CI, and live sources. Previous decisions stay discoverable. A historic claim never overrides newer verified source evidence. Never claim deployment or customer transaction acceptance from a GitHub merge.
 
-**As-of:** 2026-11-26 (Africa/Johannesburg); authoritative snapshot immediately below.
+**As-of:** 2026-11-29 (Africa/Johannesburg); authoritative snapshot immediately below.
 **System:** MAGOS — the existing whole-business Myriad Green operating system, not a new product or collection of renamed agents.  
 **Repository:** [jacquesmit/myriad-green](https://github.com/jacquesmit/myriad-green)  
-**Production:** `https://runtime.myriadgreen.co.za` — owner-terminal verified release `e563f3918291f1130a89785d17d47ca281813dd6` DEPLOYED; 667/667 host tests and 13/13 read-only preflight PASS; business acceptance pending.
+**Production:** `https://runtime.myriadgreen.co.za` — owner-terminal preflight rerun verified `da45579d06b43094b2ee560979c80225694a5a76`, 13/13 PASS; business acceptance pending. Initial deployment failure remains under investigation.
 
 
+
+
+## 29 November 2026 — integrated operator UI candidate PR #129
+
+Candidate UI head `fcb4f6e77bda6afa34e94b2558b9b7d7e9f6f349` changes only operator page, stylesheet, browser JS and operator-page tests. Runtime P2 (46306558342) and Document Extract (46306558331) passed; status gate (46306558227) failed because both status records were absent from the diff. This reconciliation addresses that requirement without weakening the gate. Exact new-head CI, full browser visual/functional acceptance and deployment remain pending. Preserve existing navigation, operational metrics, canonical records, authentication, permissions and workflows; no standalone demo is accepted as production UI. Owner terminal reports deployed base `da45579d06b43094b2ee560979c80225694a5a76` with 13/13 read-only preflight PASS on rerun, 129 core records and 23 capabilities (0 PASS, 19 PARTIAL, 4 FAIL). Initial post-deploy failure cause remains unverified. Business acceptance remains false. No production changes or business writes from this PR.
 
 
 ## 26 November 2026 — quotation calculation foundation
