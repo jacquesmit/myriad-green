@@ -15,7 +15,7 @@ function operatorPage() {
   <main id="content">
     <header class="topbar">
       <div><p class="eyebrow">MYRIAD GREEN / OPERATIONS</p><h1>MAGOS / Myriad Green</h1><p>Operations command centre</p><p id="deployment" role="status">Deployed code: not yet verified</p></div>
-      <span class="badge" id="connection">Locked</span>
+      <div class="topbar-actions"><button id="operator-theme" class="secondary" type="button" aria-pressed="false">Light theme</button><span class="badge" id="connection">Locked</span></div>
     </header>
     <section class="access" aria-label="Dashboard access">
       <a id="google-login" class="button" href="/operator/auth/start" hidden>Sign in with Google</a>
