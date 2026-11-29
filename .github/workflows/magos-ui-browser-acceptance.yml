@@ -1,0 +1,76 @@
+name: MAGOS Operator Browser Visual Acceptance
+
+on:
+  pull_request:
+    paths:
+      - 'magos/**'
+      - '.github/workflows/magos-ui-browser-acceptance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actual-operator-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Confirm Chromium availability
+        run: |
+          command -v google-chrome || command -v chromium || command -v chromium-browser
+      - name: Start isolated actual-operator fixture
+        run: |
+          node magos/scripts/operator-ui-browser-fixture.js > "$RUNNER_TEMP/magos-ui-preview.log" 2>&1 &
+          echo "PREVIEW_PID=$!" >> "$GITHUB_ENV"
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:18779/operator >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/magos-ui-preview.log"
+          exit 1
+      - name: Render ACTUAL operator assets in headless browser
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          mkdir -p "$RUNNER_TEMP/magos-ui-visuals"
+          args=(--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu
+                --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=7000)
+          url="http://127.0.0.1:18779/operator"
+          timeout 40 "$CHROME" "${args[@]}" --window-size=1440,900 --dump-dom "$url?view=overview" > "$RUNNER_TEMP/overview-dom.html" 2> /dev/null
+          grep -q 'data-preview-ready="true"' "$RUNNER_TEMP/overview-dom.html"
+          grep -q 'SYNTHETIC CI PREVIEW' "$RUNNER_TEMP/overview-dom.html"
+          grep -q 'Inbound leads' "$RUNNER_TEMP/overview-dom.html"
+          grep -q 'Open exceptions' "$RUNNER_TEMP/overview-dom.html"
+          scenarios=(
+            "1440,900|overview|dark|0|desktop-overview-dark"
+            "1440,900|overview|light|0|desktop-overview-light"
+            "1440,900|quotes|light|1|desktop-quote-detail-light"
+            "1440,900|jobs|dark|1|desktop-job-detail-dark"
+            "1440,900|finance|light|1|desktop-finance-detail-light"
+            "768,1024|overview|light|0|tablet-overview-light"
+            "390,844|overview|dark|0|mobile-overview-dark"
+            "390,844|quotes|light|1|mobile-quote-detail-light"
+            "320,700|jobs|dark|1|mobile-small-job-detail"
+          )
+          for entry in "${scenarios[@]}"; do
+            IFS='|' read -r size view theme record name <<< "$entry"
+            timeout 40 "$CHROME" "${args[@]}" --window-size="$size" \
+              --screenshot="$RUNNER_TEMP/magos-ui-visuals/$name.png" \
+              "$url?view=$view&theme=$theme&record=$record" > /dev/null 2> /dev/null
+            test -s "$RUNNER_TEMP/magos-ui-visuals/$name.png"
+            echo "BROWSER_RENDER_PASS $name"
+          done
+      - name: Preserve browser renders and process receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: magos-operator-pr129-browser-visuals-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/magos-ui-visuals/*.png
+            ${{ runner.temp }}/magos-ui-preview.log
+            ${{ runner.temp }}/overview-dom.html
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Stop isolated fixture
+        if: always()
+        run: kill "${PREVIEW_PID:-0}" 2>/dev/null || true
