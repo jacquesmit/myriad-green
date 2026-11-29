@@ -2,6 +2,18 @@
 
 (() => {
   const $ = id => document.getElementById(id);
+
+  // Appearance is local to this page; never persist credentials or change business state.
+  const themeControl = $('operator-theme');
+  if (themeControl) {
+    themeControl.addEventListener('click', () => {
+      const light = document.documentElement.dataset.theme !== 'light';
+      document.documentElement.dataset.theme = light ? 'light' : 'dark';
+      themeControl.setAttribute('aria-pressed', String(light));
+      themeControl.textContent = light ? 'Dark theme' : 'Light theme';
+    });
+  }
+
   const groups = [
     ['Command centre', [['overview', 'Overview'], ['system', 'Whole MAGOS build'], ['systems', 'System directory'], ['gates', 'Lifecycle gates'], ['packages', 'Core build queue'], ['automations', 'Automation directory'], ['exceptions', 'Exceptions']]],
     ['Clients and delivery', [['leads', 'Inbound enquiries'], ['clients', 'Inbound CRM'], ['prospects', 'Scraper / outbound prospects'], ['provenance', 'Provenance review'], ['conversions', 'Lead-to-job conversion'], ['quotes', 'Quotes & acceptance'], ['jobs', 'Active jobs'], ['dispatch', 'Dispatch & bookings'], ['evidence', 'Work proof'], ['variations', 'Scope variations']]],
