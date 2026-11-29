@@ -858,3 +858,7 @@ PR #128 adds scoped native CSS, local synthetic showcase, tests and design polic
 
 ## 29 November 2026 — MAGOS UI workspace prototype
 PR #128 previous audited head 436c7389f77e30047ce190fceba6c5022dbeccc8 passed all three CI workflows (46284056734, 46284056841, 46284056780). Added isolated workspace.html/css/js and fixture/filter tests; original native implementation guided by Watermelon UI, Uiverse, 60fps, Refero, shadcn/ui and Navbar Gallery as pattern references, not imported proprietary assets. No operator, route, auth, dependency or business logic changes. New head tests and browser validation pending. No production deployment or business acceptance.
+
+
+## 29 November 2026 — isolated UI browser preview
+PR #128 adds an allowlisted synthetic-only browser preview at `/operator/ui-preview` (workspace and component showcase). No live data, credentials, business APIs, changes to existing dashboard/authentication, or new dependencies. Public static shell follows existing operator shell pattern; CSP blocks network connections. Route tests, CI, review, approved main release and browser acceptance required; production unchanged at time of commit.
