@@ -1,0 +1,24 @@
+/* Original MAGOS application-shell prototype; opt-in only. */
+.mg-ui.mg-workspace{margin:0;min-height:100vh}
+.mg-ui .mg-shell{display:grid;grid-template-columns:15rem minmax(0,1fr);min-height:100vh}
+.mg-ui .mg-rail{padding:1.25rem;position:sticky;top:0;height:100vh;overflow:auto;background:var(--mg-surface);border-inline-end:1px solid var(--mg-border)}
+.mg-ui .mg-brand{font-size:1.2rem;font-weight:750;letter-spacing:-.04em}
+.mg-ui .mg-nav{display:grid;gap:.35rem;margin-top:1.5rem}
+.mg-ui .mg-nav button{text-align:left;justify-content:start;width:100%;background:transparent;color:var(--mg-text)}
+.mg-ui .mg-nav button[aria-current="page"]{background:var(--mg-accent);color:var(--mg-on-accent)}
+.mg-ui .mg-main{min-width:0;padding:clamp(1rem,3vw,2rem);max-width:100rem;width:100%;margin:auto;align-self:start}
+.mg-ui .mg-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.mg-ui .mg-top h1{font-size:clamp(1.65rem,3vw,2.4rem);line-height:1.15;letter-spacing:-.04em;margin:.25rem 0}
+.mg-ui .mg-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.mg-ui .mg-kpi{display:grid;gap:.3rem;padding:1rem;text-align:left;font:inherit;color:var(--mg-text);cursor:pointer}
+.mg-ui .mg-kpi strong{font-size:1.85rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.mg-ui .mg-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:.75rem}
+.mg-ui .mg-toolbar .mg-field{flex:1 1 12rem}
+.mg-ui .mg-record{border:0;background:transparent;color:var(--mg-accent);font:inherit;text-align:left;text-decoration:underline;cursor:pointer;min-height:44px}
+.mg-ui .mg-dialog{width:min(34rem,calc(100% - 2rem));max-height:85vh;overflow:auto;color:var(--mg-text);background:var(--mg-surface);border:1px solid var(--mg-border);border-radius:var(--mg-radius);padding:1.5rem}
+.mg-ui .mg-dialog::backdrop{background:rgba(0,0,0,.6)}
+.mg-ui .mg-mobile-toggle{display:none}
+.mg-ui .mg-skip{position:absolute;left:1rem;top:-5rem;z-index:10;background:var(--mg-surface);color:var(--mg-text);padding:.75rem}
+.mg-ui .mg-skip:focus{top:1rem}
+@media(max-width:1000px){.mg-ui .mg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.mg-ui .mg-shell{display:block}.mg-ui .mg-rail{position:static;height:auto;border-inline-end:0;border-bottom:1px solid var(--mg-border);padding:1rem}.mg-ui .mg-mobile-toggle{display:inline-flex}.mg-ui .mg-nav[data-collapsed="true"]{display:none}.mg-ui .mg-nav{margin-top:.75rem}.mg-ui .mg-kpis{gap:.5rem}.mg-ui .mg-card{padding:1rem}.mg-ui .mg-kpi strong{font-size:1.5rem}}

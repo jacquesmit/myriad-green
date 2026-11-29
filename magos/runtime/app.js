@@ -174,6 +174,17 @@ function createRuntimeApp({
   });
   app.get('/operator.css',(req,res)=>res.sendFile(path.join(__dirname,'operator.css')));
   app.get('/operator.js',(req,res)=>res.sendFile(path.join(__dirname,'operator.js')));
+  // Isolated synthetic UI lab; no business reads, writes, or runtime credentials.
+  app.get('/operator/ui-preview', (req,res)=>res.redirect(302,'/operator/ui-preview/workspace.html'));
+  for (const file of ['workspace.html','showcase.html','magos-ui.css','workspace.css','workspace.js','showcase.js']) {
+    app.get('/operator/ui-preview/'+file, (req,res)=>{
+      res.set('Cache-Control','no-store');
+      res.set('X-Content-Type-Options','nosniff');
+      res.set('Content-Security-Policy',"default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+      return res.sendFile(path.join(__dirname,'ui',file));
+    });
+  }
+
 
   app.get('/healthz', (req, res) => {
     res.status(200).json({

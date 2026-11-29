@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAGOS UI — isolated component showcase</title><link rel="stylesheet" href="magos-ui.css"><script defer src="showcase.js"></script></head>
+<body class="mg-ui"><main class="mg-container mg-stack">
+<header><p class="mg-muted">MAGOS / Design system v0.1</p><h1>Component showcase</h1><p>Illustrative fixtures only. No live business data or actions.</p><button class="mg-button mg-button--secondary" id="theme" type="button" aria-pressed="false">Light theme</button></header>
+<div class="mg-grid">
+<section class="mg-card mg-stack"><h2>Actions</h2><div class="mg-actions"><button class="mg-button" id="demo-action" type="button">Test feedback</button><button class="mg-button mg-button--secondary" type="button" disabled>Unavailable</button></div><p id="feedback" role="status">Ready for demonstration.</p></section>
+<section class="mg-card mg-stack"><h2>Form controls</h2><label class="mg-field">Search sample records<input class="mg-input" id="search" type="search" placeholder="Try example"></label><p class="mg-muted">Search operates on sample records only.</p></section>
+<section class="mg-card mg-stack"><h2>State labels</h2><div class="mg-actions"><span class="mg-status">UNKNOWN</span><span class="mg-status">TO_CONFIRM</span><span class="mg-status">BLOCKED</span><span class="mg-status">READY</span></div><p class="mg-muted">Labels are illustrative, not operational decisions.</p></section>
+</div>
+<section class="mg-card"><h2>Sample records</h2><div class="mg-table-wrap" tabindex="0" role="region" aria-label="Sample records table"><table class="mg-table"><thead><tr><th scope="col">Record</th><th scope="col">State</th><th scope="col">Next action</th></tr></thead><tbody id="sample-rows"><tr><td>Example A</td><td>TO_CONFIRM</td><td>Review evidence</td></tr><tr><td>Example B</td><td>BLOCKED</td><td>Resolve dependency</td></tr></tbody></table></div><p id="count" role="status">2 sample records</p></section>
+</main></body></html>
