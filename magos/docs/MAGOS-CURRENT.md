@@ -10,6 +10,14 @@
 
 
 
+
+## 29 November 2026 — PR #129 actual operator browser visual evidence candidate
+
+- **Owner requirement:** render the existing upgraded /operator interface in a browser for approval *before* production deploy. Source-only CI at candidate `a94de97b06e271247786b8e6ae335d2699963889` had three PASS checks, but did not include browser-rendered evidence.
+- Added `magos/scripts/operator-ui-browser-fixture.js` as a CI-only, localhost-only **synthetic** source of operator read data, serving the **actual PR #129** `runtime/operator-page.js`, `runtime/operator.css`, and `runtime/operator.js`. All 22 original navigation views and 16 operational metric keys remain in the original browser code. This fixture does not connect to CRM, Quotes, Finance, external providers or the MAGOS writer and refuses all business mutation routes; the user-facing page carries a SYNTHETIC CI PREVIEW marker.
+- Added `.github/workflows/magos-ui-browser-acceptance.yml` to launch the original application frontend on a local isolated fixture, run a headless Chromium browser, and upload screenshots and DOM receipts for desktop dark/light (1440×900), tablet (768×1024), mobile (390×844), narrow mobile (320×700), and synthetic quote, job and finance records. Added `magos/tests/operator-ui-browser-fixture.test.js` to assert no replacement showcase, no external business source, unchanged 22/16 inventory, screenshot scenarios and no production deployment.
+- **Evidence state:** workflow/screenshots and visual owner approval PENDING until the new exact branch HEAD browser job passes and actual artifact is inspected. Screen captures are useful for appearance review but do not independently prove keyboard, real provider access, full application functionality or production acceptance. Existing production continues unchanged; do not merge or deploy PR #129 before formal visual/functional acceptance.
+
 ## 29 November 2026 — integrated operator UI candidate PR #129
 
 Candidate UI head `fcb4f6e77bda6afa34e94b2558b9b7d7e9f6f349` changes only operator page, stylesheet, browser JS and operator-page tests. Runtime P2 (46306558342) and Document Extract (46306558331) passed; status gate (46306558227) failed because both status records were absent from the diff. This reconciliation addresses that requirement without weakening the gate. Exact new-head CI, full browser visual/functional acceptance and deployment remain pending. Preserve existing navigation, operational metrics, canonical records, authentication, permissions and workflows; no standalone demo is accepted as production UI. Owner terminal reports deployed base `da45579d06b43094b2ee560979c80225694a5a76` with 13/13 read-only preflight PASS on rerun, 129 core records and 23 capabilities (0 PASS, 19 PARTIAL, 4 FAIL). Initial post-deploy failure cause remains unverified. Business acceptance remains false. No production changes or business writes from this PR.
