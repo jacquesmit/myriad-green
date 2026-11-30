@@ -1,0 +1,17 @@
+# Tshwane water tariff calculator and journal package
+Owner direction 30 November 2026. Reuse existing Water Alert Publisher and WordPress site. Proposed evergreen slug /tshwane-water-tariff-calculator/; check existing page before creation. No live publication in this change.
+
+## Source and scope
+Owner supplied two screenshots of City of Tshwane X posts at approximately 21:53 SAST. Tariff infographic shows Water Scale C, 0–9 kL free, successive marginal rates Level 1/2 R36.01/43.20, R48.73/72.66, R56.13/89.72, R60.02/108.01; network charge R203.70 per 30 days. Examples 12 kL R311.73/333.30; 30 kL R1112.55/1464.42; 60 kL R2866.47/4485.24. Screenshot transcription, not independent verification. Official account https://x.com/CityTshwane and municipal website https://www.tshwane.gov.za/ are discovery starting points; exact source permalink, effective dates, VAT treatment, eligibility and current schedule TO_CONFIRM. Do not extrapolate above 60 kL. No claim about total municipal bill. Version rates and retain source/effective date before activation.
+
+## Build
+Pure calculation module and regression fixtures in existing MAGOS content/tests. Website integration pending: accessible responsive Elementor-compatible UI, slider plus numeric input, optional network charge, side-by-side comparison, monthly/annualized difference, source and scope disclaimer. No external JS dependency. Reuse existing design system; verify mobile/tablet/desktop, keyboard controls, actual calculation parity, canonical/indexability, internal links and no duplicate URL. Do not enable unverified tariff rates publicly.
+
+## Journal package A — Tshwane Level 2 water restrictions: how much more will you pay?
+Explain progressive tariff bands, three examples above, and practical conservation: check meter when fixtures off, repair leaks, reduce unnecessary irrigation, use appropriately designed rainwater harvesting subject to restrictions. Link calculator and existing relevant service pages after verifying URLs. Draft imagery brief: original Myriad Green installed rainwater tank or leak detection photograph; select from authorized job evidence, remove personal details, descriptive alt text, WebP optimized. No invented job proof or unlicensed stock.
+
+## Journal package B — Overnight Garsfontein supply closure to safeguard water reserves
+Screenshot shows apparent new announcement on 30 November around 21:51 SAST. Exact original post ID, full affected areas, closure/restoration times and notice date TO_CONFIRM. Do not confuse with 23 November notice. Draft content: municipal conservation request, confirmed affected areas only, practical household preparation, no promised restoration time. Update existing same-source article only when identity matches; otherwise create new verified alert. Image brief: licensed municipal reservoir image or original generic water infrastructure photo clearly labeled illustrative. Do not use unrelated photo as outage evidence.
+
+## Monitoring acceptance
+Actual evening automation run 19:09 SAST did not report tariff infographic; new closure appeared after run. Existing next check 07:15. Investigate supported official social retrieval and image extraction; preserve existing automation identity, evaluate 15–30 minute emergency cadence subject to provider limits. No schedule change in this package. Gate: detect both notices, retain source IDs, verify content, deduplicate, publish/read back, expire temporary alert. No unattended publication until gates pass.
