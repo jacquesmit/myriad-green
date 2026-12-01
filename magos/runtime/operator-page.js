@@ -42,7 +42,9 @@ function operatorPage() {
       <div class="panel-head"><div><h3>Water intelligence</h3><p>Municipal notice automation — read-only monitoring.</p></div>
       <button id="water-alert-refresh" class="secondary" type="button" disabled>Refresh automation status</button></div>
       <p id="water-alert-status" role="status" aria-live="polite">Status not checked.</p>
-      <p>Source checks, retry and pause controls require separately validated operational endpoints.</p>
+      <button id="water-source-check" class="secondary" type="button">Check municipal sources</button>
+      <p id="water-source-status" role="status" aria-live="polite">Sources not checked.</p>
+      <p>Discovery results do not authorize publication. Retry and pause controls require separately validated operational endpoints.</p>
     </section>
     <section id="overview" aria-labelledby="overview-title">
       <div class="section-heading"><div><p class="eyebrow">OPERATING PICTURE</p><h2 id="overview-title">Command Centre</h2></div><span id="asof"></span></div>
