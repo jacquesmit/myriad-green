@@ -44,7 +44,16 @@ function operatorPage() {
       <p id="water-alert-status" role="status" aria-live="polite">Status not checked.</p>
       <button id="water-source-check" class="secondary" type="button">Check municipal sources</button>
       <p id="water-source-status" role="status" aria-live="polite">Sources not checked.</p>
-      <p>Discovery results do not authorize publication. Retry and pause controls require separately validated operational endpoints.</p>
+      <p>Discovery results do not authorize publication.</p>
+      <fieldset id="water-control" hidden>
+        <legend>Scheduled and direct autonomous publication controls</legend>
+        <p>Requires the separate publication credential. It is not stored in the browser. Pause does not interrupt an active cycle or disable legacy manual publishing.</p>
+        <label for="water-control-token">Publication credential</label>
+        <input id="water-control-token" type="password" autocomplete="off" spellcheck="false">
+        <button id="water-pause" class="secondary" type="button">Pause automation</button>
+        <button id="water-resume" class="secondary" type="button">Resume automation</button>
+        <p id="water-control-result" role="status" aria-live="polite"></p>
+      </fieldset>
     </section>
     <section id="overview" aria-labelledby="overview-title">
       <div class="section-heading"><div><p class="eyebrow">OPERATING PICTURE</p><h2 id="overview-title">Command Centre</h2></div><span id="asof"></span></div>
