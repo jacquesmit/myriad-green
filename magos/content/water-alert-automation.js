@@ -4,7 +4,7 @@ const {buildPublicationPlan,normalizeNotice,sourceKey}=require('./water-alert-pu
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // Durable store must serialize by event key; WordPress adapter must upsert by source key,
 // including recovery after a write succeeds but its response is lost.
-async function processNotice(input,{store,wordpress,verify=verifyNoticeContent,wait=sleep,now=new Date()}={}){
+async function processNotice(input,{store,wordpress,verify=verifyNoticeContent,wait=sleep,now=new Date(),siteIndex={}}={}){
  if(typeof store?.withEvent!=='function'||typeof wordpress?.upsert!=='function'||typeof wordpress?.verify!=='function')throw Error('AUTOMATION_ADAPTERS_REQUIRED');
  const notice=normalizeNotice(input);
  if(!notice.provider||!notice.source_event_id)return {state:'REVIEW_REQUIRED',reason:'MISSING_EVENT_ID'};
@@ -20,7 +20,7 @@ async function processNotice(input,{store,wordpress,verify=verifyNoticeContent,w
    if(attempt<2)await wait(1000*2**attempt);
   }
   if(!evidence?.verified){const result={state:'REVIEW_REQUIRED',reason:evidence?.reason_code||'VERIFICATION_FAILED'};await record(result);return result;}
-  const plan=buildPublicationPlan({...notice,evidence:[evidence]},{now,existing_posts:lastVerified?[lastVerified]:[]});
+  const plan=buildPublicationPlan({...notice,evidence:[evidence]},{now,existing_posts:lastVerified?[lastVerified]:[],site_index:siteIndex});
   if(plan.state==='DUPLICATE_NO_OP')return plan;
   if(plan.state!=='READY_TO_PUBLISH'){await record({state:'REVIEW_REQUIRED',reason:plan.reason_codes||plan.lifecycle});return plan;}
   await record({state:'PUBLICATION_PENDING',source_key:key,content_fingerprint:plan.content_fingerprint});
