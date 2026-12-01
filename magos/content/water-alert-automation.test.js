@@ -1,0 +1,34 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {processNotice}=require('./water-alert-automation');
+const notice={provider:'CITY_OF_TSHWANE',source_channel:'OFFICIAL_WEB',source_url:'https://www.tshwane.gov.za/?p=108870',source_event_id:'108870',effective_date:'2026-12-03',alert_type:'WATER_INTERRUPTION',title:'Water interruption',summary:'Water interruption in Newlands',affected_areas:['Newlands']};
+function fixture(){
+ let record, writes=0;
+ const options={now:new Date('2026-12-01T12:00:00Z'),wait:async()=>{},verify:async()=>({verified:true}),store:{withEvent:async(key,fn)=>fn({read:async()=>record,record:async value=>{record=value;}})},wordpress:{upsert:async()=>{writes++;return {post_id:123};},verify:async()=>({http:true,content:true,canonical:true,schema:true,sitemap:true})}};
+ return {options,writes:()=>writes};
+}
+test('verified publication and duplicate replay',async()=>{
+ const f=fixture();
+ assert.equal((await processNotice(notice,f.options)).state,'VERIFIED');
+ assert.equal((await processNotice(notice,f.options)).state,'DUPLICATE_NO_OP');
+ assert.equal(f.writes(),1);
+});
+test('retrieval exhaustion prevents publication',async()=>{
+ const f=fixture();let attempts=0;
+ f.options.verify=async()=>{attempts++;return {verified:false,reason_code:'SOURCE_RETRIEVAL_FAILED'};};
+ assert.equal((await processNotice(notice,f.options)).state,'REVIEW_REQUIRED');
+ assert.equal(attempts,3);assert.equal(f.writes(),0);
+});
+test('failed QA remains pending and can recover',async()=>{
+ const f=fixture();const good=f.options.wordpress.verify;
+ f.options.wordpress.verify=async()=>({http:true});
+ assert.equal((await processNotice(notice,f.options)).state,'PUBLICATION_PENDING');
+ f.options.wordpress.verify=good;
+ assert.equal((await processNotice(notice,f.options)).state,'VERIFIED');
+});
+test('historical notice cannot publish',async()=>{
+ const f=fixture();f.options.now=new Date('2026-12-20T12:00:00Z');
+ assert.equal((await processNotice(notice,f.options)).state,'REVIEW_REQUIRED');
+ assert.equal(f.writes(),0);
+});
