@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
-      - run: node --test magos/content/water-alert-retrieval.test.js
+      - run: node --test magos/content/water-alert-retrieval.test.js magos/content/water-alert-semantic-classifier.test.js magos/content/water-alert-automation.test.js
       - name: Diagnose official TLS chain with system trust
         run: |
           timeout 20 openssl s_client -connect www.tshwane.gov.za:443 -servername www.tshwane.gov.za -showcerts -verify_return_error </dev/null || true
