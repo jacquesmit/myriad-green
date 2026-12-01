@@ -680,7 +680,7 @@
     if(!panel||!control||!output||!authorized()||!data)return;
     waterAlertRequest?.abort();
     const active=new AbortController();waterAlertRequest=active;
-    panel.hidden=false;control.disabled=true;output.textContent='Checking configuration…';
+    panel.hidden=false;if($('water-control'))$('water-control').hidden=false;control.disabled=true;output.textContent='Checking configuration…';
     const deadline=setTimeout(()=>active.abort(),8000);
     try{
       const response=await read('/v1/operator/water-alert/status',active.signal);
@@ -728,6 +728,36 @@
     }
   }
   $('water-source-check')?.addEventListener('click',checkWaterSources);
+  let waterControlRequest;
+  async function changeWaterPause(paused){
+    if(!authorized()||!data||waterControlRequest)return;
+    const input=$('water-control-token'),output=$('water-control-result');
+    const pause=$('water-pause'),resume=$('water-resume');
+    const secret=input.value.trim();input.value='';
+    if(!secret){output.textContent='Enter the separate publication credential.';input.focus();return;}
+    if(!window.confirm(paused?'Pause autonomous Water Alert publication?':'Resume autonomous Water Alert publication? Deployment enablement is unchanged.'))return;
+    const active=new AbortController();waterControlRequest=active;
+    pause.disabled=resume.disabled=true;output.textContent='Checking durable control update…';
+    const deadline=setTimeout(()=>active.abort(),15000);
+    try{
+      const response=await fetch('/v1/content/water-alert/control',{method:'POST',headers:{'Content-Type':'application/json','X-MAGOS-Water-Alert-Token':secret},credentials:'same-origin',cache:'no-store',redirect:'error',signal:active.signal,body:JSON.stringify({paused,confirm:true})});
+      const result=await response.json();
+      if(waterControlRequest!==active||!authorized())return;
+      if(response.status===409){output.textContent='A cycle or control operation is active. No change confirmed; retry later.';return;}
+      if(response.status===401){output.textContent='Publication credential rejected. No change authorized.';return;}
+      if(!response.ok||result.schema_version!=='MAGOS_WATER_ALERT_CONTROL_V1'||result.paused!==paused)throw Error('CONTROL_NOT_CONFIRMED');
+      output.textContent=paused?'Autonomous publication paused — durable readback confirmed.':'Pause cleared — deployment flags and live acceptance remain separate.';
+      void loadWaterAlertStatus();
+    }catch{
+      if(waterControlRequest===active&&authorized())output.textContent='Control outcome unconfirmed. Refresh status before retrying.';
+    }finally{
+      clearTimeout(deadline);
+      if(waterControlRequest===active){waterControlRequest=undefined;pause.disabled=resume.disabled=false;}
+    }
+  }
+  $('water-pause')?.addEventListener('click',()=>changeWaterPause(true));
+  $('water-resume')?.addEventListener('click',()=>changeWaterPause(false));
+
 
 
   function read(path, signal) {
@@ -1434,6 +1464,8 @@
     deploymentRequest = undefined;
     waterAlertRequest?.abort();waterAlertRequest=undefined;
     waterSourceRequest?.abort();waterSourceRequest=undefined;
+    waterControlRequest?.abort();waterControlRequest=undefined;
+    if($('water-control')){$('water-control').hidden=true;$('water-control-token').value='';$('water-control-result').textContent='';$('water-pause').disabled=$('water-resume').disabled=false;}
     if($('water-source-check')){$('water-source-check').disabled=false;$('water-source-status').textContent='Sources not checked.';}
     if($('water-alert-panel')){$('water-alert-panel').hidden=true;$('water-alert-refresh').disabled=true;$('water-alert-status').textContent='Status not checked.';}
     coverage = undefined;
