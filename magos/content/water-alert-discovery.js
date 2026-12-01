@@ -31,4 +31,14 @@ async function discoverProvider(provider,indexUrls,{request=globalThis.fetch,wai
  }
  return {provider,state:attempts.some(a=>a.state==='RETRIEVED')?'NO_CANDIDATES_DETECTED':'RETRIEVAL_FAILED',candidates:[],attempts,publication_eligible:false};
 }
-module.exports={discoverProvider};
+const OFFICIAL_INDEXES=Object.freeze({
+ CITY_OF_TSHWANE:Object.freeze(['https://www.tshwane.gov.za/?cat=60','https://www.tshwane.gov.za/?cat=58','https://www.tshwane.gov.za/?page_id=1786']),
+ JOHANNESBURG_WATER:Object.freeze(['https://www.johannesburgwater.co.za/daily-water-notices/','https://www.johannesburgwater.co.za/emergencies/','https://www.johannesburgwater.co.za/media/media-statement/customer-notices/']),
+ RAND_WATER:Object.freeze(['https://randwater.co.za/mediastatements.php','https://randwater.co.za/mediastatements.php?page=2'])
+});
+async function discoverOfficialSources(options={}){
+ const results=[];
+ for(const [provider,indexes] of Object.entries(OFFICIAL_INDEXES))results.push(await discoverProvider(provider,indexes,options));
+ return results;
+}
+module.exports={discoverProvider,discoverOfficialSources,OFFICIAL_INDEXES};
