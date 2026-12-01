@@ -402,13 +402,16 @@ function createRuntimeApp({
     return res.status(result.state==='DRAFT_CALCULATED'?200:400).json(result);
   });
   // Read-only configuration visibility; no source fetch, ledger or CMS writes.
-  app.get('/v1/operator/water-alert/status',requireOperatorRead,(req,res)=>{
+  app.get('/v1/operator/water-alert/status',requireOperatorRead,async(req,res)=>{
     const scheduler=process.env.MAGOS_WATER_ALERT_SCHEDULER_ENABLED==='true';
     const publication=waterAlertAutomationEnabled===true;
+    let control={control_state:'UNKNOWN',paused:null};
+    try{control=await require('../content/water-alert-control').makeWaterAlertControl(waterAlertStoreFactory()).read();}catch{}
     return res.json({schema_version:'MAGOS_WATER_ALERT_STATUS_V1',
       scheduler_configured_enabled:scheduler,publication_configured_enabled:publication,
       publisher_credential_configured:hasWaterAlertPublishToken===true,
       state:scheduler&&publication?'CONFIGURED_NOT_VERIFIED':'AUTOMATION_NOT_FULLY_ENABLED',
+      pause_state:control.control_state,paused:control.paused,pause_changed_at:control.changed_at||null,
       last_run:'UNKNOWN',live_acceptance:'NOT_VERIFIED',side_effects:false});
   });
   // Fixed official sources only; discovery is not publication authority.
