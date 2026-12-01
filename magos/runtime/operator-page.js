@@ -38,6 +38,12 @@ function operatorPage() {
       <div class="panel-head"><p id="security-message" role="status"></p></div>
       <div class="table-wrap"><table><thead><tr><th scope="col">Time (SAST)</th><th scope="col">Security event</th></tr></thead><tbody id="security-events"></tbody></table></div>
     </section>
+    <section id="water-alert-panel" class="panel" aria-label="Water intelligence" hidden>
+      <div class="panel-head"><div><h3>Water intelligence</h3><p>Municipal notice automation — read-only monitoring.</p></div>
+      <button id="water-alert-refresh" class="secondary" type="button" disabled>Refresh automation status</button></div>
+      <p id="water-alert-status" role="status" aria-live="polite">Status not checked.</p>
+      <p>Source checks, retry and pause controls require separately validated operational endpoints.</p>
+    </section>
     <section id="overview" aria-labelledby="overview-title">
       <div class="section-heading"><div><p class="eyebrow">OPERATING PICTURE</p><h2 id="overview-title">Command Centre</h2></div><span id="asof"></span></div>
       <div id="metrics" class="metrics"></div>
