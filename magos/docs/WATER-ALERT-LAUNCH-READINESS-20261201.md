@@ -27,3 +27,10 @@ bash magos/scripts/hostafrica-release.sh inspect
 
 ## Evidence discipline
 Each gate records commit SHA, test run, environment, timestamp and outcome. Separate documented, implemented, tested, deployed and verified. ChatGPT can assist repository changes, tests, documentation and WordPress QA; operator handles unavailable authenticated host access. Do not bypass TLS, auth or release safeguards.
+
+
+## 1 December — persistence and canonical checkpoint
+- Canonical HTML verification implemented in `0c7b55eefcf27cc16d956275dafef3df1f210be0`; regression PASS in run 46715695454 (overall 16/17, FAIL).
+- AuditLedger adapter added in `fd0bab5c6e0e6e01f0fd24289dd733f596ad91a2`; tests added in `169fe78c9eb57f82c596c784ef87a7afca4a2fdd`. Storage test failed before execution because googleapis was absent in isolated CI.
+- Correction `26dcc1f6c64d96991076abf97eb940ebb8a20ec4` defers real ledger loading and uses Linux flock on a retained file descriptor. Crash release and concurrent worker behavior require acceptance tests. Never delete active lock files. All runtime workers must share the same private local lock directory (MAGOS_WATER_ALERT_LOCK_DIR, mode 0700); confirm flock availability and filesystem semantics on HostAfrica before activation. No new database.
+- Pending: exact-head CI, actual worker crash/restart test, authenticated ledger read/write/replay, runtime wiring, provider fallbacks, scheduler and production acceptance. No production deployment or new public notices in this step.
