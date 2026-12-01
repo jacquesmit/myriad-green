@@ -1,5 +1,6 @@
 'use strict';
 const crypto=require('node:crypto');
+const {classifyVerifiedExtract}=require('./water-alert-semantic-classifier');
 const rules=require('../rules/water-alert-publisher.v1.json');
 const {normalizeNotice,verifyOfficialSource}=require('./water-alert-publisher');
 const clean=v=>String(v??'').trim();
@@ -101,8 +102,9 @@ async function verifyNoticeContent(input,{request=globalThis.fetch}={}){
   const excerpt=norm(n.summary);
   if(!dates(n.effective_date).some(d=>excerpt.includes(norm(d))))return fail('SOURCE_EFFECTIVE_DATE_UNVERIFIED');
   if(!n.affected_areas.every(a=>excerpt.includes(norm(a))))return fail('SOURCE_AREAS_UNVERIFIED');
-  // Classification is deliberately review-only until provider-specific semantics are validated.
-  return {...fail('SOURCE_CLASSIFICATION_REVIEW_REQUIRED'),exact_extract_verified:true,source_sha256:crypto.createHash('sha256').update(retrieved.raw).digest('hex'),source_url:retrieved.source_url,attempts:retrieved.attempts};
+  // Require independent semantic agreement after exact source verification.
+  const classification=classifyVerifiedExtract(n);
+  return {...classification,exact_extract_verified:true,source_sha256:crypto.createHash('sha256').update(retrieved.raw).digest('hex'),source_url:retrieved.source_url,attempts:retrieved.attempts};
  }catch{return fail('SOURCE_RETRIEVAL_FAILED');}
 }
 module.exports={verifyNoticeContent,approvedUrl,retrieveArticle};
