@@ -758,6 +758,33 @@
   $('water-pause')?.addEventListener('click',()=>changeWaterPause(true));
   $('water-resume')?.addEventListener('click',()=>changeWaterPause(false));
 
+  async function retryWaterPublication(){
+    if(!authorized()||!data||waterControlRequest)return;
+    const input=$('water-control-token'),noticeInput=$('water-retry-notice'),output=$('water-retry-result'),button=$('water-retry'),pause=$('water-pause'),resume=$('water-resume');
+    let notice;
+    try{notice=JSON.parse(noticeInput.value);if(!notice||typeof notice!=='object'||Array.isArray(notice))throw Error();}catch{output.textContent='Enter a valid original notice JSON object.';return;}
+    const secret=input.value.trim();input.value='';
+    if(!secret){output.textContent='Enter the separate publication credential.';input.focus();return;}
+    if(!window.confirm('Retry this existing pending publication? Source and eligibility will be rechecked.'))return;
+    const active=new AbortController();waterControlRequest=active;
+    button.disabled=pause.disabled=resume.disabled=true;
+    output.textContent='Checking pending publication…';
+    const deadline=setTimeout(()=>active.abort(),30000);
+    try{
+      const response=await fetch('/v1/content/water-alert/retry',{method:'POST',headers:{'Content-Type':'application/json','X-MAGOS-Water-Alert-Token':secret},credentials:'same-origin',cache:'no-store',redirect:'error',signal:active.signal,body:JSON.stringify({notice,confirm:true})});
+      const result=await response.json();
+      if(waterControlRequest!==active||!authorized())return;
+      if(response.ok&&result.endpoint_mode==='GOVERNED_RETRY'&&['VERIFIED','DUPLICATE_NO_OP'].includes(result.state)){
+        output.textContent=result.state==='VERIFIED'?'Publication verified.':'No duplicate publication created.';
+      }else if(response.status===401){output.textContent='Publication credential rejected.';}
+      else{output.textContent='Retry not verified. Inspect publication status before another attempt.';}
+      void loadWaterAlertStatus();
+    }catch{if(waterControlRequest===active&&authorized())output.textContent='Retry outcome unconfirmed. Inspect status before retrying.';}
+    finally{clearTimeout(deadline);if(waterControlRequest===active){waterControlRequest=undefined;button.disabled=pause.disabled=resume.disabled=false;}}
+  }
+  $('water-retry')?.addEventListener('click',retryWaterPublication);
+
+
 
 
   function read(path, signal) {
@@ -1465,6 +1492,7 @@
     waterAlertRequest?.abort();waterAlertRequest=undefined;
     waterSourceRequest?.abort();waterSourceRequest=undefined;
     waterControlRequest?.abort();waterControlRequest=undefined;
+    if($('water-retry')){$('water-retry').disabled=false;$('water-retry-notice').value='';$('water-retry-result').textContent='';}
     if($('water-control')){$('water-control').hidden=true;$('water-control-token').value='';$('water-control-result').textContent='';$('water-pause').disabled=$('water-resume').disabled=false;}
     if($('water-source-check')){$('water-source-check').disabled=false;$('water-source-status').textContent='Sources not checked.';}
     if($('water-alert-panel')){$('water-alert-panel').hidden=true;$('water-alert-refresh').disabled=true;$('water-alert-status').textContent='Status not checked.';}
