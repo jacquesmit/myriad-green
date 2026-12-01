@@ -690,7 +690,7 @@
       if(waterAlertRequest!==active||!authorized())return;
       if(!response.ok||result.schema_version!=='MAGOS_WATER_ALERT_STATUS_V1'||result.side_effects!==false)throw Error('STATUS_UNAVAILABLE');
       const label=value=>value===true?'Enabled':value===false?'Disabled':'Unknown';
-      output.textContent=['Scheduler configuration: '+label(result.scheduler_configured_enabled),'Publication configuration: '+label(result.publication_configured_enabled),'Publisher credential: '+(result.publisher_credential_configured===true?'Configured':'Not confirmed'),'Last execution: unknown','Live acceptance: not verified'].join(' · ');
+      output.textContent=['Scheduler configuration: '+label(result.scheduler_configured_enabled),'Publication configuration: '+label(result.publication_configured_enabled),'Publisher credential: '+(result.publisher_credential_configured===true?'Configured':'Not confirmed'),'Pause control: '+(result.pause_state==='PAUSED'?'Paused':result.pause_state==='RESUMED'?'Resume confirmed':result.pause_state==='NOT_SET'?'Not set — deployment configuration applies':'Unknown — verify before retrying'),'Last execution: unknown','Live acceptance: not verified'].join(' · ');
     }catch{
       if(waterAlertRequest===active&&authorized())output.textContent='Automation status unavailable. No live execution confirmed.';
     }finally{
