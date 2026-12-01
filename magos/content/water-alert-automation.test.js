@@ -73,3 +73,33 @@ test('durable ledger adapter persists across instances and excludes overlapping 
   await b.withEvent('event',async tx=>assert.deepEqual(await tx.read(),receipt));
  }finally{await fs.rm(lockDir,{recursive:true,force:true});}
 });
+
+test('kernel releases event lock when separate worker is killed', {timeout:10000}, async()=>{
+ const {makeWaterAlertStore}=require('./water-alert-event-store');
+ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+ const {spawn}=require('node:child_process');
+ const {once}=require('node:events');
+ const lockDir=await fs.mkdtemp(path.join(os.tmpdir(),'mgos-crash-'));
+ const modulePath=require.resolve('./water-alert-event-store');
+ const worker=spawn(process.execPath,['-e',
+  'const {makeWaterAlertStore}=require(process.argv[1]);const s=makeWaterAlertStore({ledger:{},lockDir:process.argv[2]});s.withEvent("crash",async()=>{process.stdout.write("LOCKED\\n");await new Promise(()=>{setInterval(()=>{},1000);});}).catch(e=>{console.error(e);process.exit(1);});',
+  modulePath,lockDir],{stdio:['ignore','pipe','pipe']});
+ const closed=once(worker,'close');
+ try{
+  await new Promise((resolve,reject)=>{
+   let out='';const timer=setTimeout(()=>reject(Error('WORKER_LOCK_TIMEOUT')),4000);
+   worker.stdout.on('data',chunk=>{out+=chunk;if(out.includes('LOCKED\n')){clearTimeout(timer);resolve();}});
+   worker.once('error',e=>{clearTimeout(timer);reject(e);});
+   worker.once('close',code=>{clearTimeout(timer);reject(Error('WORKER_EXIT_'+code));});
+  });
+  const store=makeWaterAlertStore({ledger:{},lockDir});
+  await assert.rejects(store.withEvent('crash',async()=>{}),/EVENT_LOCKED/);
+  worker.kill('SIGKILL');
+  await closed;
+  assert.equal(await store.withEvent('crash',async()=> 'recovered'),'recovered');
+ }finally{
+  if(worker.exitCode===null&&worker.signalCode===null)worker.kill('SIGKILL');
+  await closed;
+  await fs.rm(lockDir,{recursive:true,force:true});
+ }
+});
