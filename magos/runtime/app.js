@@ -93,6 +93,10 @@ function createRuntimeApp({
   waterAlertPublishToken = process.env.MAGOS_WATER_ALERT_PUBLISH_TOKEN,
   waterAlertFeaturedMediaId = Number(process.env.MAGOS_WP_WATER_ALERT_FEATURED_MEDIA_ID || 0),
   waterAlertPublisherFactory = () => makeWordPressWaterAlertPublisher({ secret:waterAlertPublishToken }),
+  waterAlertAutomationEnabled = process.env.MAGOS_WATER_ALERT_AUTOMATION_ENABLED === 'true',
+  waterAlertStoreFactory = () => require('../content/water-alert-event-store').makeWaterAlertStore(),
+  waterAlertProcess = require('../content/water-alert-automation').processNotice,
+  waterAlertBridgeFactory = (publisher,mediaId) => require('../content/water-alert-wordpress-bridge').makeAutomationWordPressBridge(publisher,globalThis.fetch,mediaId),
   eventDispatcherFactory = ({ writer }) =>
     new GovernedProcessorRegistry({ writer }),
   version = process.env.MAGOS_RUNTIME_VERSION || 'P2'
@@ -653,6 +657,16 @@ function createRuntimeApp({
       const areaPages=await publisher.discoverAreaPages(
         Array.isArray(notice.affected_areas)?notice.affected_areas:[]
       );
+      if(waterAlertAutomationEnabled){
+        const result=await waterAlertProcess(notice,{
+          store:waterAlertStoreFactory(),
+          wordpress:waterAlertBridgeFactory(publisher,Number.isInteger(waterAlertFeaturedMediaId)?waterAlertFeaturedMediaId:0),
+          now:waterAlertNow(),siteIndex:{area_pages:areaPages}
+        });
+        const status=['VERIFIED','DUPLICATE_NO_OP'].includes(result.state)?200:
+          result.state==='PUBLICATION_PENDING'?503:202;
+        return res.status(status).json({...result,endpoint_mode:'AUTONOMOUS_VERIFIED_PUBLICATION'});
+      }
       const plan=waterAlertPlanner(notice,{
         now:waterAlertNow(),existing_posts:[],site_index:{area_pages:areaPages}
       });
