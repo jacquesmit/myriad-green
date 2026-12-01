@@ -729,10 +729,15 @@ function createRuntimeApp({
         Array.isArray(notice.affected_areas)?notice.affected_areas:[]
       );
       if(waterAlertAutomationEnabled){
-        const result=await waterAlertProcess(notice,{
-          store:waterAlertStoreFactory(),
-          wordpress:waterAlertBridgeFactory(publisher,Number.isInteger(waterAlertFeaturedMediaId)?waterAlertFeaturedMediaId:0),
-          now:waterAlertNow(),siteIndex:{area_pages:areaPages}
+        const store=waterAlertStoreFactory();
+        const result=await store.withEvent('municipal-discovery-cycle',async()=>{
+          const control=await require('../content/water-alert-control').makeWaterAlertControl(store).read();
+          if(control.paused)return {state:'PAUSED',publishing_performed:false};
+          return waterAlertProcess(notice,{
+            store,
+            wordpress:waterAlertBridgeFactory(publisher,Number.isInteger(waterAlertFeaturedMediaId)?waterAlertFeaturedMediaId:0),
+            now:waterAlertNow(),siteIndex:{area_pages:areaPages}
+          });
         });
         const status=['VERIFIED','DUPLICATE_NO_OP'].includes(result.state)?200:
           result.state==='PUBLICATION_PENDING'?503:202;
