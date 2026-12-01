@@ -4,7 +4,7 @@ const {runWaterAlertCycle}=require('../workers/water-alert-cycle.worker');
 const now=new Date('2026-12-01T18:00:00Z');
 function fixture(){
  const calls=[];
- const opts={enabled:true,publicationEnabled:false,now,lockStore:{withEvent:async(k,fn)=>{calls.push(['lock',k]);return fn({});}},ledger:{beginRun:async x=>{calls.push(['begin',x]);return {duplicate:false};},completeRun:async(k,x)=>{calls.push(['complete',k,x]);}},discover:async()=>[{provider:'JOHANNESBURG_WATER',state:'CANDIDATES_FOUND',candidates:['https://www.johannesburgwater.co.za/a.pdf','https://www.johannesburgwater.co.za/article','https://www.johannesburgwater.co.za/b.pdf'],attempts:[]}],ingest:async x=>{calls.push(['ingest',x]);return {state:'EXTRACTED_REVIEW_REQUIRED',drive_file_id:'file1',document_state_id:'DSR1'};}};
+ const opts={enabled:true,publicationEnabled:false,now,lockStore:{withEvent:async(k,fn)=>{calls.push(['lock',k]);return fn({read:async()=>undefined});}},ledger:{beginRun:async x=>{calls.push(['begin',x]);return {duplicate:false};},completeRun:async(k,x)=>{calls.push(['complete',k,x]);}},discover:async()=>[{provider:'JOHANNESBURG_WATER',state:'CANDIDATES_FOUND',candidates:['https://www.johannesburgwater.co.za/a.pdf','https://www.johannesburgwater.co.za/article','https://www.johannesburgwater.co.za/b.pdf'],attempts:[]}],ingest:async x=>{calls.push(['ingest',x]);return {state:'EXTRACTED_REVIEW_REQUIRED',drive_file_id:'file1',document_state_id:'DSR1'};}};
  return {calls,opts};
 }
 test('disabled cycle does not invoke any external dependencies',async()=>{const {calls,opts}=fixture();assert.deepEqual(await runWaterAlertCycle({...opts,enabled:false}),{state:'DISABLED'});assert.deepEqual(calls,[]);});
@@ -25,4 +25,13 @@ test('unverified or pending publication cannot be recorded as verified',async()=
  const {opts}=fixture();
  const r=await runWaterAlertCycle({...opts,publicationEnabled:true,normalizeCandidate:async({provider,url})=>({provider,source_url:url}),processCandidate:async()=>({state:'PUBLICATION_PENDING'})});
  assert.equal(r.publication_performed,false);assert.equal(r.state,'PARTIAL');
+});
+
+test('durable pause blocks scheduled publication before discovery or ledger writes',async()=>{
+ const {calls,opts}=fixture();
+ opts.lockStore={withEvent:async(key,fn)=>{calls.push(['lock',key]);return fn({read:async()=>({state:'VERIFIED',paused:true})});}};
+ opts.discover=async()=>{throw Error('unexpected discovery');};
+ const result=await runWaterAlertCycle({...opts,publicationEnabled:true,normalizeCandidate:async()=>{throw Error('unexpected normalization');},processCandidate:async()=>{throw Error('unexpected publication');}});
+ assert.deepEqual(result,{state:'PAUSED',publication_performed:false});
+ assert.deepEqual(calls,[['lock','municipal-discovery-cycle'],['lock','municipal-publication-control']]);
 });
