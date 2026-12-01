@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'magos/content/water-alert*'
+      - 'magos/adapters/municipal-evidence.js'
       - 'magos/content/national-water-tariff*'
       - '.github/workflows/magos-water-retrieval-check.yml'
 permissions:
@@ -15,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
-      - run: node --test magos/content/water-alert-retrieval.test.js magos/content/water-alert-semantic-classifier.test.js magos/content/water-alert-automation.test.js
+      - run: node --test magos/content/water-alert-retrieval.test.js magos/content/water-alert-semantic-classifier.test.js magos/content/water-alert-automation.test.js magos/content/water-alert-pdf-intake.test.js
       - run: node --test magos/content/national-water-tariff-engine.test.js
       - name: Diagnose official TLS chain with system trust
         run: |
