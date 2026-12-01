@@ -23,6 +23,7 @@ function app(overrides={}){
  return createRuntimeApp({
    token:'runtime-secret',
    waterAlertPublishToken:pubToken,
+   waterAlertAutomationEnabled:false,
    waterAlertNow:()=>new Date('2026-11-24T12:00:00Z'),
    startupGitStateReader:()=>({sha:'a'.repeat(40),dirty:false}),
    waterAlertPublisherFactory:()=>({
@@ -64,5 +65,69 @@ test('publisher credential cannot reuse runtime credential',async()=>{
    const r=await fetch(base+'/v1/content/water-alert/publish',{method:'POST',headers:{'content-type':'application/json','x-magos-water-alert-token':reused},body:JSON.stringify({notice})});
    assert.equal(r.status,503);
    assert.equal((await r.json()).error,'WATER_ALERT_PUBLISHER_NOT_CONFIGURED');
+ });
+});
+
+test('autonomous publishing route preserves auth, metadata and fail-closed results',async()=>{
+ let calls=0,storeCalls=0,legacyCalls=0,bridgeCalls=0;
+ const store={},bridge={};
+ let outcome={state:'VERIFIED',post_id:123};
+ await withServer(app({
+  waterAlertAutomationEnabled:true,
+  waterAlertFeaturedMediaId:42,
+  waterAlertStoreFactory:()=>{storeCalls++;return store;},
+  waterAlertBridgeFactory:(publisher,media)=>{bridgeCalls++;assert.equal(media,42);return bridge;},
+  waterAlertPublisherFactory:()=>({
+   discoverAreaPages:async()=>[{area:'Wierdapark'}],
+   publish:async()=>{legacyCalls++;throw Error('legacy route must not run');}
+  }),
+  waterAlertProcess:async(input,opts)=>{
+   calls++;
+   assert.deepEqual(input,notice);
+   assert.equal(opts.store,store);
+   assert.equal(opts.wordpress,bridge);
+   assert.deepEqual(opts.siteIndex,{area_pages:[{area:'Wierdapark'}]});
+   return outcome;
+  }
+ }),async base=>{
+  const send=(body,auth=true)=>fetch(base+'/v1/content/water-alert/publish',{method:'POST',headers:{'content-type':'application/json',...(auth?{'x-magos-water-alert-token':pubToken}:{})},body:JSON.stringify(body)});
+  assert.equal((await send({notice},false)).status,401);
+  assert.equal((await send({})).status,400);
+  assert.equal(calls,0);assert.equal(storeCalls,0);
+  const ok=await send({notice});assert.equal(ok.status,200);assert.equal((await ok.json()).endpoint_mode,'AUTONOMOUS_VERIFIED_PUBLICATION');
+  outcome={state:'DUPLICATE_NO_OP'};assert.equal((await send({notice})).status,200);
+  outcome={state:'REVIEW_REQUIRED'};assert.equal((await send({notice})).status,202);
+  outcome={state:'PUBLICATION_PENDING'};assert.equal((await send({notice})).status,503);
+  assert.equal(calls,4);assert.equal(storeCalls,4);assert.equal(bridgeCalls,4);assert.equal(legacyCalls,0);
+ });
+});
+test('autonomous storage failure never falls back to legacy publication',async()=>{
+ let calls=0;
+ await withServer(app({waterAlertAutomationEnabled:true,
+  waterAlertStoreFactory:()=>{throw Error('storage unavailable');},
+  waterAlertPublisherFactory:()=>({discoverAreaPages:async()=>[],publish:async()=>{calls++;}}),
+  waterAlertProcess:async()=>{calls++;throw Error('unexpected');}
+ }),async base=>{
+  const r=await fetch(base+'/v1/content/water-alert/publish',{method:'POST',headers:{'content-type':'application/json','x-magos-water-alert-token':pubToken},body:JSON.stringify({notice})});
+  assert.equal(r.status,503);assert.equal(calls,0);
+ });
+});
+
+test('operator water status requires read authority and never invokes publication',async()=>{
+ let writes=0;
+ const operatorReadToken='isolated-operator-read-token';
+ await withServer(app({operatorReadToken,waterAlertAutomationEnabled:true,waterAlertPublisherFactory:()=>{writes++;throw Error('unexpected publisher');}}),async base=>{
+  const url=base+'/v1/operator/water-alert/status';
+  assert.equal((await fetch(url)).status,401);
+  assert.equal((await fetch(url,{headers:{'X-MAGOS-Operator-Token':pubToken}})).status,401);
+  const response=await fetch(url,{headers:{'X-MAGOS-Operator-Token':operatorReadToken}});
+  assert.equal(response.status,200);
+  const result=await response.json();
+  assert.equal(result.schema_version,'MAGOS_WATER_ALERT_STATUS_V1');
+  assert.equal(result.publication_configured_enabled,true);
+  assert.equal(result.last_run,'UNKNOWN');
+  assert.equal(result.live_acceptance,'NOT_VERIFIED');
+  assert.equal(result.side_effects,false);
+  assert.equal(writes,0);
  });
 });
