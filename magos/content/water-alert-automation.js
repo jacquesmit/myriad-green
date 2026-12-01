@@ -4,13 +4,14 @@ const {buildPublicationPlan,normalizeNotice,sourceKey}=require('./water-alert-pu
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // Durable store must serialize by event key; WordPress adapter must upsert by source key,
 // including recovery after a write succeeds but its response is lost.
-async function processNotice(input,{store,wordpress,verify=verifyNoticeContent,wait=sleep,now=new Date(),siteIndex={}}={}){
+async function processNotice(input,{store,wordpress,verify=verifyNoticeContent,wait=sleep,now=new Date(),siteIndex={},retryOnly=false}={}){
  if(typeof store?.withEvent!=='function'||typeof wordpress?.upsert!=='function'||typeof wordpress?.verify!=='function')throw Error('AUTOMATION_ADAPTERS_REQUIRED');
  const notice=normalizeNotice(input);
  if(!notice.provider||!notice.source_event_id)return {state:'REVIEW_REQUIRED',reason:'MISSING_EVENT_ID'};
  const key=sourceKey(notice);
  return store.withEvent(key,async tx=>{
   const previous=await tx.read();
+  if(retryOnly&&previous?.state!=='PUBLICATION_PENDING')return {state:'RETRY_NOT_ELIGIBLE',reason:'NO_PENDING_PUBLICATION'};
   const lastVerified=previous?.state==='VERIFIED'?previous:previous?.last_verified;
   const record=async result=>tx.record(lastVerified&&result.state!=='VERIFIED'?{...result,last_verified:lastVerified}:result);
   let evidence;
@@ -22,6 +23,7 @@ async function processNotice(input,{store,wordpress,verify=verifyNoticeContent,w
   if(!evidence?.verified){const result={state:'REVIEW_REQUIRED',reason:evidence?.reason_code||'VERIFICATION_FAILED'};await record(result);return result;}
   const plan=buildPublicationPlan({...notice,evidence:[evidence]},{now,existing_posts:lastVerified?[lastVerified]:[],site_index:siteIndex});
   if(plan.state==='DUPLICATE_NO_OP')return plan;
+  if(retryOnly&&plan.state==='READY_TO_PUBLISH'&&previous.content_fingerprint!==plan.content_fingerprint)return {state:'RETRY_NOT_ELIGIBLE',reason:'CONTENT_CHANGED_REVIEW_REQUIRED'};
   if(plan.state!=='READY_TO_PUBLISH'){await record({state:'REVIEW_REQUIRED',reason:plan.reason_codes||plan.lifecycle});return plan;}
   await record({state:'PUBLICATION_PENDING',source_key:key,content_fingerprint:plan.content_fingerprint});
   try{
