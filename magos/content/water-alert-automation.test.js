@@ -32,3 +32,13 @@ test('historical notice cannot publish',async()=>{
  assert.equal((await processNotice(notice,f.options)).state,'REVIEW_REQUIRED');
  assert.equal(f.writes(),0);
 });
+
+test('temporary retrieval failure preserves verified identity and prevents duplicate writes',async()=>{
+ const f=fixture();const good=f.options.verify;
+ assert.equal((await processNotice(notice,f.options)).state,'VERIFIED');
+ f.options.verify=async()=>({verified:false,reason_code:'SOURCE_RETRIEVAL_FAILED'});
+ assert.equal((await processNotice(notice,f.options)).state,'REVIEW_REQUIRED');
+ f.options.verify=good;
+ assert.equal((await processNotice(notice,f.options)).state,'DUPLICATE_NO_OP');
+ assert.equal(f.writes(),1);
+});
