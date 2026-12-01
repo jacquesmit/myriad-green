@@ -45,3 +45,9 @@ Use this single consolidated inspection before releases instead of multiple scre
 Reuse this profile in future conversations; do not repeat path discovery, broad filesystem scans or version checks unless configuration changes or startup fails. Repeat only changing safety facts immediately before a release. User prefers existing terminal, no additional staging infrastructure unless explicitly approved. A draft candidate must not be deployed through a controller restricted to approved main. Browser acceptance and production authorization remain separate.
 
 Status: host paths, activation and connectivity VERIFIED. Documentation on integration branch only; production unchanged.
+
+## Worker incident runbook — consult before requesting terminal diagnostics
+
+HostAfrica tickets #9342462 and #3622207 are referenced in the existing release controller as evidence for the scoped LiteSpeed Node worker recycling procedure. Do not reopen the historical stale-worker investigation without contradictory evidence. `MAGOS_WORKER=NOT_DETECTED` is an observation, not a deployment failure; the worker may be idle. First check the runtime `/healthz` endpoint; if healthy, proceed to deployed identity and authenticated preflight as required. If unhealthy, inspect actual logs and targeted worker state; never kill unrelated Node processes. Use the existing release controller for approved main deployments only. Do not bypass its safeguards to preview a draft PR.
+
+Mandatory documentation-first workflow: before asking the owner to run commands, read this runbook and the existing release controller; reuse verified paths and previous resolutions, request only unresolved evidence, and record new findings here. A healthy response does not prove the candidate is deployed. Current worker absence reported by owner on 2026-12-01; live health not yet verified.
