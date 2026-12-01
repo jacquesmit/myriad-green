@@ -25,6 +25,10 @@ async function runWaterAlertCycle({enabled=process.env.MAGOS_WATER_ALERT_SCHEDUL
   ingest=(input)=>require('../content/water-alert-pdf-intake').ingestMunicipalPdf(input,adapters);
  }
  return lockStore.withEvent('municipal-discovery-cycle',async()=>{
+  if(publicationEnabled){
+   const control=await require('../content/water-alert-control').makeWaterAlertControl(lockStore).read();
+   if(control.paused)return {state:'PAUSED',publication_performed:false};
+  }
   const started=now.toISOString();
   const idempotencyKey='water-alert:cycle:'+started;
   const begin=await ledger.beginRun({idempotencyKey,inputScope:'OFFICIAL_MUNICIPAL_DISCOVERY',triggerType:'SCHEDULED',automationId:'MAGOS-WATER-ALERT-01'});
