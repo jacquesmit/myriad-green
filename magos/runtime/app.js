@@ -704,6 +704,18 @@ function createRuntimeApp({
     return next();
   }
 
+  // Publication authority is separate from read-only operator access.
+  app.post('/v1/content/water-alert/control',requireWaterAlertPublish,async(req,res)=>{
+    if(typeof req.body?.paused!=='boolean'||req.body?.confirm!==true)return res.status(400).json({error:'EXPLICIT_CONTROL_CONFIRMATION_REQUIRED'});
+    try{
+      const control=require('../content/water-alert-control').makeWaterAlertControl(waterAlertStoreFactory());
+      const result=await control.setPaused(req.body.paused,{now:waterAlertNow()});
+      return res.json({schema_version:'MAGOS_WATER_ALERT_CONTROL_V1',...result});
+    }catch(error){
+      return res.status(error.message==='WATER_ALERT_EVENT_LOCKED'?409:503).json({error:error.message==='WATER_ALERT_EVENT_LOCKED'?'ACTIVE_CYCLE_RETRY_CONTROL':'CONTROL_STATE_UNAVAILABLE'});
+    }
+  });
+
   // Governed content publication boundary. The source is re-verified here;
   // caller-supplied READY/verified flags or site-index data are ignored.
   app.post('/v1/content/water-alert/publish',requireWaterAlertPublish,async(req,res)=>{
