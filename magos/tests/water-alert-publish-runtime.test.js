@@ -70,7 +70,7 @@ test('publisher credential cannot reuse runtime credential',async()=>{
 
 test('autonomous publishing route preserves auth, metadata and fail-closed results',async()=>{
  let calls=0,storeCalls=0,legacyCalls=0,bridgeCalls=0;
- const store={},bridge={};
+ const store={withEvent:async(key,fn)=>fn({read:async()=>undefined})},bridge={};
  let outcome={state:'VERIFIED',post_id:123};
  await withServer(app({
   waterAlertAutomationEnabled:true,
@@ -129,5 +129,30 @@ test('operator water status requires read authority and never invokes publicatio
   assert.equal(result.live_acceptance,'NOT_VERIFIED');
   assert.equal(result.side_effects,false);
   assert.equal(writes,0);
+ });
+});
+
+test('paused direct autonomous publication cannot invoke processing or legacy writes',async()=>{
+ let writes=0;
+ const store={withEvent:async(key,fn)=>fn({read:async()=>({state:'VERIFIED',paused:true})})};
+ await withServer(app({waterAlertAutomationEnabled:true,waterAlertStoreFactory:()=>store,
+  waterAlertPublisherFactory:()=>({discoverAreaPages:async()=>[],publish:async()=>{writes++;}}),
+  waterAlertProcess:async()=>{writes++;}}),async base=>{
+   const response=await fetch(base+'/v1/content/water-alert/publish',{method:'POST',headers:{'content-type':'application/json','x-magos-water-alert-token':pubToken},body:JSON.stringify({notice})});
+   assert.equal(response.status,202);assert.equal((await response.json()).state,'PAUSED');assert.equal(writes,0);
+ });
+});
+test('pause endpoint requires separate publisher authority and explicit confirmation',async()=>{
+ let record;
+ const store={withEvent:async(key,fn)=>fn({read:async()=>record,record:async value=>{record=value;}})};
+ const operatorReadToken='isolated-operator-read-token';
+ await withServer(app({operatorReadToken,waterAlertStoreFactory:()=>store}),async base=>{
+  const send=(token,body)=>fetch(base+'/v1/content/water-alert/control',{method:'POST',headers:{'content-type':'application/json','x-magos-water-alert-token':token},body:JSON.stringify(body)});
+  assert.equal((await send(operatorReadToken,{paused:true,confirm:true})).status,401);
+  assert.equal((await send(pubToken,{paused:true})).status,400);
+  assert.equal(record,undefined);
+  const paused=await send(pubToken,{paused:true,confirm:true});assert.equal(paused.status,200);assert.equal((await paused.json()).paused,true);
+  const replay=await send(pubToken,{paused:true,confirm:true});assert.equal((await replay.json()).duplicate,true);
+  const resumed=await send(pubToken,{paused:false,confirm:true});assert.equal((await resumed.json()).paused,false);
  });
 });
