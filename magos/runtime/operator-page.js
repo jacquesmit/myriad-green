@@ -53,6 +53,14 @@ function operatorPage() {
         <button id="water-pause" class="secondary" type="button">Pause automation</button>
         <button id="water-resume" class="secondary" type="button">Resume automation</button>
         <p id="water-control-result" role="status" aria-live="polite"></p>
+        <details id="water-retry-details">
+          <summary>Retry a pending publication</summary>
+          <p>Use the original notice record. Only an existing pending publication with unchanged, independently verified content is eligible. A publication credential is required for each action.</p>
+          <label for="water-retry-notice">Original notice record (JSON)</label>
+          <textarea id="water-retry-notice" rows="6" autocomplete="off" spellcheck="false"></textarea>
+          <button id="water-retry" class="secondary" type="button">Retry pending publication</button>
+          <p id="water-retry-result" role="status" aria-live="polite"></p>
+        </details>
       </fieldset>
     </section>
     <section id="overview" aria-labelledby="overview-title">
