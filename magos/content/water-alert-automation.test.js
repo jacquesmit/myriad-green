@@ -42,3 +42,34 @@ test('temporary retrieval failure preserves verified identity and prevents dupli
  assert.equal((await processNotice(notice,f.options)).state,'DUPLICATE_NO_OP');
  assert.equal(f.writes(),1);
 });
+
+test('canonical verification requires exactly one matching public head link',async()=>{
+ const {verifyCanonical}=require('./water-alert-wordpress-bridge');
+ const url='https://myriadgreen.co.za/journal/test/';
+ const check=html=>verifyCanonical(url,async()=>({status:200,text:async()=>html}));
+ const link='<link href="'+url+'" rel="canonical">';
+ assert.equal(await check('<head>'+link+'</head>'),true);
+ assert.equal(await check('<head></head><body>'+link+'</body>'),false);
+ assert.equal(await check('<head>'+link+link+'</head>'),false);
+ assert.equal(await check('<head><!--'+link+'--></head>'),false);
+ assert.equal(await check('<head><link rel="canonical" href="https://myriadgreen.co.za/"></head>'),false);
+ assert.equal(await verifyCanonical('https://example.org/',async()=>{throw Error('unexpected request');}),false);
+});
+test('durable ledger adapter persists across instances and excludes overlapping workers',async()=>{
+ const {makeWaterAlertStore}=require('./water-alert-event-store');
+ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+ const lockDir=await fs.mkdtemp(path.join(os.tmpdir(),'mgos-alert-'));
+ const rows=new Map();
+ const ledger={findByKey:async(s,h,k)=>rows.get(k),beginRun:async({idempotencyKey:k})=>{rows.set(k,{object:{run_state:'RUNNING'}});},completeRun:async(k,v)=>{rows.set(k,{object:{run_state:v.state,readback_summary:v.readbackSummary}});}};
+ try{
+  const a=makeWaterAlertStore({ledger,lockDir}),b=makeWaterAlertStore({ledger,lockDir});
+  const receipt={state:'VERIFIED',post_id:123};
+  await a.withEvent('event',async tx=>{
+   await assert.rejects(b.withEvent('event',async()=>{}),/EVENT_LOCKED/);
+   await tx.record(receipt);
+  });
+  await b.withEvent('event',async tx=>assert.deepEqual(await tx.read(),receipt));
+  await assert.rejects(a.withEvent('event',async()=>{throw Error('fixture failure');}),/fixture failure/);
+  await b.withEvent('event',async tx=>assert.deepEqual(await tx.read(),receipt));
+ }finally{await fs.rm(lockDir,{recursive:true,force:true});}
+});
