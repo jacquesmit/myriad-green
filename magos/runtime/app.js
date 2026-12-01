@@ -719,6 +719,24 @@ function createRuntimeApp({
     }
   });
 
+  // Explicit retry is not a new publication request. It never falls back to legacy.
+  app.post('/v1/content/water-alert/retry',requireWaterAlertPublish,async(req,res)=>{
+    if(!waterAlertAutomationEnabled)return res.status(409).json({error:'AUTOMATION_DISABLED'});
+    const notice=req.body?.notice;
+    if(req.body?.confirm!==true||!notice||typeof notice!=='object'||Array.isArray(notice))return res.status(400).json({error:'CONFIRMED_NOTICE_REQUIRED'});
+    try{
+      const store=waterAlertStoreFactory();
+      const result=await store.withEvent('municipal-discovery-cycle',async()=>{
+        const control=await require('../content/water-alert-control').makeWaterAlertControl(store).read();
+        if(control.paused)return {state:'PAUSED',publishing_performed:false};
+        const publisher=getWaterAlertPublisher();
+        const areaPages=await publisher.discoverAreaPages(Array.isArray(notice.affected_areas)?notice.affected_areas:[]);
+        return waterAlertProcess(notice,{store,wordpress:waterAlertBridgeFactory(publisher,Number.isInteger(waterAlertFeaturedMediaId)?waterAlertFeaturedMediaId:0),now:waterAlertNow(),siteIndex:{area_pages:areaPages},retryOnly:true});
+      });
+      return res.status(['VERIFIED','DUPLICATE_NO_OP'].includes(result.state)?200:result.state==='PUBLICATION_PENDING'?503:409).json({...result,endpoint_mode:'GOVERNED_RETRY'});
+    }catch(error){return res.status(error.message==='WATER_ALERT_EVENT_LOCKED'?409:503).json({error:'RETRY_UNCONFIRMED'});}
+  });
+
   // Governed content publication boundary. The source is re-verified here;
   // caller-supplied READY/verified flags or site-index data are ignored.
   app.post('/v1/content/water-alert/publish',requireWaterAlertPublish,async(req,res)=>{
