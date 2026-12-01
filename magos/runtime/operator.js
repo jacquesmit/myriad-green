@@ -699,6 +699,36 @@
     }
   }
   $('water-alert-refresh')?.addEventListener('click',loadWaterAlertStatus);
+  let waterSourceRequest;
+  async function checkWaterSources(){
+    const control=$('water-source-check'),output=$('water-source-status');
+    if(!control||!output||!authorized()||!data)return;
+    waterSourceRequest?.abort();
+    const active=new AbortController();waterSourceRequest=active;
+    control.disabled=true;output.textContent='Checking official municipal source indexes…';
+    const deadline=setTimeout(()=>active.abort(),240000);
+    try{
+      const response=await read('/v1/operator/water-alert/sources',active.signal);
+      if(waterSourceRequest!==active||!authorized())return;
+      if(response.status===401){lock('Access expired. Sign in again.');return;}
+      const result=await response.json();
+      if(waterSourceRequest!==active||!authorized())return;
+      if(!response.ok||result.schema_version!=='MAGOS_WATER_SOURCE_CHECK_V1'||result.publication_eligible!==false||result.side_effects!==false||!Array.isArray(result.providers))throw Error('SOURCE_CHECK_UNAVAILABLE');
+      const checked=new Date(result.checked_at);
+      output.replaceChildren(element('p','Checked '+(Number.isFinite(+checked)?dateFormat.format(checked)+' SAST':'at unknown time')+' · No publication authorized.'));
+      for(const p of result.providers){
+        output.append(element('p',String(p.provider).replaceAll('_',' ')+' — '+String(p.state).replaceAll('_',' ')+' · '+(Number.isInteger(p.candidate_count)?p.candidate_count:'Unknown')+' candidates'));
+      }
+      output.append(element('small','No detected candidates does not establish that there are no outages.'));
+    }catch{
+      if(waterSourceRequest===active&&authorized())output.textContent='Source check unavailable. No outage or publication status confirmed.';
+    }finally{
+      clearTimeout(deadline);
+      if(waterSourceRequest===active&&authorized())control.disabled=false;
+    }
+  }
+  $('water-source-check')?.addEventListener('click',checkWaterSources);
+
 
   function read(path, signal) {
     return fetch(path, {
@@ -1403,6 +1433,8 @@
     deploymentRequest?.abort();
     deploymentRequest = undefined;
     waterAlertRequest?.abort();waterAlertRequest=undefined;
+    waterSourceRequest?.abort();waterSourceRequest=undefined;
+    if($('water-source-check')){$('water-source-check').disabled=false;$('water-source-status').textContent='Sources not checked.';}
     if($('water-alert-panel')){$('water-alert-panel').hidden=true;$('water-alert-refresh').disabled=true;$('water-alert-status').textContent='Status not checked.';}
     coverage = undefined;
     credential = '';
