@@ -411,6 +411,29 @@ function createRuntimeApp({
       state:scheduler&&publication?'CONFIGURED_NOT_VERIFIED':'AUTOMATION_NOT_FULLY_ENABLED',
       last_run:'UNKNOWN',live_acceptance:'NOT_VERIFIED',side_effects:false});
   });
+  // Fixed official sources only; discovery is not publication authority.
+  // Coalesce concurrent checks and cache briefly to avoid municipal request storms.
+  let waterSourceCheck,waterSourceCache;
+  app.get('/v1/operator/water-alert/sources',requireOperatorRead,async(req,res)=>{
+    try{
+      if(!waterSourceCache||Date.now()-waterSourceCache.checkedMs>60000){
+        if(!waterSourceCheck){
+          waterSourceCheck=(async()=>{
+            const {discoverOfficialSources}=require('../content/water-alert-discovery');
+            const providers=await discoverOfficialSources();
+            waterSourceCache={checkedMs:Date.now(),providers:providers.map(p=>({
+              provider:p.provider,state:p.state,candidate_count:p.candidates?.length||0,
+              attempts:(p.attempts||[]).map(a=>({url:a.url,state:a.state,candidate_count:a.candidate_count}))
+            }))};
+          })().finally(()=>{waterSourceCheck=undefined;});
+        }
+        await waterSourceCheck;
+      }
+      return res.json({schema_version:'MAGOS_WATER_SOURCE_CHECK_V1',
+        checked_at:new Date(waterSourceCache.checkedMs).toISOString(),providers:waterSourceCache.providers,
+        publication_eligible:false,side_effects:false});
+    }catch{return res.status(503).json({error:'WATER_SOURCE_CHECK_UNAVAILABLE'});}
+  });
   app.get('/v1/operator/client-signing-readiness',requireOperatorRead,async(req,res)=>{
     try{
       const {inspectSigningReadiness}=require('../processor/signed-quote-link');
