@@ -674,6 +674,32 @@
     }finally{clearTimeout(deadline);}
   }
 
+  let waterAlertRequest;
+  async function loadWaterAlertStatus(){
+    const panel=$('water-alert-panel'),control=$('water-alert-refresh'),output=$('water-alert-status');
+    if(!panel||!control||!output||!authorized()||!data)return;
+    waterAlertRequest?.abort();
+    const active=new AbortController();waterAlertRequest=active;
+    panel.hidden=false;control.disabled=true;output.textContent='Checking configuration…';
+    const deadline=setTimeout(()=>active.abort(),8000);
+    try{
+      const response=await read('/v1/operator/water-alert/status',active.signal);
+      if(waterAlertRequest!==active||!authorized())return;
+      if(response.status===401){lock('Access expired. Sign in again.');return;}
+      const result=await response.json();
+      if(waterAlertRequest!==active||!authorized())return;
+      if(!response.ok||result.schema_version!=='MAGOS_WATER_ALERT_STATUS_V1'||result.side_effects!==false)throw Error('STATUS_UNAVAILABLE');
+      const label=value=>value===true?'Enabled':value===false?'Disabled':'Unknown';
+      output.textContent=['Scheduler configuration: '+label(result.scheduler_configured_enabled),'Publication configuration: '+label(result.publication_configured_enabled),'Publisher credential: '+(result.publisher_credential_configured===true?'Configured':'Not confirmed'),'Last execution: unknown','Live acceptance: not verified'].join(' · ');
+    }catch{
+      if(waterAlertRequest===active&&authorized())output.textContent='Automation status unavailable. No live execution confirmed.';
+    }finally{
+      clearTimeout(deadline);
+      if(waterAlertRequest===active&&authorized())control.disabled=false;
+    }
+  }
+  $('water-alert-refresh')?.addEventListener('click',loadWaterAlertStatus);
+
   function read(path, signal) {
     return fetch(path, {
       headers: credential ? { 'X-MAGOS-Operator-Token': credential } : {},
@@ -1376,6 +1402,8 @@
     coverageRequest = undefined;
     deploymentRequest?.abort();
     deploymentRequest = undefined;
+    waterAlertRequest?.abort();waterAlertRequest=undefined;
+    if($('water-alert-panel')){$('water-alert-panel').hidden=true;$('water-alert-refresh').disabled=true;$('water-alert-status').textContent='Status not checked.';}
     coverage = undefined;
     credential = '';
     sessionActive = false;
@@ -1484,6 +1512,7 @@
       coverageRequest = undefined;
       coverage = undefined;
       void loadDeploymentIdentity();
+      void loadWaterAlertStatus();
       if(coverageView(department))void loadCoverage();
       page = 0;
       queuePage = 0;
