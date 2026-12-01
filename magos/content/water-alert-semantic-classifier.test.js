@@ -1,0 +1,12 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {classifyVerifiedExtract:classify}=require('./water-alert-semantic-classifier');
+const notice={title:'Planned water interruption',summary:'A water interruption will affect Newlands on 3 December 2026.',alert_type:'WATER_INTERRUPTION'};
+test('explicit matching interruption',()=>assert.equal(classify(notice).verified,true));
+test('explicit matching low pressure',()=>assert.equal(classify({title:'Low water pressure',summary:'Low water pressure affects Newlands.',alert_type:'LOW_PRESSURE'}).verified,true));
+test('mismatched requested type',()=>assert.equal(classify({...notice,alert_type:'LOW_PRESSURE'}).verified,false));
+test('restoration is not an interruption',()=>assert.equal(classify({...notice,summary:'The water interruption has been resolved.'}).verified,false));
+test('uncertainty is rejected',()=>assert.equal(classify({...notice,summary:'A water interruption may affect Newlands.'}).verified,false));
+test('unsupported category is rejected',()=>assert.equal(classify({title:'Water restrictions',summary:'Water restrictions apply.',alert_type:'WATER_RESTRICTION'}).verified,false));
+test('missing matching extract is rejected',()=>assert.equal(classify({...notice,summary:'Maintenance is scheduled.'}).verified,false));
