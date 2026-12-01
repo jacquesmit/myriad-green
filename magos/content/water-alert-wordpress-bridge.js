@@ -21,11 +21,11 @@ async function verifyCanonical(value,request){
   return links.length===1&&links[0]===url.href;
  }catch{return false;}
 }
-function makeAutomationWordPressBridge(publisher=makeWordPressWaterAlertPublisher(),request=globalThis.fetch){
+function makeAutomationWordPressBridge(publisher=makeWordPressWaterAlertPublisher(),request=globalThis.fetch,featuredMediaId=0){
  return {
   async upsert(plan,{idempotencyKey}={}){
    if(!idempotencyKey||idempotencyKey!==plan.source_key)throw Error('SOURCE_KEY_MISMATCH');
-   const result=await publisher.publish({plan,notice:plan.notice});
+   const result=await publisher.publish({plan,notice:plan.notice,featuredMediaId});
    if(result.verified!==true||result.source_key!==plan.source_key||result.content_fingerprint!==plan.content_fingerprint||!result.post_id)throw Error(result.reason_code||'WP_PUBLICATION_UNVERIFIED');
    return result;
   },
