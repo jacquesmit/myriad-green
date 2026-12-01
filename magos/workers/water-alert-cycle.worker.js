@@ -1,13 +1,25 @@
 'use strict';
 // One-shot worker for the existing host scheduler. No in-process timer or
 // competing scheduler. Disabled unless explicitly enabled at runtime.
-async function runWaterAlertCycle({enabled=process.env.MAGOS_WATER_ALERT_SCHEDULER_ENABLED==='true',discover,ingest,normalizeCandidate,processCandidate,publicationEnabled=false,lockStore,ledger,now=new Date(),limit=10}={}){
+async function runWaterAlertCycle({enabled=process.env.MAGOS_WATER_ALERT_SCHEDULER_ENABLED==='true',discover,ingest,normalizeCandidate,processCandidate,publicationEnabled=process.env.MAGOS_WATER_ALERT_AUTOMATION_ENABLED==='true',lockStore,ledger,now=new Date(),limit=10}={}){
  if(!enabled)return {state:'DISABLED'};
- if(publicationEnabled&&(typeof normalizeCandidate!=='function'||typeof processCandidate!=='function'))throw Error('PUBLICATION_ADAPTERS_REQUIRED');
+
  if(!Number.isInteger(limit)||limit<1||limit>50)throw Error('INVALID_CYCLE_LIMIT');
  discover=discover||require('../content/water-alert-discovery').discoverOfficialSources;
  ledger=ledger||new (require('../adapters/audit-ledger').AuditLedger)();
  lockStore=lockStore||require('../content/water-alert-event-store').makeWaterAlertStore({ledger});
+ if(publicationEnabled){
+  normalizeCandidate=normalizeCandidate||((input)=>require('../content/water-alert-notice-normalizer').normalizeMunicipalCandidate(input,{now}));
+  if(!processCandidate){
+   const secret=process.env.MAGOS_WATER_ALERT_PUBLISH_TOKEN;
+   if(!secret||secret.length<32)throw Error('WATER_ALERT_PUBLISHER_NOT_CONFIGURED');
+   const publisher=require('../content/wordpress-water-alert-publisher').makeWordPressWaterAlertPublisher({secret});
+   const featuredMediaId=Number(process.env.MAGOS_WP_WATER_ALERT_FEATURED_MEDIA_ID||0);
+   const wordpress=require('../content/water-alert-wordpress-bridge').makeAutomationWordPressBridge(publisher,globalThis.fetch,Number.isInteger(featuredMediaId)?featuredMediaId:0);
+   processCandidate=async notice=>require('../content/water-alert-automation').processNotice(notice,{store:lockStore,wordpress,now,siteIndex:{area_pages:await publisher.discoverAreaPages(notice.affected_areas)}});
+  }
+  if(typeof normalizeCandidate!=='function'||typeof processCandidate!=='function')throw Error('PUBLICATION_ADAPTERS_REQUIRED');
+ }
  if(!ingest){
   const adapters=require('../adapters/municipal-evidence').makeMunicipalEvidenceAdapters({ledger,lockStore});
   ingest=(input)=>require('../content/water-alert-pdf-intake').ingestMunicipalPdf(input,adapters);
@@ -42,8 +54,7 @@ async function runWaterAlertCycle({enabled=process.env.MAGOS_WATER_ALERT_SCHEDUL
      }
     }
    }
-   // HTML candidate normalization and PDF publication are not yet accepted.
-   // This worker is deliberately evidence-only; no public writes.
+   // PDF publication remains review-only. HTML publication is explicitly gated.
    const failed=results.some(r=>['FAILED','RETRIEVAL_FAILED','PUBLICATION_PENDING','REVIEW_REQUIRED'].includes(r.state));
    const summary={state:failed?'PARTIAL':publicationEnabled?'PUBLICATION_CYCLE':'EVIDENCE_ONLY',started,providers:providers.map(p=>({provider:p.provider,state:p.state,candidate_count:p.candidates?.length||0,attempts:p.attempts})),results,publication_performed:publicationPerformed};
    await ledger.completeRun(idempotencyKey,{state:failed?'REVIEW_REQUIRED':'COMMITTED',readbackSummary:JSON.stringify(summary).slice(0,40000),errorOrBlocker:failed?'Municipal retrieval or evidence failure':''});
