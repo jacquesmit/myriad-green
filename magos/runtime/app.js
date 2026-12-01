@@ -401,6 +401,16 @@ function createRuntimeApp({
     res.set('Cache-Control','private, no-store');
     return res.status(result.state==='DRAFT_CALCULATED'?200:400).json(result);
   });
+  // Read-only configuration visibility; no source fetch, ledger or CMS writes.
+  app.get('/v1/operator/water-alert/status',requireOperatorRead,(req,res)=>{
+    const scheduler=process.env.MAGOS_WATER_ALERT_SCHEDULER_ENABLED==='true';
+    const publication=waterAlertAutomationEnabled===true;
+    return res.json({schema_version:'MAGOS_WATER_ALERT_STATUS_V1',
+      scheduler_configured_enabled:scheduler,publication_configured_enabled:publication,
+      publisher_credential_configured:hasWaterAlertPublishToken===true,
+      state:scheduler&&publication?'CONFIGURED_NOT_VERIFIED':'AUTOMATION_NOT_FULLY_ENABLED',
+      last_run:'UNKNOWN',live_acceptance:'NOT_VERIFIED',side_effects:false});
+  });
   app.get('/v1/operator/client-signing-readiness',requireOperatorRead,async(req,res)=>{
     try{
       const {inspectSigningReadiness}=require('../processor/signed-quote-link');
