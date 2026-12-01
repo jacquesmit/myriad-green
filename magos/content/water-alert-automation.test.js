@@ -103,3 +103,23 @@ test('kernel releases event lock when separate worker is killed', {timeout:10000
   await fs.rm(lockDir,{recursive:true,force:true});
  }
 });
+
+test('explicit retry cannot create a new event or replay a verified event',async()=>{
+ const f=fixture();
+ assert.equal((await processNotice(notice,{...f.options,retryOnly:true})).state,'RETRY_NOT_ELIGIBLE');
+ assert.equal(f.writes(),0);
+ assert.equal((await processNotice(notice,f.options)).state,'VERIFIED');
+ assert.equal((await processNotice(notice,{...f.options,retryOnly:true})).state,'RETRY_NOT_ELIGIBLE');
+ assert.equal(f.writes(),1);
+});
+test('explicit retry refuses changed pending content and recovers unchanged content',async()=>{
+ const f=fixture();const good=f.options.wordpress.verify;
+ f.options.wordpress.verify=async()=>({http:true});
+ assert.equal((await processNotice(notice,f.options)).state,'PUBLICATION_PENDING');
+ f.options.wordpress.verify=good;
+ const changed=await processNotice({...notice,summary:'Water interruption in Newlands — changed notice'},{...f.options,retryOnly:true});
+ assert.equal(changed.state,'RETRY_NOT_ELIGIBLE');
+ assert.equal(f.writes(),1);
+ assert.equal((await processNotice(notice,{...f.options,retryOnly:true})).state,'VERIFIED');
+ assert.equal(f.writes(),2);
+});
