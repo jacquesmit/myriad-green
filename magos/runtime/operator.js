@@ -432,6 +432,11 @@
       target.append(element('p','This identifier matches multiple records. Compare the evidence before changing or releasing any record.'),check,output);
       check.click();
     }
+    if(['clients','prospects','provenance'].includes(department)&&item.title!=='Duplicate record ID'){
+      const output=element('section');output.setAttribute('aria-live','polite');
+      const find=button('Find duplicate contacts',()=>reviewContactDuplicates(item.id,undefined,output,find),'secondary');
+      target.append(find,output);
+    }
     if(department==='quotes'&&item.title!=='Duplicate record ID'){
       const signingOutput=element('p');
       signingOutput.setAttribute('role','status');
@@ -899,6 +904,44 @@
       clearTimeout(deadline);
       if(inspection===active)button.disabled=false;
     }
+  }
+
+  async function reviewContactDuplicates(id,otherId,output,control){
+    inspection?.abort();const active=new AbortController();inspection=active;
+    control.disabled=true;output.textContent='Checking exact contact matches…';
+    const deadline=setTimeout(()=>active.abort(),15000);
+    try{
+      const response=await read('/v1/operator/crm/duplicates/'+encodeURIComponent(id)+(otherId?'/'+encodeURIComponent(otherId):''),active.signal);
+      const report=await response.json();
+      if(inspection!==active||active.signal.aborted)return;
+      if(!response.ok||report.schema_version!=='MAGOS_CRM_DUPLICATE_REVIEW_V1'||report.side_effects!==false||report.resolution_authorized!==false)throw Error('INVALID_DUPLICATE_REPORT');
+      output.replaceChildren(element('h4',otherId?'Compare potential duplicates':'Potential duplicate contacts'));
+      if(!otherId&&Array.isArray(report.candidates)){
+        output.append(element('p',report.candidate_count+' exact contact candidates. Shared contact details are not proof of the same person.'));
+        for(const candidate of report.candidates){
+          const row=element('div');
+          row.append(element('p',candidate.crm_id+' · '+candidate.matched_by.join(' + ')));
+          if(!candidate.canonical_id_conflict){
+            const compare=button('Compare '+candidate.crm_id,()=>reviewContactDuplicates(id,candidate.crm_id,output,compare),'secondary');
+            row.append(compare);
+          }else row.append(element('p','Duplicate canonical ID: inspect and resolve that conflict first.'));
+          output.append(row);
+        }
+        if(report.truncated)output.append(element('p','Showing first 50 candidates; more require review.'));
+      }else if(otherId&&Array.isArray(report.comparison)){
+        output.append(element('p','Retain candidate '+report.keep_crm_id+' · Other '+report.other_crm_id));
+        const reverse=button('Compare with other record retained',()=>reviewContactDuplicates(otherId,id,output,reverse),'secondary');
+        output.append(reverse);
+        for(const field of report.comparison){
+          const list=element('dl');
+          list.append(element('dt',field.field),element('dd','Retain: '+(field.keep||'—'),field.conflict?'conflicting-value':undefined),
+            element('dd','Other: '+(field.other||'—'),field.conflict?'conflicting-value':undefined));
+          output.append(list);
+        }
+        output.append(element('p','Preview only. Confirm the same person and linked-record impact before any merge. No records changed.'));
+      }else output.append(element('p','Review unavailable: '+report.state.replaceAll('_',' ')));
+    }catch{if(inspection===active)output.textContent='Duplicate review unavailable. No records changed.';}
+    finally{clearTimeout(deadline);control.disabled=false;if(inspection===active&&active.signal.aborted)output.textContent='Duplicate review timed out. No records changed.';}
   }
 
   async function inspectDuplicate(scope,id,output,control){
