@@ -55,3 +55,5 @@ Read [Myriad Green Search, AI Discovery and Conversion Standard](../SEARCH-AI-DI
 
 ## Mandatory global AI thinking-effort preflight
 Read and apply [MAGOS Global AI Thinking-Effort Policy](docs/MAGOS-GLOBAL-AI-THINKING-EFFORT-POLICY.md) before AI-assisted work. Classify the task and risk, use the shared recommendation function, escalate on uncertainty or failure, and notify the operator when a manual setting change is needed. This policy applies across all MAGOS workflows, not just engineering; it grants no execution authority.
+
+Apply this preflight silently to **each prompt**, including follow-ups, before any consequential work. Use the existing Truthmode, Pareto/80-20, Lindymode and offer/conversion principles as applicable; none replaces evidence or authority. Only announce effort when the operator must change a setting, a risk escalates or the required mode is unavailable. New sessions must load this repository policy; do not assume prior chat context survives.
