@@ -921,6 +921,11 @@
       for(const match of report.matches){
         const section=element('section',undefined,'duplicate-match'),list=element('dl');
         section.append(element('h5','Match '+match.match));
+        if(sourceUrl&&Number.isSafeInteger(match.source_row)&&match.source_row>=2){
+          const rowLink=element('a','Open source row '+match.source_row+' ↗');
+          rowLink.href=sourceUrl+'&range=A'+match.source_row;rowLink.target='_blank';rowLink.rel='noopener noreferrer';
+          section.append(rowLink,element('small','Row location at inspection time; verify identity if the register has changed.','muted'));
+        }
         for(const [field,value] of Object.entries(match.fields)){
           list.append(element('dt',field),element('dd',value||'—',report.conflicting_fields.includes(field)?'conflicting-value':undefined));
         }
