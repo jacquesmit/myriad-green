@@ -1,0 +1,78 @@
+'use strict';
+
+const {createHash}=require('node:crypto');
+const text=v=>String(v??'').trim();
+const phoneFields=['phone','preferred_call_number','whatsapp_number','preferred_whatsapp_number'];
+const emailFields=['email','preferred_email'];
+const fields=['company','contact_id','property_id',...phoneFields,...emailFields];
+const limit=10000;
+
+function phone(v){
+ const raw=text(v);
+ if(!/^[+\d\s().-]+$/.test(raw))return '';
+ let d=raw.replace(/\D/g,'');
+ if(d.startsWith('00'))d=d.slice(2);
+ if(/^0\d{9}$/.test(d))d='27'+d.slice(1);
+ return /^27[1-9]\d{8}$/.test(d)?d:'';
+}
+function email(v){
+ const raw=text(v).toLowerCase();
+ return /^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/.test(raw)?raw:'';
+}
+function tokens(row){
+ return new Set([...phoneFields.map(k=>phone(row[k])).filter(Boolean).map(v=>'PHONE:'+v),
+  ...emailFields.map(k=>email(row[k])).filter(Boolean).map(v=>'EMAIL:'+v)]);
+}
+function index(rows){
+ const byId=new Map();
+ for(const row of rows){
+  const id=text(row.crm_id);
+  if(!id)continue;
+  if(!byId.has(id))byId.set(id,[]);
+  byId.get(id).push(row);
+ }
+ return byId;
+}
+function shared(a,b){
+ const bt=tokens(b);
+ return [...new Set([...tokens(a)].filter(x=>bt.has(x)).map(x=>x.split(':')[0]))].sort();
+}
+function base(state,more={}){
+ return {schema_version:'MAGOS_CRM_DUPLICATE_REVIEW_V1',state,...more,resolution_authorized:false,side_effects:false};
+}
+function findCandidates(rows,id){
+ if(!Array.isArray(rows)||rows.length>limit)return base('SOURCE_LIMIT_OR_UNAVAILABLE');
+ const byId=index(rows), matches=byId.get(id)||[];
+ if(matches.length!==1)return base(matches.length?'DUPLICATE_CANONICAL_ID':'NOT_FOUND');
+ const candidates=[];
+ for(const [other,group] of byId){
+  if(other===id)continue;
+  const evidence=[...new Set(group.flatMap(row=>shared(matches[0],row)))].sort();
+  if(evidence.length)candidates.push({crm_id:other,matched_by:evidence,canonical_id_conflict:group.length!==1});
+ }
+ candidates.sort((a,b)=>Number(b.matched_by.length)-Number(a.matched_by.length)||a.crm_id.localeCompare(b.crm_id));
+ return base(candidates.length?'REVIEW_REQUIRED':'NO_EXACT_CONTACT_CANDIDATES',
+  {crm_id:id,candidate_count:candidates.length,candidates:candidates.slice(0,50),truncated:candidates.length>50});
+}
+function preview(rows,keepId,otherId){
+ if(!Array.isArray(rows)||rows.length>limit)return base('SOURCE_LIMIT_OR_UNAVAILABLE');
+ if(!keepId||!otherId||keepId===otherId)return base('INVALID_PAIR');
+ const byId=index(rows),a=byId.get(keepId)||[],b=byId.get(otherId)||[];
+ if(a.length!==1||b.length!==1)return base('CANONICAL_ID_UNRESOLVED');
+ const matched_by=shared(a[0],b[0]);
+ if(!matched_by.length)return base('NO_EXACT_CONTACT_MATCH');
+ const comparison=fields.map(field=>{
+  const keep=text(a[0][field]),other=text(b[0][field]);
+  return {field,keep:keep.slice(0,256),other:other.slice(0,256),
+   conflict:Boolean(keep&&other&&keep!==other),truncated:keep.length>256||other.length>256};
+ });
+ const fingerprint=createHash('sha256').update(JSON.stringify([keepId,otherId,...[a[0],b[0]].map(row=>Object.keys(row).filter(k=>k!=='__rowNumber').sort().map(k=>[k,row[k]]))])).digest('hex');
+ return base('REVIEW_REQUIRED',{keep_crm_id:keepId,other_crm_id:otherId,matched_by,comparison,
+  snapshot_fingerprint:fingerprint,relationship_impact:'NOT_VERIFIED',
+  blockers:['HUMAN_IDENTITY_CONFIRMATION_REQUIRED','LINKED_RECORD_IMPACT_NOT_VERIFIED','GOVERNED_MERGE_NOT_IMPLEMENTED']});
+}
+async function readCandidates(stores,id,otherId){
+ const rows=await stores.crm.readObjects('CRM_Master',{maxRows:limit+1,requiredHeaders:['crm_id',...phoneFields,...emailFields]});
+ return otherId===undefined?findCandidates(rows,id):preview(rows,id,otherId);
+}
+module.exports={findCandidates,preview,readCandidates};
