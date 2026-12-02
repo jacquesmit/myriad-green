@@ -71,8 +71,50 @@ function preview(rows,keepId,otherId){
   snapshot_fingerprint:fingerprint,relationship_impact:'NOT_VERIFIED',
   blockers:['HUMAN_IDENTITY_CONFIRMATION_REQUIRED','LINKED_RECORD_IMPACT_NOT_VERIFIED','GOVERNED_MERGE_NOT_IMPLEMENTED']});
 }
+// Known commercial relationship inventory; not a complete migration contract.
+async function readImpact(stores,ids){
+ const specs=[
+  ['crm','Jobs_Opportunities','opportunity_id',['client_crm_id','job_id']],
+  ['commercial','Quotes','quote_id',['opportunity_id','job_id']],
+  ['commercial','Invoices','invoice_id',['opportunity_id','job_id']],
+  ['commercial','Job Execution','Execution ID',['CRM ID','opportunity_id','Job ID']],
+  ['crm','Intake_Queue','intake_id',['matched_crm_id','matched_opportunity_id']]
+ ];
+ const sources=await Promise.allSettled(specs.map(async([store,sheet,key,refs])=>{
+  const rows=await stores[store].readObjects(sheet,{maxRows:limit+1,requiredHeaders:[key,...refs]});
+  if(!Array.isArray(rows)||rows.length>limit)throw Error('SOURCE_LIMIT_OR_UNAVAILABLE');
+  return rows;
+ }));
+ const valid=i=>sources[i].status==='fulfilled';
+ const data=i=>valid(i)?sources[i].value:[];
+ const wanted=new Set(ids), opportunities=new Set(), jobs=new Set();
+ for(const row of data(0))if(wanted.has(text(row.client_crm_id))){
+  if(text(row.opportunity_id))opportunities.add(text(row.opportunity_id));
+  if(text(row.job_id))jobs.add(text(row.job_id));
+ }
+ const direct=(row,i)=>i===0?wanted.has(text(row.client_crm_id)):
+  i===3?wanted.has(text(row['CRM ID'])):
+  i===4?wanted.has(text(row.matched_crm_id)):false;
+ const indirect=(row,i)=>i!==0&&(opportunities.has(text(row[i===4?'matched_opportunity_id':'opportunity_id']))||
+  jobs.has(text(row[i===3?'Job ID':'job_id'])));
+ const reports=specs.map(([store,sheet,key],i)=>{
+  if(!valid(i)||(!valid(0)&&[1,2].includes(i)))return {sheet,state:'UNAVAILABLE',count:null,ids:[]};
+  const matches=data(i).filter(row=>direct(row,i)||indirect(row,i));
+  const allCounts=new Map();
+  for(const row of data(i)){const k=text(row[key]);allCounts.set(k,(allCounts.get(k)||0)+1);}
+  const ambiguous=matches.some(row=>!text(row[key])||allCounts.get(text(row[key]))!==1);
+  return {sheet,state:ambiguous?'AMBIGUOUS':!valid(0)?'PARTIAL':'READ',count:matches.length,
+   ids:matches.slice(0,50).map(row=>text(row[key]).slice(0,200)),truncated:matches.length>50};
+ });
+ return {scope:'KNOWN_DIRECT_AND_OPPORTUNITY_JOB_LINKS_ONLY',complete:false,sources:reports,
+  state:reports.every(x=>x.state==='READ')?'KNOWN_LINKS_READ':'PARTIAL_OR_UNAVAILABLE'};
+}
 async function readCandidates(stores,id,otherId){
  const rows=await stores.crm.readObjects('CRM_Master',{maxRows:limit+1,requiredHeaders:['crm_id',...phoneFields,...emailFields]});
- return otherId===undefined?findCandidates(rows,id):preview(rows,id,otherId);
+ if(otherId===undefined)return findCandidates(rows,id);
+ const report=preview(rows,id,otherId);
+ if(report.state!=='REVIEW_REQUIRED')return report;
+ report.impact=await readImpact(stores,[id,otherId]);
+ return report;
 }
 module.exports={findCandidates,preview,readCandidates};
