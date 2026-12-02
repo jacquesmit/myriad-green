@@ -938,6 +938,14 @@
             element('dd','Other: '+(field.other||'—'),field.conflict?'conflicting-value':undefined));
           output.append(list);
         }
+        if(report.impact&&Array.isArray(report.impact.sources)){
+          output.append(element('h4','Linked-record impact'));
+          for(const source of report.impact.sources){
+            output.append(element('p',source.sheet+' · '+(source.count===null?'Unknown':source.count+' matching records')+' · '+source.state));
+            if(source.ids.length)output.append(element('small',source.ids.join(', ')+(source.truncated?' …':'')));
+          }
+          output.append(element('p','Known links only; full relationship verification is still required.'));
+        }
         output.append(element('p','Preview only. Confirm the same person and linked-record impact before any merge. No records changed.'));
       }else output.append(element('p','Review unavailable: '+report.state.replaceAll('_',' ')));
     }catch{if(inspection===active)output.textContent='Duplicate review unavailable. No records changed.';}
