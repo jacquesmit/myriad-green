@@ -420,7 +420,7 @@ async function loadOperatorDashboard(stores, now = () => new Date()) {
  const duplicateFields={
   quotes:['Quote Status','opportunity_id','job_id','Next Action','Valid Until','Project / Scope','Workflow Stage','Line Control State','Drive Link'],
   leads:['source_event_id','source_system','source_type','processing_status','crm_id','opportunity_id','received_at'],
-  clients:['company','lead_direction','record_origin','acquisition_source','crm_status','opportunity_id','job_id'],
+  clients:['company','contact_id','phone','preferred_call_number','whatsapp_number','preferred_whatsapp_number','email','preferred_email','lead_direction','record_origin','acquisition_source','crm_status','opportunity_id','job_id'],
   jobs:['job_id','client_crm_id','job_status','next_action'],
  };
  async function inspectOperatorAction({stores,action,department,id,now=()=>new Date()}={}){
@@ -438,7 +438,10 @@ async function loadOperatorDashboard(stores, now = () => new Date()) {
   const report={schema_version:'MAGOS_OPERATOR_ACTION_V1',action,department,id:id.trim(),
    state:matches.length>1?'REVIEW_REQUIRED':matches.length===1?'UNIQUE':'NOT_FOUND',
    checked_at:now().toISOString(),match_count:matches.length,
-   matches:matches.slice(0,50).map((row,index)=>({match:index+1,fields:Object.fromEntries(fields.map(field=>[field,txt(row[field]).slice(0,256)]))})),
+   matches:matches.slice(0,50).map((row,index)=>({match:index+1,
+    // Physical row is a navigation hint at inspection time, never mutation authority.
+    source_row:Number.isSafeInteger(row.__rowNumber)&&row.__rowNumber>=2?row.__rowNumber:null,
+    fields:Object.fromEntries(fields.map(field=>[field,txt(row[field]).slice(0,256)]))})),
    values_truncated:matches.slice(0,50).some(row=>fields.some(field=>txt(row[field]).length>256)),
    truncated:matches.length>50,conflicting_fields:conflicts,
    source:{name:sheet,url:sourceLink(stores[store].spreadsheetId||DEFAULT_IDS[store],gid)},
