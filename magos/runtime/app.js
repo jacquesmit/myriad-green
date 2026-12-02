@@ -582,6 +582,15 @@ function createRuntimeApp({
     }catch{return res.status(503).json({error:'CRM_DUPLICATE_SOURCE_UNAVAILABLE'});}
   });
 
+  // Read-only draft preparation; operator access never grants merge authority.
+  app.post('/v1/operator/crm/duplicate-draft',requireOperatorRead,async(req,res)=>{
+    try{
+      const {prepareMergeDraft}=require('../processor/crm-duplicate-review');
+      const result=await prepareMergeDraft(getWriter().stores,req.body);
+      return res.status(result.state==='DRAFT_ONLY'?200:result.state==='STALE_PREVIEW'?409:422).json(result);
+    }catch{return res.status(503).json({error:'CRM_DUPLICATE_SOURCE_UNAVAILABLE'});}
+  });
+
   app.get('/v1/operator/dashboard',requireOperatorRead,async(req,res)=>{
     try {
       const {loadOperatorDashboard}=require('../processor/operator-dashboard');
