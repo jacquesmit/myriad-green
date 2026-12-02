@@ -639,6 +639,15 @@ function createRuntimeApp({
     }
   });
 
+  // Global AI effort recommendation: pure, authenticated, no model or writer call.
+  app.post('/v1/ai/thinking-effort/recommend', requireRuntimeAuth, (req,res) => {
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      return res.status(400).json({error:'INVALID_EFFORT_REQUEST'});
+    }
+    const {recommendThinkingEffort}=require('../agents/thinking-effort-router');
+    return res.status(200).json(recommendThinkingEffort(req.body));
+  });
+
   // The executable workflow API uses the existing governed event runner.
   // No AG registry, parallel writer, or independent authority database.
   app.get('/v1/workflows', requireRuntimeAuth, (req,res) => {
