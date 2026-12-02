@@ -51,3 +51,7 @@ Use `npm run test:hostafrica` in an isolated candidate checkout; retain the exac
 
 ## Mandatory shared optimization and output-quality standard
 Read [Myriad Green Search, AI Discovery and Conversion Standard](../SEARCH-AI-DISCOVERY-STANDARD.md) for every public-content, website, ecommerce, publisher or public-tool task. All MAGOS work applies relevant provenance, accessibility, data quality, security and maintainability controls; private workflows and records must never be exposed for search indexing. Public outputs require documented acceptance against the shared standard, in addition to existing authority, transaction and release gates.
+
+
+## Mandatory global AI thinking-effort preflight
+Read and apply [MAGOS Global AI Thinking-Effort Policy](docs/MAGOS-GLOBAL-AI-THINKING-EFFORT-POLICY.md) before AI-assisted work. Classify the task and risk, use the shared recommendation function, escalate on uncertainty or failure, and notify the operator when a manual setting change is needed. This policy applies across all MAGOS workflows, not just engineering; it grants no execution authority.
