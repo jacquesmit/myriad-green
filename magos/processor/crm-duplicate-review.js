@@ -117,4 +117,29 @@ async function readCandidates(stores,id,otherId){
  report.impact=await readImpact(stores,[id,otherId]);
  return report;
 }
-module.exports={findCandidates,preview,readCandidates};
+// Allow only contact presentation fields. Canonical IDs, property, provenance,
+ // opt-out and financial state are deliberately not editable in this draft.
+const selectable=['company',...phoneFields,...emailFields];
+async function prepareMergeDraft(stores,input={}){
+ const {keepId,otherId,snapshot,choices}=input||{};
+ if(![keepId,otherId].every(x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=200)||
+    keepId===otherId||typeof snapshot!=='string'||!/^[a-f0-9]{64}$/.test(snapshot)||
+    !choices||typeof choices!=='object'||Array.isArray(choices)||
+    Object.keys(choices).some(k=>!selectable.includes(k)||!['keep','other'].includes(choices[k])))
+  return base('INVALID_DRAFT');
+ const report=await readCandidates(stores,keepId,otherId);
+ if(report.state!=='REVIEW_REQUIRED')return report;
+ if(report.snapshot_fingerprint!==snapshot)return base('STALE_PREVIEW');
+ const proposed={};
+ for(const field of report.comparison.filter(x=>selectable.includes(x.field))){
+  if(field.truncated)return base('FIELD_VALUE_REQUIRES_SOURCE_REVIEW');
+  if(field.conflict&&!Object.hasOwn(choices,field.field))return base('FIELD_CHOICE_REQUIRED',{field:field.field});
+  proposed[field.field]=field[choices[field.field]|| (field.keep?'keep':'other')];
+  if((field.keep||field.other)&&!proposed[field.field])return base('EMPTY_FIELD_CHOICE',{field:field.field});
+ }
+ return base('DRAFT_ONLY',{keep_crm_id:keepId,other_crm_id:otherId,proposed,
+  snapshot_fingerprint:snapshot,impact:report.impact,
+  draft_fingerprint:createHash('sha256').update(JSON.stringify([snapshot,proposed,report.impact])).digest('hex'),
+  blockers:report.blockers});
+}
+module.exports={findCandidates,preview,readCandidates,prepareMergeDraft};
