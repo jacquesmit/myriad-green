@@ -35,3 +35,23 @@ test('does not infer matches through an intermediary record',()=>{
  assert.deepEqual(findCandidates(data,'A').candidates.map(x=>x.crm_id),['B']);
  assert.equal(preview(data,'A','C').state,'NO_EXACT_CONTACT_MATCH');
 });
+
+test('comparison includes known linked records and reports unavailable invoice source as unknown',async()=>{
+ const fixtures={
+  CRM_Master:rows,
+  Jobs_Opportunities:[{opportunity_id:'O-1',client_crm_id:'A',job_id:'J-1'},{opportunity_id:'O-2',client_crm_id:'C',job_id:'J-2'}],
+  Quotes:[{quote_id:'Q-1',opportunity_id:'O-1',job_id:'J-1'},{quote_id:'Q-2',opportunity_id:'O-2',job_id:'J-2'}],
+  'Job Execution':[{ 'Execution ID':'X-1','CRM ID':'A',opportunity_id:'O-1','Job ID':'J-1'}],
+  Intake_Queue:[{intake_id:'I-1',matched_crm_id:'B',matched_opportunity_id:'O-1'}]
+ };
+ const store={async readObjects(sheet){if(!Object.hasOwn(fixtures,sheet))throw Error('unavailable');return fixtures[sheet];}};
+ const report=await readCandidates({crm:store,commercial:store},'A','B');
+ const bySheet=Object.fromEntries(report.impact.sources.map(s=>[s.sheet,s]));
+ assert.deepEqual(bySheet.Quotes.ids,['Q-1']);
+ assert.deepEqual(bySheet.Jobs_Opportunities.ids,['O-1']);
+ assert.equal(bySheet.Invoices.count,null);
+ assert.equal(bySheet.Invoices.state,'UNAVAILABLE');
+ assert.equal(report.impact.complete,false);
+ assert.equal(report.resolution_authorized,false);
+ assert.equal(report.side_effects,false);
+});
