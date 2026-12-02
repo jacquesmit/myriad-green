@@ -10,6 +10,9 @@
 
 
 
+## 2 December 2026 — global per-prompt AI effort preflight (candidate)
+Owner directive: apply thinking-effort selection to every MAGOS prompt as a standing operating rule alongside Truthmode, Pareto/80-20, Lindymode and offer/conversion thinking. [Policy](MAGOS-GLOBAL-AI-THINKING-EFFORT-POLICY.md), shared recommendation function, authenticated `POST /v1/ai/thinking-effort/recommend`, and regression tests committed on `fix/magos-lookup-reliability`. Reassess each user/agent prompt silently; only surface the recommendation when an operator action, escalation or unavailable mode matters. Manual ChatGPT selection is not remotely controlled; provider adapters, dashboard display, canonical Control Hub reconciliation, exact-head CI, host parity and approved deployment remain pending. No production state or business data changed; lookup repair itself remains outstanding. No claim of global runtime enforcement until every actual AI entry point is verified.
+
 ## 26 November 2026 — quotation calculation foundation
 PR124 merged c1823c48e52a688b167591dafb09f5a73c913fea after CI PASS (45863402866,45863402889,45863402892); live deployment remains e563f39. Authenticated WPVibe recheck confirms page 9481 draft and reviewed verify-v2 missing. This candidate implements pure integer-cent draft calculation with fractional quantities, direct materials/labour/other costs, selling totals, gross profit and margin, explicit positive-line margin warnings and bounded input validation. Integrated into existing nonduplicate quote workspace via operator-authenticated pure calculation endpoint, no storage or issue authority. User inputs are provisional, supplier evidence and tax treatment remain unverified; canonical Quote_Lines writer, document generation, email delivery and signing acceptance still pending. Exact CI and production browser acceptance pending. No customer records changed.
 
