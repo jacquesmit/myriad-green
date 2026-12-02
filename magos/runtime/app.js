@@ -572,6 +572,16 @@ function createRuntimeApp({
     }catch{return res.status(503).json({error:'OPERATOR_ACTION_SOURCE_UNAVAILABLE'});}
   });
 
+  app.get('/v1/operator/crm/duplicates/:id/:otherId?',requireOperatorRead,async(req,res)=>{
+    const {id,otherId}=req.params;
+    if(!id||id.length>200||(otherId!==undefined&&(!otherId||otherId.length>200)))
+      return res.status(400).json({error:'INVALID_CRM_ID'});
+    try{
+      const {readCandidates}=require('../processor/crm-duplicate-review');
+      return res.status(200).json(await readCandidates(getWriter().stores,id,otherId));
+    }catch{return res.status(503).json({error:'CRM_DUPLICATE_SOURCE_UNAVAILABLE'});}
+  });
+
   app.get('/v1/operator/dashboard',requireOperatorRead,async(req,res)=>{
     try {
       const {loadOperatorDashboard}=require('../processor/operator-dashboard');
