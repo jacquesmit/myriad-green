@@ -981,3 +981,20 @@ test('named workflow API is authenticated and dispatches via existing governed r
     assert.equal(calls,1);
   });
 });
+
+
+test('global AI effort recommendation is authenticated and side-effect free', async () => {
+  let writers=0;
+  const app=createRuntimeApp({token:'secret-token',writerFactory:()=>{writers++;throw Error('unexpected writer');}});
+  await withServer(app,async(base)=>{
+    const path='/v1/ai/thinking-effort/recommend';
+    const body={task_type:'quote_draft',ambiguous_identity:true,available_efforts:['medium']};
+    assert.equal((await request(base,path,{method:'POST',body})).status,401);
+    const result=await request(base,path,{method:'POST',token:'secret-token',body});
+    assert.equal(result.status,200);
+    assert.equal(result.payload.recommended_effort,'high');
+    assert.equal(result.payload.selection_status,'REQUIRED_EFFORT_UNAVAILABLE');
+    assert.equal(result.payload.grants_execution_authority,false);
+    assert.equal(writers,0);
+  });
+});

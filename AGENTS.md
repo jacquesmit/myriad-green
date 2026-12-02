@@ -6,6 +6,10 @@
 **Status:** Mandatory instructions for future site-building work; this document does **not** authorize a live change.  
 **Last established:** 2026-11-16.
 
+## Shared MAGOS AI preflight
+
+For every AI-assisted MAGOS-related prompt or task, including website integrations, apply the [global thinking-effort policy](magos/docs/MAGOS-GLOBAL-AI-THINKING-EFFORT-POLICY.md) alongside the applicable business and engineering rules. This is a preflight recommendation, not a grant of execution authority.
+
 ## 1. Ambition and north star
 
 Build an exceptionally polished, fast, accessible, credible, maintainable and conversion-focused service-business website: aspire to the UX/frontend quality of the world's three best digital experiences without claiming an objectively verified top-three ranking.

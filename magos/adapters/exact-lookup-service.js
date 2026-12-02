@@ -180,6 +180,12 @@ async function safeExactFind(store, sheet, key, value) {
       wrapped.cause = error;
       throw wrapped;
     }
+    if (/^Missing header |^Unexpected register schema:/.test(error.message || '')) {
+      const wrapped = new Error('LOOKUP_SCHEMA_MISMATCH ' + sheet + ' ' + key);
+      wrapped.code = 'LOOKUP_SCHEMA_MISMATCH';
+      wrapped.cause = error;
+      throw wrapped;
+    }
     throw error;
   }
 }
@@ -258,12 +264,20 @@ class ExactLookupService {
   async findCrmCandidatesByIdentity({ phone = '', email = '' } = {}) {
     const store = this.store('crm');
     const candidates = new Map();
+    const matchedRows = new Map();
 
     const add = (found, basis) => {
       if (!found) return;
       const row = found.object || {};
       const key = row.crm_id || ('ROW:' + found.rowNumber);
       const existing = candidates.get(key);
+      // One canonical ID may not silently collapse two physical CRM rows.
+      if (existing && matchedRows.get(key) !== found.rowNumber) {
+        const error = new Error('AMBIGUOUS_EXACT_LOOKUP CRM_Master: conflicting rows for canonical identity');
+        error.code = 'AMBIGUOUS_EXACT_LOOKUP';
+        throw error;
+      }
+      matchedRows.set(key, found.rowNumber);
       const matchedBy = new Set(existing?.matched_by || []);
       matchedBy.add(basis);
       candidates.set(key, candidateIdentity(row, [...matchedBy]));

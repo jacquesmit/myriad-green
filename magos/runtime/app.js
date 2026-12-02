@@ -572,6 +572,25 @@ function createRuntimeApp({
     }catch{return res.status(503).json({error:'OPERATOR_ACTION_SOURCE_UNAVAILABLE'});}
   });
 
+  app.get(['/v1/operator/crm/duplicates/:id','/v1/operator/crm/duplicates/:id/:otherId'],requireOperatorRead,async(req,res)=>{
+    const {id,otherId}=req.params;
+    if(!id||id.length>200||(otherId!==undefined&&(!otherId||otherId.length>200)))
+      return res.status(400).json({error:'INVALID_CRM_ID'});
+    try{
+      const {readCandidates}=require('../processor/crm-duplicate-review');
+      return res.status(200).json(await readCandidates(getWriter().stores,id,otherId));
+    }catch{return res.status(503).json({error:'CRM_DUPLICATE_SOURCE_UNAVAILABLE'});}
+  });
+
+  // Read-only draft preparation; operator access never grants merge authority.
+  app.post('/v1/operator/crm/duplicate-draft',requireOperatorRead,async(req,res)=>{
+    try{
+      const {prepareMergeDraft}=require('../processor/crm-duplicate-review');
+      const result=await prepareMergeDraft(getWriter().stores,req.body);
+      return res.status(result.state==='DRAFT_ONLY'?200:result.state==='STALE_PREVIEW'?409:422).json(result);
+    }catch{return res.status(503).json({error:'CRM_DUPLICATE_SOURCE_UNAVAILABLE'});}
+  });
+
   app.get('/v1/operator/dashboard',requireOperatorRead,async(req,res)=>{
     try {
       const {loadOperatorDashboard}=require('../processor/operator-dashboard');
@@ -637,6 +656,15 @@ function createRuntimeApp({
         detail: error.message
       });
     }
+  });
+
+  // Global AI effort recommendation: pure, authenticated, no model or writer call.
+  app.post('/v1/ai/thinking-effort/recommend', requireRuntimeAuth, (req,res) => {
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      return res.status(400).json({error:'INVALID_EFFORT_REQUEST'});
+    }
+    const {recommendThinkingEffort}=require('../agents/thinking-effort-router');
+    return res.status(200).json(recommendThinkingEffort(req.body));
   });
 
   // The executable workflow API uses the existing governed event runner.

@@ -483,3 +483,23 @@ test('quotation duplicate inspection projects exact matches and conflicts withou
  assert.ok(report.conflicting_fields.includes('opportunity_id'));assert.ok(report.conflicting_fields.includes('Quote Status'));
  assert.equal(report.resolution_authorized,false);assert.equal(report.side_effects,false);
 });
+
+test('client duplicate inspector identifies contact conflicts and exact source row hints',async()=>{
+ const {inspectOperatorAction}=require('../processor/operator-dashboard');
+ const stores={crm:{spreadsheetId:'fixture-crm',readObjects:async(sheet,options)=>{
+  assert.equal(sheet,'CRM_Master');
+  for(const field of ['phone','email','contact_id'])assert.ok(options.requiredHeaders.includes(field));
+  return [
+   {crm_id:'CRM-1',contact_id:'C-1',phone:'0821234567',email:'one@example.invalid',__rowNumber:27},
+   {crm_id:'OTHER',phone:'0820000000',__rowNumber:28},
+   {crm_id:'CRM-1',contact_id:'C-2',phone:'0821234568',email:'two@example.invalid',__rowNumber:1904}
+  ];
+ }}};
+ const report=await inspectOperatorAction({stores,action:'inspect-duplicate',department:'clients',id:'CRM-1'});
+ assert.equal(report.state,'REVIEW_REQUIRED');
+ assert.equal(report.match_count,2);
+ assert.deepEqual(report.matches.map(x=>x.source_row),[27,1904]);
+ for(const field of ['phone','email','contact_id'])assert.ok(report.conflicting_fields.includes(field));
+ assert.equal(report.resolution_authorized,false);
+ assert.equal(report.side_effects,false);
+});
