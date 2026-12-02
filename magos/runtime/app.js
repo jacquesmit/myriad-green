@@ -572,7 +572,7 @@ function createRuntimeApp({
     }catch{return res.status(503).json({error:'OPERATOR_ACTION_SOURCE_UNAVAILABLE'});}
   });
 
-  app.get('/v1/operator/crm/duplicates/:id/:otherId?',requireOperatorRead,async(req,res)=>{
+  app.get(['/v1/operator/crm/duplicates/:id','/v1/operator/crm/duplicates/:id/:otherId'],requireOperatorRead,async(req,res)=>{
     const {id,otherId}=req.params;
     if(!id||id.length>200||(otherId!==undefined&&(!otherId||otherId.length>200)))
       return res.status(400).json({error:'INVALID_CRM_ID'});
