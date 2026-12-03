@@ -15,7 +15,7 @@
   }
 
   const groups = [
-    ['Command centre', [['overview', 'Overview'], ['system', 'Whole MAGOS build'], ['systems', 'System directory'], ['gates', 'Lifecycle gates'], ['packages', 'Core build queue'], ['automations', 'Automation directory'], ['exceptions', 'Exceptions']]],
+    ['Command centre', [['overview', 'Overview'], ['system', 'Whole MAGOS build'], ['systems', 'System directory'], ['gates', 'Lifecycle gates'], ['packages', 'Core build queue'], ['automations', 'Automation directory'], ['water', 'Water Intelligence'], ['exceptions', 'Exceptions']]],
     ['Clients and delivery', [['leads', 'Inbound enquiries'], ['clients', 'Inbound CRM'], ['prospects', 'Scraper / outbound prospects'], ['provenance', 'Provenance review'], ['conversions', 'Lead-to-job conversion'], ['quotes', 'Quotes & acceptance'], ['jobs', 'Active jobs'], ['dispatch', 'Dispatch & bookings'], ['evidence', 'Work proof'], ['variations', 'Scope variations']]],
     ['Commercial', [['finance', 'Finance & payments'], ['labour', 'Labour cost review'], ['procurement', 'Procurement'], ['suppliers', 'Suppliers'], ['registers', 'Other registers']]],
   ];
@@ -126,6 +126,7 @@
   const viewState = key => key === 'system' ? coverage : inventoryKeys.has(key) ? coverage?.inventory?.[key] : data?.departments[key];
 
   function show(key, recordId) {
+    if (department === 'water' && key !== 'water') $('water-control-token').value = '';
     department = key;
     page = 0;
     $('search').value = recordId || '';
@@ -166,6 +167,9 @@
       }
       return item;
     }));
+    const water = button(undefined, () => show('water'), 'metric');
+    water.append(element('strong', 'Water'), element('span', 'Municipal notice automation'), element('small', data && authorized() ? 'Open monitoring workspace' : 'Sign in to monitor', 'muted'));
+    $('metrics').append(water);
     const queue = $('queue');
     $('queue-pages').hidden = true;
     if (!data) return notice(queue, 'Load live operations to view the action queue.');
@@ -290,7 +294,9 @@
   function renderView() {
     renderNavigation();
     $('overview').hidden = department !== 'overview';
-    $('department').hidden = department === 'overview';
+    $('department').hidden = department === 'overview' || department === 'water';
+    $('water-alert-panel').hidden = department !== 'water' || !authorized() || !data;
+    if (department === 'water') return;
     if (department === 'overview') return renderOverview();
     $('department-title').textContent = labels[department];
     $('department-note').textContent = descriptions[department];
@@ -680,7 +686,7 @@
     if(!panel||!control||!output||!authorized()||!data)return;
     waterAlertRequest?.abort();
     const active=new AbortController();waterAlertRequest=active;
-    panel.hidden=false;if($('water-control'))$('water-control').hidden=false;control.disabled=true;output.textContent='Checking configuration…';
+    panel.hidden=department!=='water';if($('water-control'))$('water-control').hidden=false;control.disabled=true;output.textContent='Checking configuration…';
     const deadline=setTimeout(()=>active.abort(),8000);
     try{
       const response=await read('/v1/operator/water-alert/status',active.signal);
