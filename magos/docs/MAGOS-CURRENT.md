@@ -11,6 +11,18 @@
 
 
 
+
+## 3 December 2026 — Owner pause / whole-business capability audit checkpoint
+
+**Status: PARTIAL audit; owner switches to separate e-commerce chat to use expiring WPVibe credits. Resume here next.** No production activation or business writes authorized by this note.
+
+- Preview https://preview.myriadgreen.co.za/operator is working using synthetic fixture data only. cPanel preview app root magos-ui-preview, Node 20, startup server.js. No production change. Recreated registration after root typo; do not repeat hosting setup. Directory Privacy and HTTPS/access validation remain to be confirmed before exposing real data or credentials.
+- Navigation defect fixed in da4f47cd0ce2e9715d904bf70b27a81e5763a9d4 (draft PR #131): dedicated Water Intelligence tab and Overview shortcut; owner confirmed panel absent across unrelated tabs after preview update/restart. Six CI workflows reported success for that exact commit. Visual redesign, truthful fixture labelling, meaningful overview status, actual automation history and live provider acceptance remain pending. PR #131 not merged. Preview is not production acceptance.
+- PR #132 remains separate and unmerged, checkpoint 04e1bcecbb1e815227e82117f21276da5cea5c36. CRM duplicate comparison and lookup reliability developed; field selection, governed resolution and live linked-record verification pending. AI effort policy integration pending.
+- Read-only Control Hub Business_Capability_Map retrieved 2026-12-03: 23 capabilities, 0 PASS, 19 PARTIAL, 4 FAIL, last modified 2026-11-26. Source: https://docs.google.com/spreadsheets/d/1lxFrUEGeEojkxbpQiVfj1AxuB5C1ayaTzAT8rkaTObo/edit#gid=1522998643. No source states changed. Recorded FAILs CAP-010 variation, CAP-012 actual job costing, CAP-015 recurring revenue, CAP-019 labour capacity. Git evidence shows partial progress (variation-review, job-closeout-readiness, aftercare-readiness, labour-reconciliation and associated tests); none demonstrates complete live acceptance. CAP-023 workforce remains partial.
+- **Next executable task:** complete reconciliation of all 23 capabilities against canonical code, tests, live evidence, owners and acceptance gates; explicitly assess missing standalone marketing/SEO, e-commerce integration, Water Intelligence and AI governance scope. Preserve existing system ownership; do not create a shadow register. Then update Control Hub with verified evidence and owner-approved scope, prioritize commercial lifecycle and document recovery gaps. Highest leverage: one controlled enquiry → CRM → quote → acceptance → cleared deposit → procurement/readiness → execution → invoice → payment → aftercare/review chain, including idempotent replay and exception recovery. Do not mark audit or live workflow complete before evidence.
+- E-commerce WPVibe work is separate from Node/Git dashboard work. No WPVibe usage necessary for dashboard UI or this audit. Owner is moving to e-commerce chat; no additional feature work or hosting changes in this session.
+
 ## 29 November 2026 — PR #129 actual operator browser visual evidence candidate
 
 - **Owner requirement:** render the existing upgraded /operator interface in a browser for approval *before* production deploy. Source-only CI at candidate `a94de97b06e271247786b8e6ae335d2699963889` had three PASS checks, but did not include browser-rendered evidence.
