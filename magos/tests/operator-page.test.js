@@ -277,3 +277,18 @@ test('job-linked quotation offers exact record navigation, not duplicate job cre
  assert.match(source,/Open linked job/);
  assert.match(source,/show\(policy\.existingJob\.department,policy\.existingJob\.id\)/);
 });
+
+
+test('integrated operator appearance retains operational DOM and local assets',()=>{
+ const html=operatorPage();
+ const js=fs.readFileSync(require.resolve('../runtime/operator.js'),'utf8');
+ const css=fs.readFileSync(require.resolve('../runtime/operator.css'),'utf8');
+ for(const id of ['login','credential','load','clear','security-open','deployment','connection','filters','metrics','queue','department','records','rows','detail','operator-theme']){
+  assert.equal(html.split('id="'+id+'"').length-1,1,id);
+ }
+ assert.match(html,/id="operator-theme"[^>]*aria-pressed="false"/);
+ assert.match(js,/document\.documentElement\.dataset\.theme = light \? 'light' : 'dark'/);
+ assert.match(css,/:root\[data-theme="light"\]/);
+ assert.match(css,/prefers-reduced-motion/);
+ assert.doesNotMatch(js,/localStorage|sessionStorage/);
+});

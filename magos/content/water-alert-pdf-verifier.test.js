@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {verifyPdfExtract}=require('./water-alert-pdf-verifier');
+const notice={provider:'JOHANNESBURG_WATER',source_channel:'OFFICIAL_WEB',source_url:'https://www.johannesburgwater.co.za/notices/test.pdf',source_event_id:'test-pdf',title:'Water interruption',summary:'Water interruption in Exampleville on 1 December 2026.',effective_date:'2026-12-01',affected_areas:['Exampleville'],alert_type:'WATER_INTERRUPTION'};
+const evidence={provider:notice.provider,source_url:notice.source_url,state:'EXTRACTED_REVIEW_REQUIRED',drive_file_id:'file1',document_state_id:'DSR1',sha256:'a'.repeat(64),text:notice.title+'\n'+notice.summary};
+test('matching PDF extract remains review only before live acceptance',()=>{const r=verifyPdfExtract(notice,evidence);assert.equal(r.verified,false);assert.equal(r.exact_extract_verified,true);assert.equal(r.reason_code,'PDF_LIVE_ACCEPTANCE_REQUIRED');});
+test('wrong source or missing archive rejected',()=>{for(const e of [{...evidence,source_url:'https://example.org/test.pdf'},{...evidence,drive_file_id:''},{...evidence,sha256:'bad'}])assert.equal(verifyPdfExtract(notice,e).reason_code,'PDF_EVIDENCE_UNVERIFIED');});
+test('altered or duplicated extract rejected',()=>{for(const text of [evidence.text+' changed',evidence.text+'\n'+evidence.text])assert.equal(verifyPdfExtract(notice,{...evidence,text}).reason_code,'PDF_EXTRACT_AMBIGUOUS');});
+test('wrong date and affected area rejected',()=>{assert.equal(verifyPdfExtract({...notice,effective_date:'2026-12-02'},evidence).reason_code,'SOURCE_EFFECTIVE_DATE_UNVERIFIED');assert.equal(verifyPdfExtract({...notice,affected_areas:['Other suburb']},evidence).reason_code,'SOURCE_AREAS_UNVERIFIED');});
+test('wrong alert classification rejected',()=>assert.equal(verifyPdfExtract({...notice,alert_type:'LOW_PRESSURE'},evidence).reason_code,'SOURCE_CLASSIFICATION_MISMATCH'));
+test('uncertain wording rejected even when exact',()=>{const summary='Possible water interruption in Exampleville on 1 December 2026.';assert.equal(verifyPdfExtract({...notice,summary},{...evidence,text:notice.title+'\n'+summary}).reason_code,'SOURCE_CLASSIFICATION_AMBIGUOUS');});

@@ -2,12 +2,37 @@
 
 > **Authoritative current index.** Read this file **first**, then [MAGOS-STATUS.md](MAGOS-STATUS.md) for append-only engineering history, the relevant subsystem runbook, source code, CI, and live sources. Previous decisions stay discoverable. A historic claim never overrides newer verified source evidence. Never claim deployment or customer transaction acceptance from a GitHub merge.
 
-**As-of:** 2026-11-26 (Africa/Johannesburg); authoritative snapshot immediately below.
+**As-of:** 2026-11-29 (Africa/Johannesburg); authoritative snapshot immediately below.
 **System:** MAGOS — the existing whole-business Myriad Green operating system, not a new product or collection of renamed agents.  
 **Repository:** [jacquesmit/myriad-green](https://github.com/jacquesmit/myriad-green)  
-**Production:** `https://runtime.myriadgreen.co.za` — owner-terminal verified release `e563f3918291f1130a89785d17d47ca281813dd6` DEPLOYED; 667/667 host tests and 13/13 read-only preflight PASS; business acceptance pending.
+**Production:** `https://runtime.myriadgreen.co.za` — owner-terminal preflight rerun verified `da45579d06b43094b2ee560979c80225694a5a76`, 13/13 PASS; business acceptance pending. Initial deployment failure remains under investigation.
 
 
+
+
+
+
+## 3 December 2026 — Owner pause / whole-business capability audit checkpoint
+
+**Status: PARTIAL audit; owner switches to separate e-commerce chat to use expiring WPVibe credits. Resume here next.** No production activation or business writes authorized by this note.
+
+- Preview https://preview.myriadgreen.co.za/operator is working using synthetic fixture data only. cPanel preview app root magos-ui-preview, Node 20, startup server.js. No production change. Recreated registration after root typo; do not repeat hosting setup. Directory Privacy and HTTPS/access validation remain to be confirmed before exposing real data or credentials.
+- Navigation defect fixed in da4f47cd0ce2e9715d904bf70b27a81e5763a9d4 (draft PR #131): dedicated Water Intelligence tab and Overview shortcut; owner confirmed panel absent across unrelated tabs after preview update/restart. Six CI workflows reported success for that exact commit. Visual redesign, truthful fixture labelling, meaningful overview status, actual automation history and live provider acceptance remain pending. PR #131 not merged. Preview is not production acceptance.
+- PR #132 remains separate and unmerged, checkpoint 04e1bcecbb1e815227e82117f21276da5cea5c36. CRM duplicate comparison and lookup reliability developed; field selection, governed resolution and live linked-record verification pending. AI effort policy integration pending.
+- Read-only Control Hub Business_Capability_Map retrieved 2026-12-03: 23 capabilities, 0 PASS, 19 PARTIAL, 4 FAIL, last modified 2026-11-26. Source: https://docs.google.com/spreadsheets/d/1lxFrUEGeEojkxbpQiVfj1AxuB5C1ayaTzAT8rkaTObo/edit#gid=1522998643. No source states changed. Recorded FAILs CAP-010 variation, CAP-012 actual job costing, CAP-015 recurring revenue, CAP-019 labour capacity. Git evidence shows partial progress (variation-review, job-closeout-readiness, aftercare-readiness, labour-reconciliation and associated tests); none demonstrates complete live acceptance. CAP-023 workforce remains partial.
+- **Next executable task:** complete reconciliation of all 23 capabilities against canonical code, tests, live evidence, owners and acceptance gates; explicitly assess missing standalone marketing/SEO, e-commerce integration, Water Intelligence and AI governance scope. Preserve existing system ownership; do not create a shadow register. Then update Control Hub with verified evidence and owner-approved scope, prioritize commercial lifecycle and document recovery gaps. Highest leverage: one controlled enquiry → CRM → quote → acceptance → cleared deposit → procurement/readiness → execution → invoice → payment → aftercare/review chain, including idempotent replay and exception recovery. Do not mark audit or live workflow complete before evidence.
+- E-commerce WPVibe work is separate from Node/Git dashboard work. No WPVibe usage necessary for dashboard UI or this audit. Owner is moving to e-commerce chat; no additional feature work or hosting changes in this session.
+
+## 29 November 2026 — PR #129 actual operator browser visual evidence candidate
+
+- **Owner requirement:** render the existing upgraded /operator interface in a browser for approval *before* production deploy. Source-only CI at candidate `a94de97b06e271247786b8e6ae335d2699963889` had three PASS checks, but did not include browser-rendered evidence.
+- Added `magos/scripts/operator-ui-browser-fixture.js` as a CI-only, localhost-only **synthetic** source of operator read data, serving the **actual PR #129** `runtime/operator-page.js`, `runtime/operator.css`, and `runtime/operator.js`. All 22 original navigation views and 16 operational metric keys remain in the original browser code. This fixture does not connect to CRM, Quotes, Finance, external providers or the MAGOS writer and refuses all business mutation routes; the user-facing page carries a SYNTHETIC CI PREVIEW marker.
+- Added `.github/workflows/magos-ui-browser-acceptance.yml` to launch the original application frontend on a local isolated fixture, run a headless Chromium browser, and upload screenshots and DOM receipts for desktop dark/light (1440×900), tablet (768×1024), mobile (390×844), narrow mobile (320×700), and synthetic quote, job and finance records. Added `magos/tests/operator-ui-browser-fixture.test.js` to assert no replacement showcase, no external business source, unchanged 22/16 inventory, screenshot scenarios and no production deployment.
+- **Evidence state:** workflow/screenshots and visual owner approval PENDING until the new exact branch HEAD browser job passes and actual artifact is inspected. Screen captures are useful for appearance review but do not independently prove keyboard, real provider access, full application functionality or production acceptance. Existing production continues unchanged; do not merge or deploy PR #129 before formal visual/functional acceptance.
+
+## 29 November 2026 — integrated operator UI candidate PR #129
+
+Candidate UI head `fcb4f6e77bda6afa34e94b2558b9b7d7e9f6f349` changes only operator page, stylesheet, browser JS and operator-page tests. Runtime P2 (46306558342) and Document Extract (46306558331) passed; status gate (46306558227) failed because both status records were absent from the diff. This reconciliation addresses that requirement without weakening the gate. Exact new-head CI, full browser visual/functional acceptance and deployment remain pending. Preserve existing navigation, operational metrics, canonical records, authentication, permissions and workflows; no standalone demo is accepted as production UI. Owner terminal reports deployed base `da45579d06b43094b2ee560979c80225694a5a76` with 13/13 read-only preflight PASS on rerun, 129 core records and 23 capabilities (0 PASS, 19 PARTIAL, 4 FAIL). Initial post-deploy failure cause remains unverified. Business acceptance remains false. No production changes or business writes from this PR.
 
 
 ## 26 November 2026 — quotation calculation foundation

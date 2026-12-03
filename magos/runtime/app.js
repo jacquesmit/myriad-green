@@ -93,6 +93,10 @@ function createRuntimeApp({
   waterAlertPublishToken = process.env.MAGOS_WATER_ALERT_PUBLISH_TOKEN,
   waterAlertFeaturedMediaId = Number(process.env.MAGOS_WP_WATER_ALERT_FEATURED_MEDIA_ID || 0),
   waterAlertPublisherFactory = () => makeWordPressWaterAlertPublisher({ secret:waterAlertPublishToken }),
+  waterAlertAutomationEnabled = process.env.MAGOS_WATER_ALERT_AUTOMATION_ENABLED === 'true',
+  waterAlertStoreFactory = () => require('../content/water-alert-event-store').makeWaterAlertStore(),
+  waterAlertProcess = require('../content/water-alert-automation').processNotice,
+  waterAlertBridgeFactory = (publisher,mediaId) => require('../content/water-alert-wordpress-bridge').makeAutomationWordPressBridge(publisher,globalThis.fetch,mediaId),
   eventDispatcherFactory = ({ writer }) =>
     new GovernedProcessorRegistry({ writer }),
   version = process.env.MAGOS_RUNTIME_VERSION || 'P2'
@@ -397,6 +401,42 @@ function createRuntimeApp({
     res.set('Cache-Control','private, no-store');
     return res.status(result.state==='DRAFT_CALCULATED'?200:400).json(result);
   });
+  // Read-only configuration visibility; no source fetch, ledger or CMS writes.
+  app.get('/v1/operator/water-alert/status',requireOperatorRead,async(req,res)=>{
+    const scheduler=process.env.MAGOS_WATER_ALERT_SCHEDULER_ENABLED==='true';
+    const publication=waterAlertAutomationEnabled===true;
+    let control={control_state:'UNKNOWN',paused:null};
+    try{control=await require('../content/water-alert-control').makeWaterAlertControl(waterAlertStoreFactory()).read();}catch{}
+    return res.json({schema_version:'MAGOS_WATER_ALERT_STATUS_V1',
+      scheduler_configured_enabled:scheduler,publication_configured_enabled:publication,
+      publisher_credential_configured:hasWaterAlertPublishToken===true,
+      state:scheduler&&publication?'CONFIGURED_NOT_VERIFIED':'AUTOMATION_NOT_FULLY_ENABLED',
+      pause_state:control.control_state,paused:control.paused,pause_changed_at:control.changed_at||null,
+      last_run:'UNKNOWN',live_acceptance:'NOT_VERIFIED',side_effects:false});
+  });
+  // Fixed official sources only; discovery is not publication authority.
+  // Coalesce concurrent checks and cache briefly to avoid municipal request storms.
+  let waterSourceCheck,waterSourceCache;
+  app.get('/v1/operator/water-alert/sources',requireOperatorRead,async(req,res)=>{
+    try{
+      if(!waterSourceCache||Date.now()-waterSourceCache.checkedMs>60000){
+        if(!waterSourceCheck){
+          waterSourceCheck=(async()=>{
+            const {discoverOfficialSources}=require('../content/water-alert-discovery');
+            const providers=await discoverOfficialSources();
+            waterSourceCache={checkedMs:Date.now(),providers:providers.map(p=>({
+              provider:p.provider,state:p.state,candidate_count:p.candidates?.length||0,
+              attempts:(p.attempts||[]).map(a=>({url:a.url,state:a.state,candidate_count:a.candidate_count}))
+            }))};
+          })().finally(()=>{waterSourceCheck=undefined;});
+        }
+        await waterSourceCheck;
+      }
+      return res.json({schema_version:'MAGOS_WATER_SOURCE_CHECK_V1',
+        checked_at:new Date(waterSourceCache.checkedMs).toISOString(),providers:waterSourceCache.providers,
+        publication_eligible:false,side_effects:false});
+    }catch{return res.status(503).json({error:'WATER_SOURCE_CHECK_UNAVAILABLE'});}
+  });
   app.get('/v1/operator/client-signing-readiness',requireOperatorRead,async(req,res)=>{
     try{
       const {inspectSigningReadiness}=require('../processor/signed-quote-link');
@@ -667,6 +707,36 @@ function createRuntimeApp({
     return next();
   }
 
+  // Publication authority is separate from read-only operator access.
+  app.post('/v1/content/water-alert/control',requireWaterAlertPublish,async(req,res)=>{
+    if(typeof req.body?.paused!=='boolean'||req.body?.confirm!==true)return res.status(400).json({error:'EXPLICIT_CONTROL_CONFIRMATION_REQUIRED'});
+    try{
+      const control=require('../content/water-alert-control').makeWaterAlertControl(waterAlertStoreFactory());
+      const result=await control.setPaused(req.body.paused,{now:waterAlertNow()});
+      return res.json({schema_version:'MAGOS_WATER_ALERT_CONTROL_V1',...result});
+    }catch(error){
+      return res.status(error.message==='WATER_ALERT_EVENT_LOCKED'?409:503).json({error:error.message==='WATER_ALERT_EVENT_LOCKED'?'ACTIVE_CYCLE_RETRY_CONTROL':'CONTROL_STATE_UNAVAILABLE'});
+    }
+  });
+
+  // Explicit retry is not a new publication request. It never falls back to legacy.
+  app.post('/v1/content/water-alert/retry',requireWaterAlertPublish,async(req,res)=>{
+    if(!waterAlertAutomationEnabled)return res.status(409).json({error:'AUTOMATION_DISABLED'});
+    const notice=req.body?.notice;
+    if(req.body?.confirm!==true||!notice||typeof notice!=='object'||Array.isArray(notice))return res.status(400).json({error:'CONFIRMED_NOTICE_REQUIRED'});
+    try{
+      const store=waterAlertStoreFactory();
+      const result=await store.withEvent('municipal-discovery-cycle',async()=>{
+        const control=await require('../content/water-alert-control').makeWaterAlertControl(store).read();
+        if(control.paused)return {state:'PAUSED',publishing_performed:false};
+        const publisher=getWaterAlertPublisher();
+        const areaPages=await publisher.discoverAreaPages(Array.isArray(notice.affected_areas)?notice.affected_areas:[]);
+        return waterAlertProcess(notice,{store,wordpress:waterAlertBridgeFactory(publisher,Number.isInteger(waterAlertFeaturedMediaId)?waterAlertFeaturedMediaId:0),now:waterAlertNow(),siteIndex:{area_pages:areaPages},retryOnly:true});
+      });
+      return res.status(['VERIFIED','DUPLICATE_NO_OP'].includes(result.state)?200:result.state==='PUBLICATION_PENDING'?503:409).json({...result,endpoint_mode:'GOVERNED_RETRY'});
+    }catch(error){return res.status(error.message==='WATER_ALERT_EVENT_LOCKED'?409:503).json({error:'RETRY_UNCONFIRMED'});}
+  });
+
   // Governed content publication boundary. The source is re-verified here;
   // caller-supplied READY/verified flags or site-index data are ignored.
   app.post('/v1/content/water-alert/publish',requireWaterAlertPublish,async(req,res)=>{
@@ -679,6 +749,21 @@ function createRuntimeApp({
       const areaPages=await publisher.discoverAreaPages(
         Array.isArray(notice.affected_areas)?notice.affected_areas:[]
       );
+      if(waterAlertAutomationEnabled){
+        const store=waterAlertStoreFactory();
+        const result=await store.withEvent('municipal-discovery-cycle',async()=>{
+          const control=await require('../content/water-alert-control').makeWaterAlertControl(store).read();
+          if(control.paused)return {state:'PAUSED',publishing_performed:false};
+          return waterAlertProcess(notice,{
+            store,
+            wordpress:waterAlertBridgeFactory(publisher,Number.isInteger(waterAlertFeaturedMediaId)?waterAlertFeaturedMediaId:0),
+            now:waterAlertNow(),siteIndex:{area_pages:areaPages}
+          });
+        });
+        const status=['VERIFIED','DUPLICATE_NO_OP'].includes(result.state)?200:
+          result.state==='PUBLICATION_PENDING'?503:202;
+        return res.status(status).json({...result,endpoint_mode:'AUTONOMOUS_VERIFIED_PUBLICATION'});
+      }
       const plan=waterAlertPlanner(notice,{
         now:waterAlertNow(),existing_posts:[],site_index:{area_pages:areaPages}
       });

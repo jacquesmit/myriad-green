@@ -15,7 +15,7 @@ function operatorPage() {
   <main id="content">
     <header class="topbar">
       <div><p class="eyebrow">MYRIAD GREEN / OPERATIONS</p><h1>MAGOS / Myriad Green</h1><p>Operations command centre</p><p id="deployment" role="status">Deployed code: not yet verified</p></div>
-      <span class="badge" id="connection">Locked</span>
+      <div class="topbar-actions"><button id="operator-theme" class="secondary" type="button" aria-pressed="false">Light theme</button><span class="badge" id="connection">Locked</span></div>
     </header>
     <section class="access" aria-label="Dashboard access">
       <a id="google-login" class="button" href="/operator/auth/start" hidden>Sign in with Google</a>
@@ -37,6 +37,31 @@ function operatorPage() {
       <button id="revoke-all" class="secondary" type="button">Sign out all devices</button></div>
       <div class="panel-head"><p id="security-message" role="status"></p></div>
       <div class="table-wrap"><table><thead><tr><th scope="col">Time (SAST)</th><th scope="col">Security event</th></tr></thead><tbody id="security-events"></tbody></table></div>
+    </section>
+    <section id="water-alert-panel" class="panel" aria-label="Water intelligence" hidden>
+      <div class="panel-head"><div><h3>Water intelligence</h3><p>Municipal notice automation — read-only monitoring.</p></div>
+      <button id="water-alert-refresh" class="secondary" type="button" disabled>Refresh automation status</button></div>
+      <p id="water-alert-status" role="status" aria-live="polite">Status not checked.</p>
+      <button id="water-source-check" class="secondary" type="button">Check municipal sources</button>
+      <p id="water-source-status" role="status" aria-live="polite">Sources not checked.</p>
+      <p>Discovery results do not authorize publication.</p>
+      <fieldset id="water-control" hidden>
+        <legend>Scheduled and direct autonomous publication controls</legend>
+        <p>Requires the separate publication credential. It is not stored in the browser. Pause does not interrupt an active cycle or disable legacy manual publishing.</p>
+        <label for="water-control-token">Publication credential</label>
+        <input id="water-control-token" type="password" autocomplete="off" spellcheck="false">
+        <button id="water-pause" class="secondary" type="button">Pause automation</button>
+        <button id="water-resume" class="secondary" type="button">Resume automation</button>
+        <p id="water-control-result" role="status" aria-live="polite"></p>
+        <details id="water-retry-details">
+          <summary>Retry a pending publication</summary>
+          <p>Use the original notice record. Only an existing pending publication with unchanged, independently verified content is eligible. A publication credential is required for each action.</p>
+          <label for="water-retry-notice">Original notice record (JSON)</label>
+          <textarea id="water-retry-notice" rows="6" autocomplete="off" spellcheck="false"></textarea>
+          <button id="water-retry" class="secondary" type="button">Retry pending publication</button>
+          <p id="water-retry-result" role="status" aria-live="polite"></p>
+        </details>
+      </fieldset>
     </section>
     <section id="overview" aria-labelledby="overview-title">
       <div class="section-heading"><div><p class="eyebrow">OPERATING PICTURE</p><h2 id="overview-title">Command Centre</h2></div><span id="asof"></span></div>
