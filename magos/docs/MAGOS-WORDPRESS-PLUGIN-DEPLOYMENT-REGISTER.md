@@ -121,3 +121,18 @@ Combined PR #105 (owner OAuth/session controls), #106 (bounded sitemap verificat
 
 ## Public output acceptance — shared optimization standard
 Water Alert Publisher and other public-facing plugin outputs must satisfy applicable [shared optimization standard](../../SEARCH-AI-DISCOVERY-STANDARD.md) gates, including independently corroborated claims, useful original guidance, dates, source links, stable canonical identity, truthful schema, responsive accessibility, index/sitemap/readback and duplicate/update evidence. Documentation does not certify current output or unattended operation.
+
+
+## 5 December 2026 — Water alert acquisition audit and agreed completion scope
+
+**PARTIAL — documentation/audit only; no new code, deployment or production acceptance.** The 4 December monitoring reports repeatedly recorded official social retrieval gaps despite secondary discovery. Treat those reports as historical observations, not fresh endpoint tests or proof of no outages. Repository evidence records pilot post 10622, public readback, sitemap and exact replay PASS; do not recreate the pilot or reinstall the existing publisher. Current production identity and unattended execution have not been independently revalidated in this audit.
+
+- Reuse the existing MAGOS runtime, WordPress publisher and extraction infrastructure; no parallel app or ledger. Audit existing adapters and extraction contracts before changes.
+- Implement official website/PDF and exact registered Facebook/X account acquisition with bounded retries and authorized browser/API fallback where available. Mirrors/news/community remain discovery-only. Preserve original notice URL, immutable event ID, retrieval timestamp and evidence digest; inaccessible sources remain REVIEW_REQUIRED. Native extraction first, OCR fallback for attachments; uncertain extraction must fail closed.
+- Independently verify actual claims, dates/times, affected areas/tanker points and lifecycle against retrieved primary evidence, not merely domain/account or caller assertion. Same-day material changes only; preserve source key and update existing post, exact replay no-op. No fabricated restoration or test notices in production.
+- Persist review/retry outcomes and run receipts in existing canonical evidence storage; expose freshness, source links, exceptions, next retry, post ID/URL and QA in the existing operator dashboard. Inspect storage ownership first.
+- Preserve premium Local Water Alerts layout, visible FAQ, BlogPosting/FAQPage, Rank Math metadata, GEO, tags and exact published area/service/shop links. Validate live links before insertion.
+- Implement targeted sitemap invalidation and bounded readback; verify public facts, links, canonical, index/follow, schema and exact sitemap URL. No routine global purge. Record CREATE_NEW / UPDATE_EXISTING / DUPLICATE_NO_OP or BLOCKED/REVIEW_REQUIRED with exact failure.
+- Securely connect existing schedule to governed runtime route using private credential configuration; no secrets in Git/prompts. Test source failure, OCR uncertainty, secondary-only rejection, unchanged replay, legitimate same-source revision, rollback and unattended execution. Record tested SHA, CI, deployment receipt and live evidence in CURRENT/STATUS/register and Control Hub. No completion claim until all relevant gates pass.
+
+**Next:** inspect current source adapters and publisher/cache code; implement and test on a controlled branch, then use existing host release procedure. Source retrieval root cause and exact fallback availability remain TO_CONFIRM. User approved this scope; this entry is not implementation evidence.
