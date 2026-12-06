@@ -62,6 +62,20 @@ function johannesburgImageSets(html,pageUrl){
   return [...grouped.entries()].sort(([a],[b])=>b.localeCompare(a));
 }
 
+function articleImageLinks(html,pageUrl){
+  const article=html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1];
+  if(!article)return [];
+  const urls=new Set();
+  for(const match of article.matchAll(/<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)){
+    const url=officialUrl(unescapeMarkup(match[1]??match[2]),'CITY_OF_TSHWANE',pageUrl);
+    if(!url||!/^\/wp-content\/uploads\/\d{4}\/\d{2}\/[^/]+\.(jpe?g|png)$/i.test(url.pathname))continue;
+    url.pathname=url.pathname.replace(/-\d{2,5}x\d{2,5}(?=\.(jpe?g|png)$)/i,'');
+    url.search='';
+    urls.add(url.toString());
+  }
+  return [...urls];
+}
+
 function makePublicNoticeScanner({request=globalThis.fetch,now=()=>new Date(),
   sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
   async function fetchSource(start,provider,limit,type){
@@ -100,6 +114,22 @@ function makePublicNoticeScanner({request=globalThis.fetch,now=()=>new Date(),
     throw new Error('SOURCE_REDIRECT_LIMIT');
   }
 
+  async function fetchImages(urls,provider){
+    if(!urls.length||urls.length>8)throw new Error('SOURCE_IMAGE_SET_LIMIT');
+    const attachments=[];
+    for(const url of urls){
+      await sleep(250);
+      const img=await fetchSource(url,provider,3500000,'IMAGE');
+      if(img.mime==='image/jpeg'?img.bytes[0]!==255||img.bytes[1]!==216:
+        !img.bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')))
+        throw new Error('SOURCE_IMAGE_INVALID');
+      attachments.push({url:img.url.toString(),mime_type:img.mime,sha256:sha(img.bytes),bytes:img.bytes});
+    }
+    if(new Set(attachments.map(item=>item.sha256)).size!==attachments.length)
+      throw new Error('SOURCE_IMAGE_SET_DUPLICATE');
+    return attachments;
+  }
+
   return async function scan(provider){
     const indexes=Object.hasOwn(INDEXES,provider)?INDEXES[provider]:null;
     if(!indexes)return {state:'REVIEW_REQUIRED',reason_code:'PUBLIC_INDEX_NOT_CONFIGURED',evidence:[]};
@@ -117,16 +147,7 @@ function makePublicNoticeScanner({request=globalThis.fetch,now=()=>new Date(),
         const [hint,urls]=imageSets[0];
         more_available=more_available||imageSets.length>1;
         try{
-          if(urls.size<1||urls.size>8)throw new Error('SOURCE_IMAGE_SET_LIMIT');
-          const attachments=[];
-          for(const url of urls){
-            await sleep(250);
-            const img=await fetchSource(url,provider,3500000,'IMAGE');
-            if(img.mime==='image/jpeg'?img.bytes[0]!==255||img.bytes[1]!==216:
-              !img.bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')))
-              throw new Error('SOURCE_IMAGE_INVALID');
-            attachments.push({url:img.url.toString(),mime_type:img.mime,sha256:sha(img.bytes),bytes:img.bytes});
-          }
+          const attachments=await fetchImages([...urls],provider);
           // Date is a file-name hint, not the effective date of any alert.
           const ordered=attachments.sort((a,b)=>a.url.localeCompare(b.url));
           evidence.push({provider,source_channel:'OFFICIAL_WEB',source_url:page.url.toString(),
@@ -150,10 +171,13 @@ function makePublicNoticeScanner({request=globalThis.fetch,now=()=>new Date(),
           const originalId=new URL(c.url).searchParams.get('p');
           const id=/^[1-9]\d{0,15}$/.test(originalId??'')?'WP_'+originalId:'WEB_'+sha(doc.url.toString()).slice(0,32);
           if(seen.has(id))continue;
+          const urls=c.kind==='HTML'&&provider==='CITY_OF_TSHWANE'?articleImageLinks(html,doc.url):[];
+          const attachments=urls.length?await fetchImages(urls,provider):[];
           seen.add(id);
           evidence.push({provider,source_channel:'OFFICIAL_WEB',source_url:doc.url.toString(),source_event_id:id,
-            headline_hint:c.label,retrieved_at:now().toISOString(),evidence_sha256:sha(doc.bytes),
-            media_type:c.kind,bytes:doc.bytes,publication_eligible:false});
+            headline_hint:c.label,retrieved_at:now().toISOString(),evidence_sha256:attachments.length?sha(JSON.stringify([sha(doc.bytes),...attachments.map(a=>[a.url,a.sha256])])):sha(doc.bytes),
+            media_type:attachments.length?'IMAGE_SET':c.kind,bytes:doc.bytes,
+            ...(attachments.length?{attachments,requires_ocr:true}:{}),publication_eligible:false});
         }catch(error){issues.push({url:c.url,reason_code:safe(error)});}
       }
     }
