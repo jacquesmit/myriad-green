@@ -45,7 +45,7 @@ test('create publication requires canonical readback public markers FAQ schema a
      return response(200,{state:'CREATE_NEW',post_id:10620,status:'publish',url:'https://myriadgreen.co.za/journal/test-water-alert/',source_key:plan.source_key,content_fingerprint:plan.content_fingerprint});
    }
    if(u.pathname==='/journal/test-water-alert/'){
-     return response(200,null,{text:'<div data-mgos-source="'+sourceHash+'" data-mgos-fingerprint="'+plan.content_fingerprint+'"></div><script type="application/ld+json">{"@type":"FAQPage"}</script>'});
+     return response(200,null,{text:'<link rel="stylesheet" id="mgos-water-alert-css" href="/wp-content/litespeed/css/pilot.css?ver=1"><section class="mgwa-hero"></section><div data-mgos-source="'+sourceHash+'" data-mgos-fingerprint="'+plan.content_fingerprint+'"></div><script type="application/ld+json">{"@type":"FAQPage"}</script>'});
    }
    if(u.pathname==='/post-sitemap.xml')return response(200,null,{text:'<loc>https://myriadgreen.co.za/journal/test-water-alert/</loc>'});
    throw Error('unexpected '+url);
@@ -106,4 +106,14 @@ test('sitemap substring is not proof and bounded retries fail closed',async()=>{
  assert.equal((await p.verifySitemap('https://myriadgreen.co.za/journal/alert/')).verified,false);
  assert.equal(reads,4);
  assert.equal(sleeps,1);
+});
+
+test('bare Journal output cannot pass public readback even when provenance and FAQ exist',async()=>{
+  const source_key='WATER_ALERT|CITY_OF_TSHWANE|123';
+  const fingerprint='test-fingerprint';
+  const {makeWordPressWaterAlertPublisher,sourceHash}=require('../content/wordpress-water-alert-publisher');
+  const html='<div data-mgos-source="'+sourceHash(source_key)+'" data-mgos-fingerprint="'+fingerprint+'"></div><script type="application/ld+json">{"@type":"FAQPage"}</script>';
+  const pub=makeWordPressWaterAlertPublisher({request:async()=>new Response(html)});
+  assert.deepEqual(await pub.verifyPublic({url:'https://myriadgreen.co.za/journal/test/'},
+    {source_key,content_fingerprint:fingerprint}),{verified:false,reason_code:'WP_ALERT_TEMPLATE_NOT_RENDERED'});
 });

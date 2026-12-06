@@ -175,6 +175,13 @@ class WordPressWaterAlertPublisher {
          !html.includes('data-mgos-fingerprint="'+payload.content_fingerprint+'"')){
         return {verified:false,reason_code:'WP_ALERT_PUBLIC_MARKER_MISMATCH'};
       }
+      // LiteSpeed can rewrite the href but preserves the WordPress stylesheet handle.
+      const alertStyle=(html.match(/<link\b[^>]*>/gi)||[]).find(tag=>
+        /\bid=["']mgos-water-alert-css["']/i.test(tag) &&
+        /\brel=["']stylesheet["']/i.test(tag) && /\bhref=["'][^"']+["']/i.test(tag));
+      if(!/class=["']mgwa-hero["']/.test(html)||!alertStyle){
+        return {verified:false,reason_code:'WP_ALERT_TEMPLATE_NOT_RENDERED'};
+      }
       if(!html.includes('application/ld+json')||!html.includes('FAQPage')){
         return {verified:false,reason_code:'WP_ALERT_FAQ_SCHEMA_NOT_RENDERED'};
       }
@@ -282,6 +289,7 @@ class WordPressWaterAlertPublisher {
       previous_state:before.state,
       public_readback:true,
       sitemap_verified:true,
+      template_assets_verified:true,
       faq_schema_verified:true
     };
   }
