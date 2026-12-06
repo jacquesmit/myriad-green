@@ -13,3 +13,10 @@ No API credentials are needed for municipal HTML, linked PDFs or the official Jo
 - Seed: [@CityTshwane status 2129209114840400031](https://x.com/CityTshwane/status/2129209114840400031), shared on 6 December. Keep the status ID, post timestamp, and printed/effective dates separate. Exact X retrieval did not produce both originals; similar notices with different IDs are not substitutes.
 - The [City's official WhatsApp directory](https://www.tshwane.gov.za/?page_id=89085) lists Citywide and regional channels. The public Citywide landing page identifies the channel but does not expose posts via public web retrieval. Treat it as a fallback lead until authorized acquisition is proven; no connection has been deployed.
 - Acceptance: independently discover the exact notice, retrieve and preserve every original attachment, validate the content, create one review-only draft using the existing provisional Journal template, and replay without a duplicate. Add a separate regression for a page absent at discovery: if a reliable source manifest or printed numbering declares two pages and only one was recovered, stop before the planner. When completeness cannot be established, route it to review rather than assuming it is complete. A source error is not an empty successful scan.
+
+Exact-photo replay command (optional authorized X reader only):
+`node magos/scripts/probe-water-alert-x.js CITY_OF_TSHWANE CityTshwane 2129209114840400031 2`.
+It fails closed if an expected photo is absent at discovery, missing from the
+download, or byte-identical to another photo. The public municipal scanner
+does not depend on this reader. The local exact replay returned
+`X_API_NOT_CONFIGURED`; no draft or live scheduling change is evidenced.

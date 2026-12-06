@@ -896,3 +896,11 @@ Status: DOCUMENTED / NOT IMPLEMENTED. User requested deferred implementation and
 - Owner clarified the normal MAGOS scan must not depend on access to the optional X developer API. Added a bounded, read-only public index scan for [Tshwane service interruptions](https://www.tshwane.gov.za/?cat=60), [Tshwane media releases](https://www.tshwane.gov.za/?cat=58), [Johannesburg Water daily notices](https://www.johannesburgwater.co.za/daily-water-notices/) and [Rand Water media statements](https://www.randwater.co.za/mediastatements.php). The candidate follows vetted publisher links to original HTML or PDFs and returns a timestamp, stable source ID and digest with raw evidence. It makes no WordPress writes and does not claim fresh coverage if an index is unreadable or the per-index limit is exceeded.
 - [ESP water outages](https://esp.info/outages/water) displays a mixture of municipal-source leads and community reports. It is a proposed discovery signal, not an independently verified official source or a publication trigger; no ESP integration or paid plan activated. Confirm against the exact municipal original even when a tracker attributes a story to a city account. Image-only notices still require a lawfully accessible original and every attached page.
 - Local fixture acceptance: four tests passed (credential-free Tshwane retrieval and dedupe, Johannesburg/Rand Water PDF links, unapproved redirect, unrecognized index). Manual read-only probe: `node magos/scripts/probe-water-alert-public-web.js`. No production deployment or schedule changes. OCR/factual validation, coverage/freshness and unattended use of the existing Journal template remain acceptance gates; the December 6 Tshwane social notice remains unverified by this path.
+
+
+## 6 December 2026 — water intake exact replay guard
+
+Candidate only. Targeted tests passed 28/28. The exact case requires two
+original, distinct images; incomplete discovery and repeated media now fail
+closed. The local X probe reported no configured access. No deployment,
+scheduler handoff, public write, or live replay acceptance.

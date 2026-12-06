@@ -63,11 +63,13 @@ function makeOfficialXIntake({
     }
   }
 
-  return async function acquire({provider,account,postId}={}){
+  return async function acquire({provider,account,postId,expectedPhotoCount}={}){
     const approved=Object.hasOwn(rules.providers,provider)?rules.providers[provider]?.official_social_accounts:[];
     const canonical=typeof account==='string'&&approved.find(value=>value.toLowerCase()===account.toLowerCase());
     if(!canonical)return failure('X_ACCOUNT_NOT_REGISTERED');
     if(postId!==undefined&&!digits(postId))return failure('X_POST_ID_INVALID');
+    if(expectedPhotoCount!==undefined&&(!postId||!Number.isInteger(expectedPhotoCount)||
+       expectedPhotoCount<0||expectedPhotoCount>4))return failure('X_EXPECTED_PHOTO_COUNT_INVALID');
     if(!token)return failure('X_API_NOT_CONFIGURED');
     const url=new URL(postId?'/2/tweets/'+postId:'/2/tweets/search/recent','https://api.x.com');
     url.searchParams.set('expansions','author_id,attachments.media_keys');
@@ -97,6 +99,9 @@ function makeOfficialXIntake({
         if(!Array.isArray(keys)||keys.length>4||new Set(keys).size!==keys.length){
           why('X_ATTACHMENTS_INCOMPLETE');continue;
         }
+        if(expectedPhotoCount!==undefined&&keys.length!==expectedPhotoCount){
+          why('X_EXPECTED_PHOTO_COUNT_MISMATCH');continue;
+        }
         const photos=[];
         let incomplete=false;
         for(const key of keys){
@@ -114,7 +119,7 @@ function makeOfficialXIntake({
             photos.push({key,url:original.toString(),mime_type:asset.type,sha256:digest(b),bytes:b});
           }catch{incomplete=true;break;}
         }
-        if(incomplete){why('X_ATTACHMENTS_INCOMPLETE');continue;}
+        if(incomplete||new Set(photos.map(photo=>photo.sha256)).size!==photos.length){why('X_ATTACHMENTS_INCOMPLETE');continue;}
         evidence.push({provider,source_account:canonical,source_channel:'OFFICIAL_SOCIAL',
           source_event_id:post.id,source_url:'https://x.com/'+canonical+'/status/'+post.id,
           source_published_at:post.created_at,retrieved_at:now().toISOString(),text:post.text,

@@ -71,3 +71,23 @@ test('distinguishes transient errors, throttling and an actual empty response',a
     new Response(null,{status:429})});
   assert.equal((await limited(options)).reason_code,'X_API_RATE_LIMITED');
 });
+
+test('an exact replay cannot pass if a declared page is absent or another page is duplicated',async()=>{
+  for(const media_keys of [['one'],['one','two']]){
+    let downloads=0;
+    const request=async url=>{
+      if(new URL(url).hostname==='api.x.com')
+        return Response.json({data:{...post,attachments:{media_keys}},includes:{users,media}});
+      downloads++;
+      return new Response(Buffer.from([255,216,255,217]),{headers:{'content-type':'image/jpeg'}});
+    };
+    const result=await makeOfficialXIntake({request,token:'test'})({
+      ...options,postId:post.id,expectedPhotoCount:2
+    });
+    assert.equal(result.state,'REVIEW_REQUIRED');
+    assert.equal(result.evidence.length,0);
+    assert.equal(downloads,media_keys.length===1?0:2);
+    assert.equal(result.rejected[0].reason_code,
+      media_keys.length===1?'X_EXPECTED_PHOTO_COUNT_MISMATCH':'X_ATTACHMENTS_INCOMPLETE');
+  }
+});

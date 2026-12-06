@@ -10,6 +10,14 @@
 
 
 
+## 6 December 2026 — water intake candidate only
+
+The existing water-intake fix branch enforces the expected original image
+count for exact social replays and rejects duplicate bytes. Targeted scanner,
+planner and WordPress adapter tests passed (28). The exact Tshwane replay is
+blocked on local X access; scheduled execution and a styled draft are unverified.
+See [probe evidence](WATER-ALERT-PUBLIC-SCAN-PROBE.md). No production change.
+
 ## 26 November 2026 — quotation calculation foundation
 PR124 merged c1823c48e52a688b167591dafb09f5a73c913fea after CI PASS (45863402866,45863402889,45863402892); live deployment remains e563f39. Authenticated WPVibe recheck confirms page 9481 draft and reviewed verify-v2 missing. This candidate implements pure integer-cent draft calculation with fractional quantities, direct materials/labour/other costs, selling totals, gross profit and margin, explicit positive-line margin warnings and bounded input validation. Integrated into existing nonduplicate quote workspace via operator-authenticated pure calculation endpoint, no storage or issue authority. User inputs are provisional, supplier evidence and tax treatment remain unverified; canonical Quote_Lines writer, document generation, email delivery and signing acceptance still pending. Exact CI and production browser acceptance pending. No customer records changed.
 
