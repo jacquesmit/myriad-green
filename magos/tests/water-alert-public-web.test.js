@@ -59,7 +59,7 @@ test('retrieves all pages of the official Johannesburg image gallery, but withho
       if(url.endsWith('/daily-water-notices/'))return html('<img src="'+asset+'08.57.48-1024x1024.jpeg">'+
         '<a href="'+asset+'08.57.48.jpeg">original</a><img src="'+asset+'08.57.49.jpeg">');
       if(missing&&url.endsWith('08.57.49.jpeg'))return new Response(null,{status:503});
-      return new Response(Buffer.from([255,216,255,217]),{headers:{'content-type':'image/jpeg'}});
+      return new Response(Buffer.from([255,216,url.endsWith('48.jpeg')?1:2,217]),{headers:{'content-type':'image/jpeg'}});
     }});
     const result=await scan('JOHANNESBURG_WATER');
     assert.equal(result.state,missing?'REVIEW_REQUIRED':'SOURCE_RETRIEVED');
@@ -84,4 +84,39 @@ test('OCR never emits an incomplete batch or makes it eligible to publish',()=>{
   assert.equal(result.state,'TEXT_EXTRACTED');
   assert.equal(result.publication_eligible,false);
   assert.equal(result.pages.length,2);
+});
+
+test('Tshwane collects linked original article images for OCR, or holds a partial set',async()=>{
+  const {extractImageSet}=require('../content/water-alert-image-text');
+  const images='/wp-content/uploads/2026/12/';
+  const attachment=(href,label)=>'<a href="'+href+'">'+label+'</a>';
+  const article=notice.replace('</article>',
+    attachment(images+'page-1-800x600.jpg','Page 1')+attachment(images+'page-2.jpg','Page 2')+
+    attachment('https://example.org'+images+'page-3.jpg','Copy')+'</article>');
+  for(const missing of [false,true]){
+    const seen=[];
+    const scan=makePublicNoticeScanner({sleep:async()=>{},request:async url=>{
+      seen.push(url);
+      const u=new URL(url);
+      if(u.searchParams.has('cat'))return html(link('/?p=109210','Water supply recovery'));
+      if(u.searchParams.has('p'))return html(article);
+      if(missing&&u.pathname.endsWith('/page-2.jpg'))return new Response(null,{status:503});
+      return new Response(Buffer.from([255,216,u.pathname.endsWith('page-1.jpg')?1:2,217]),{headers:{'content-type':'image/jpeg'}});
+    }});
+    const result=await scan('CITY_OF_TSHWANE');
+    assert.equal(result.state,missing?'REVIEW_REQUIRED':'SOURCE_RETRIEVED');
+    assert.equal(result.evidence.length,missing?0:1);
+    assert.ok(seen.some(u=>u.endsWith('/page-1.jpg')));
+    assert.ok(seen.every(u=>new URL(u).hostname==='www.tshwane.gov.za'));
+    if(!missing){
+      assert.equal(result.evidence[0].requires_ocr,true);
+      const ocr=extractImageSet(result.evidence[0],{extract:bytes=>({
+        text:'This is the readable water notice for page number '+bytes[2]+'.',
+        word_count:12,mean_word_confidence:95
+      })});
+      assert.equal(ocr.state,'TEXT_EXTRACTED');
+      assert.equal(ocr.pages.length,2);
+      assert.equal(ocr.publication_eligible,false);
+    }
+  }
 });
