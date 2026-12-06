@@ -51,3 +51,37 @@ test('empty or unrecognized index requires review rather than declaring no outag
   assert.equal((await scan('RAND_WATER')).state,'REVIEW_REQUIRED');
   assert.equal((await scan('ESP')).reason_code,'PUBLIC_INDEX_NOT_CONFIGURED');
 });
+
+test('retrieves all pages of the official Johannesburg image gallery, but withholds partial sets',async()=>{
+  const asset='/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-03-at-';
+  for(const missing of [false,true]){
+    const scan=makePublicNoticeScanner({sleep:async()=>{},request:async url=>{
+      if(url.endsWith('/daily-water-notices/'))return html('<img src="'+asset+'08.57.48-1024x1024.jpeg">'+
+        '<a href="'+asset+'08.57.48.jpeg">original</a><img src="'+asset+'08.57.49.jpeg">');
+      if(missing&&url.endsWith('08.57.49.jpeg'))return new Response(null,{status:503});
+      return new Response(Buffer.from([255,216,255,217]),{headers:{'content-type':'image/jpeg'}});
+    }});
+    const result=await scan('JOHANNESBURG_WATER');
+    assert.equal(result.state,missing?'REVIEW_REQUIRED':'SOURCE_RETRIEVED');
+    assert.equal(result.evidence.length,missing?0:1);
+    if(!missing){
+      assert.equal(result.evidence[0].attachments.length,2);
+      assert.equal(result.evidence[0].requires_ocr,true);
+      assert.equal(result.evidence[0].publication_eligible,false);
+    }
+  }
+});
+
+test('OCR never emits an incomplete batch or makes it eligible to publish',()=>{
+  const {extractImageSet}=require('../content/water-alert-image-text');
+  const attachments=[1,2].map(i=>({url:'https://www.johannesburgwater.co.za/'+i+'.jpeg',
+    sha256:String(i),bytes:Buffer.from([255,216,255,i])}));
+  const readable={text:'This is a readable notice text for the water outage scanner.',word_count:12,mean_word_confidence:88};
+  let result=extractImageSet({attachments},{extract:bytes=>bytes[3]===1?readable:{...readable,mean_word_confidence:50}});
+  assert.equal(result.state,'REVIEW_REQUIRED');
+  assert.equal(result.pages.length,0);
+  result=extractImageSet({attachments},{extract:()=>readable});
+  assert.equal(result.state,'TEXT_EXTRACTED');
+  assert.equal(result.publication_eligible,false);
+  assert.equal(result.pages.length,2);
+});

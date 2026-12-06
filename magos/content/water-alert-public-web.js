@@ -47,6 +47,21 @@ function candidateLinks(html,url,provider){
   return [...links.values()];
 }
 
+// This index publishes a single dated set as uploaded image pages.
+function johannesburgImageSets(html,pageUrl){
+  if(pageUrl.pathname.replace(/\/$/,'')!=='/daily-water-notices')return [];
+  const grouped=new Map();
+  const path=/\/wp-content\/uploads\/\d{4}\/\d{2}\/WhatsApp-Image-(\d{4}-\d{2}-\d{2})-at-[0-9.]+(?:[-_%0-9A-Za-z()]*)\.(?:jpeg|jpg|png)(?=["'\s?,<])/gi;
+  for(const match of html.matchAll(path)){
+    const canonical=match[0].replace(/-\d{2,5}x\d{2,5}(?=\.(?:jpeg|jpg|png)$)/i,'');
+    const url=officialUrl(canonical,'JOHANNESBURG_WATER',pageUrl);
+    if(!url)continue;
+    if(!grouped.has(match[1]))grouped.set(match[1],new Set());
+    grouped.get(match[1]).add(url.toString());
+  }
+  return [...grouped.entries()].sort(([a],[b])=>b.localeCompare(a));
+}
+
 function makePublicNoticeScanner({request=globalThis.fetch,now=()=>new Date(),
   sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
   async function fetchSource(start,provider,limit,type){
@@ -54,7 +69,7 @@ function makePublicNoticeScanner({request=globalThis.fetch,now=()=>new Date(),
     if(!url)throw new Error('SOURCE_NOT_REGISTERED');
     for(let hop=0;hop<3;hop++){
       const response=await request(url.toString(),{redirect:'manual',signal:AbortSignal.timeout(7000),
-        headers:{Accept:type==='PDF'?'application/pdf':'text/html'}});
+        headers:{Accept:type==='PDF'?'application/pdf':type==='IMAGE'?'image/jpeg,image/png':'text/html'}});
       if([301,302,303,307,308].includes(response.status)){
         const next=officialUrl(response.headers.get('location')||'',provider,url);
         await response.body?.cancel();
@@ -65,7 +80,7 @@ function makePublicNoticeScanner({request=globalThis.fetch,now=()=>new Date(),
         await response.body?.cancel();throw new Error('SOURCE_HTTP_'+response.status);
       }
       const mime=response.headers.get('content-type')?.split(';')[0].toLowerCase();
-      if((type==='PDF'?mime!=='application/pdf':mime!=='text/html')||
+      if((type==='PDF'?mime!=='application/pdf':type==='IMAGE'?!['image/jpeg','image/png'].includes(mime):mime!=='text/html')||
         !response.body||Number(response.headers.get('content-length'))>limit){
         await response.body?.cancel();throw new Error('SOURCE_BODY_UNSUPPORTED');
       }
@@ -80,7 +95,7 @@ function makePublicNoticeScanner({request=globalThis.fetch,now=()=>new Date(),
         }
       }finally{reader.releaseLock();}
       if(!total)throw new Error('SOURCE_BODY_EMPTY');
-      return {url,bytes:Buffer.concat(chunks,total)};
+      return {url,mime,bytes:Buffer.concat(chunks,total)};
     }
     throw new Error('SOURCE_REDIRECT_LIMIT');
   }
@@ -95,8 +110,32 @@ function makePublicNoticeScanner({request=globalThis.fetch,now=()=>new Date(),
       let page;
       try{page=await fetchSource(index,provider,1200000,'HTML');}
       catch(error){issues.push({url:index,reason_code:safe(error)});continue;}
-      const links=candidateLinks(page.bytes.toString('utf8'),page.url,provider);
-      if(!links.length){issues.push({url:index,reason_code:'SOURCE_INDEX_NO_RECOGNIZED_LINKS'});continue;}
+      const pageHtml=page.bytes.toString('utf8');
+      const links=candidateLinks(pageHtml,page.url,provider);
+      const imageSets=provider==='JOHANNESBURG_WATER'?johannesburgImageSets(pageHtml,page.url):[];
+      if(imageSets.length){
+        const [hint,urls]=imageSets[0];
+        more_available=more_available||imageSets.length>1;
+        try{
+          if(urls.size<1||urls.size>8)throw new Error('SOURCE_IMAGE_SET_LIMIT');
+          const attachments=[];
+          for(const url of urls){
+            await sleep(250);
+            const img=await fetchSource(url,provider,3500000,'IMAGE');
+            if(img.mime==='image/jpeg'?img.bytes[0]!==255||img.bytes[1]!==216:
+              !img.bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')))
+              throw new Error('SOURCE_IMAGE_INVALID');
+            attachments.push({url:img.url.toString(),mime_type:img.mime,sha256:sha(img.bytes),bytes:img.bytes});
+          }
+          // Date is a file-name hint, not the effective date of any alert.
+          const ordered=attachments.sort((a,b)=>a.url.localeCompare(b.url));
+          evidence.push({provider,source_channel:'OFFICIAL_WEB',source_url:page.url.toString(),
+            source_event_id:'JHB_DAILY_GALLERY_'+hint,retrieved_at:now().toISOString(),
+            evidence_sha256:sha(JSON.stringify(ordered.map(item=>[item.url,item.sha256]))),
+            media_type:'IMAGE_SET',attachments:ordered,requires_ocr:true,publication_eligible:false});
+        }catch(error){issues.push({url:index,reason_code:safe(error)});}
+      }
+      if(!links.length&&!imageSets.length){issues.push({url:index,reason_code:'SOURCE_INDEX_NO_RECOGNIZED_LINKS'});continue;}
       more_available=more_available||links.length>4;
       for(const c of links.slice(0,4)){
         await sleep(250);
