@@ -20,3 +20,9 @@ It fails closed if an expected photo is absent at discovery, missing from the
 download, or byte-identical to another photo. The public municipal scanner
 does not depend on this reader. The local exact replay returned
 `X_API_NOT_CONFIGURED`; no draft or live scheduling change is evidenced.
+
+## Tshwane linked-image acquisition and corroboration check
+
+Seven targeted tests passed, including download and OCR handoff (stubbed OCR) for two original, City-hosted article images and a missing-image refusal. The City article path recognizes explicitly linked media inside an article; live discovery and OCR for the exact X notice remain unverified. No schedule or publishing change.
+
+Exact social case `2129209114840400031`: matching headline copies trace to the same post and do not establish independent confirmation or supply the missing text. [OurPower](https://www.ourpower.co.za/water-outages/tshwane) and [ESP](https://esp.info/za/gauteng/city-of-tshwane) provided leads, not verification of this exact case. The [2 December City bulletin](https://www.tshwane.gov.za/?p=109210) is a different update. Status: REVIEW_REQUIRED. For corroboration, group copies by their upstream source and match places, report/notice time and the actual claims. Do not fill missing official details from adjacent events. Route matching independent reports to evidence review; leave the existing governed publisher controls intact.
