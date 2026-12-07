@@ -1,6 +1,6 @@
-# Central website asset licensing and attribution register — deferred implementation
+# Central website asset licensing and attribution register
 
-Decision recorded 2026-12-07: create one centralized, publicly accessible credits/licensing page for the entire Myriad Green website, including ecommerce and service pages, linked discreetly from the site (proposed footer link: Asset credits). Do not build the page or relocate existing attribution during current galaxy design work.
+Decision recorded 2026-12-07: create one centralized, publicly accessible credits/licensing page for the entire Myriad Green website, including ecommerce and service pages, linked discreetly from the site (proposed footer link: Asset credits). The original deferral ended when work resumed on the mobile restoration and credits page.
 
 ## Requirements
 - Record every third-party image, texture, icon, font, video, library and reused code snippet where applicable, its original source URL, creator, license/version, required notices, modifications, media ID/file, and deployment locations.
@@ -9,7 +9,13 @@ Decision recorded 2026-12-07: create one centralized, publicly accessible credit
 - Do not remove existing credits until replacement is published and verified against each applicable license. A central page alone does not guarantee compliance.
 - Initial entry: Solar System Scope planetary textures, https://www.solarsystemscope.com/textures/, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/; adapted colors, crops, and eventual resizing/format conversion. WordPress attachment IDs 10797–10816; irrigation equipment page 10164, /shop-irrigation-equipment/. Four fictional dwarf planet textures are artistic reconstructions. Existing visible attribution remains in place.
 - Audit historic assets across service website and ecommerce; mark unknown provenance TO_CONFIRM and replace or obtain permission as needed. Keep register synchronized with Git and deployment evidence.
-- Proposed location /asset-credits/ and footer link are implementation choices, not yet approved final URLs.
+- Public location is /asset-credits/ and the shared footer label is Image & Asset Credits.
 - Acceptance gates: register completeness, per-license review, page published, sitewide link reachable, contextual notices retained where required, public readback and regression check.
 
-Status: DECISION DOCUMENTED; BUILD DEFERRED. Continue current galaxy work, central Myriad Green star only. No changes to approved surrounding planets.
+Status: PUBLISHED. Shared footer link implemented. Inline galaxy credit remains displayed on desktop.
+
+## Publication and verification
+
+- Published [Image & Asset Credits](https://myriadgreen.co.za/asset-credits/) as WordPress page 10817. It names Solar System Scope and INOVE, links the texture collection and CC BY 4.0, records the adaptations, and identifies the galaxy as the deployment location.
+- Added the footer link to the legal navigation of the global Elementor footer template 9431. Verified rendered footer output on the service home, irrigation equipment and credits pages. Followed the link in a fresh desktop browser response. The canonical URL initially served a cached footer, so general cache convergence still needs confirmation.
+- Retain the inline galaxy attribution until mobile footer visibility and public cache convergence are confirmed. Review other assets as their provenance becomes available.
