@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-ZA">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myriad Green | Irrigation service choices preview</title>
+<style>
+  body { margin:0; background:#f4f7f2; color:#193326; font:1rem/1.55 system-ui,sans-serif; }
+  .mg-irr-choice { --ink:#193326; --green:#175b39; --edge:#cddbd0; max-inline-size:68rem; margin-inline:auto; padding:clamp(1.25rem,4vw,3rem); container:mg-choices / inline-size; }
+  .mg-irr-choice :where(h1,h2,p) { margin:0; }
+  .mg-irr-choice .mg-kicker { color:var(--green); font-size:.8rem; font-weight:750; letter-spacing:.09em; text-transform:uppercase; }
+  .mg-irr-choice h1 { font-size:clamp(2rem,5vw,3.8rem); line-height:1.08; letter-spacing:-.035em; max-inline-size:20ch; margin-block:.5rem .75rem; }
+  .mg-irr-choice .mg-intro { max-inline-size:60ch; }
+  .mg-irr-choice .mg-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:1rem; margin-block:1.5rem 1rem; }
+  .mg-irr-choice .mg-card { display:grid; grid-template-rows:auto 1fr auto; gap:.6rem; min-inline-size:0; padding:1.25rem; border:1px solid var(--edge); border-radius:1rem; background:white; box-shadow:0 2px 6px #1933260c; }
+  .mg-irr-choice h2 { font-size:1.3rem; line-height:1.2; }
+  .mg-irr-choice .mg-cta { width:fit-content; max-inline-size:100%; box-sizing:border-box; display:inline-flex; align-items:center; min-block-size:44px; padding:.55rem .9rem; border-radius:.5rem; background:var(--green); color:white; font-weight:700; text-decoration:none; }
+  .mg-irr-choice .mg-cta:hover { text-decoration:underline; }
+  .mg-irr-choice a:focus-visible { outline:3px solid #236f9a; outline-offset:4px; }
+  .mg-irr-choice .mg-help a { display:inline-flex; align-items:center; min-block-size:44px; color:var(--green); font-weight:700; text-underline-offset:.2em; }
+  @container mg-choices (min-width:52rem) {
+    .mg-irr-choice .mg-card { padding:1.65rem; }
+  }
+</style>
+<main class="mg-irr-choice">
+  <p class="mg-kicker">Myriad Green · Irrigation</p>
+  <h1>Irrigation systems, installation and repairs across Gauteng</h1>
+  <p class="mg-intro">Choose the service that fits your system. We work across Pretoria, Centurion, Johannesburg and surrounding areas.</p>
+  <div class="mg-options">
+    <article class="mg-card">
+      <h2>Planning a new system?</h2>
+      <p>Start here for a new sprinkler system or a major upgrade.</p>
+      <a class="mg-cta" href="https://myriadgreen.co.za/irrigation-installation/">Plan a new installation</a>
+    </article>
+    <article class="mg-card">
+      <h2>Already have a system?</h2>
+      <p>Start here if it leaks, loses pressure, waters unevenly or won’t switch zones.</p>
+      <a class="mg-cta" href="https://myriadgreen.co.za/irrigation-systems/irrigation-repairs-fault-finding/">Find irrigation repair help</a>
+    </article>
+  </div>
+  <p class="mg-help"><a href="https://myriadgreen.co.za/irrigation-systems/">Back to the current irrigation page</a></p>
+</main>
+<!-- Preview only. Reference: https://www.navbar.gallery/navbar/baukit (card grouping and short labels; no assets copied).
+Integration target: existing irrigation-systems hero choice section only. Preserve live H1, text and help actions;
+body styling, preview title and preview back link do not ship. Preserve surrounding Elementor widgets and links.
+Baseline: https://myriadgreen.co.za/irrigation-systems/ . Acceptance: responsive, focus and CTA checks on staging before deployment. -->
+</html>
