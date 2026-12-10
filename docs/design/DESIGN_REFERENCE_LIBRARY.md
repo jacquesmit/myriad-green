@@ -33,6 +33,12 @@ Do not guess website domains. Record verified URLs, screenshots, source pages, a
 - For ecommerce, preserve product-specific imagery, transparent backgrounds where appropriate, variation accuracy, native category/brand filters, add-to-cart and checkout.
 - No unrequested live deployment, cache purge, or shop-data mutation is authorized by this document.
 
+## Upgrade path: modern CSS on the existing site (10 December 2026)
+
+Follow the [site-wide engineering standard](../../AGENTS.md#51-site-wide-modern-css-upgrade-standard-10-december-2026). Keep the current theme, approved design and working actions. Start with the existing gallery on one shop route and with one service-page card or FAQ component. Baseline phone and desktop visuals and the enquiry/cart paths before changing them. Then use shared tokens, container queries, semantic disclosure and native scrolling where they remove duplicated styling or JavaScript. Reuse what passes across home, services, locations, journal, and ecommerce. Newer carousel buttons, entry transitions and decorative randomness are progressive enhancements; they are not deployment or acceptance gates for basic functionality.
+
+**Status:** Documentation only. No code, deployment, live checkout or browser acceptance is claimed.
+
 ## Adoption process
 1. ADD: record source title, verified URL, date, screenshot/example and category.
 2. ANALYZE: extract pattern, interaction behaviour, mobile adaptation, accessibility and implementation complexity.
