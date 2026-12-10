@@ -39,6 +39,23 @@ Follow the [site-wide engineering standard](../../AGENTS.md#51-site-wide-modern-
 
 **Status:** Documentation only. No code, deployment, live checkout or browser acceptance is claimed.
 
+
+## Reference-to-page scan (10 December 2026)
+
+This is a first-pass review of public page markup/indexed copies and the shop source, not a rendered mobile audit, verified recovery from the hosting outage, or a production release. Look at the actual reference example before building; record what was adopted, how it was adapted, and before/after proof on the target route in each UI PR.
+
+| Priority and target | Reference and pattern | Smallest safe implementation |
+| --- | --- | --- |
+| 1 — [Irrigation Systems](https://myriadgreen.co.za/irrigation-systems/) | [Baukit via Navbar Gallery](https://www.navbar.gallery/navbar/baukit): related choices with short, descriptive labels | Make the existing installation and repairs choices easier to scan with two responsive cards. Keep the actual destinations and surrounding call/booking links. [Isolated preview](https://github.com/jacquesmit/myriad-green/pull/134); staging not validated. |
+| 2 — Shared footer, first checked on [home](https://myriadgreen.co.za/) and [Irrigation Equipment](https://myriadgreen.co.za/shop-irrigation-equipment/) | [Footer Design grid collection](https://www.footer.design/grid): distinct columns, stacked on narrow screens | Keep existing service, specialist support, help and booking links. On narrow screens, move the existing contact actions first visually and in DOM, then stack the other groups using scoped Grid; retain crawlable links, link destinations and tab order. Shared template means stage on both page types before rollout. |
+| 3 — [Irrigation Equipment](https://myriadgreen.co.za/shop-irrigation-equipment/) department links and featured product | [Refero Styles commerce examples](https://styles.refero.design/design-styles/ecommerce-websites): product content, category/filter hierarchy and primary CTA | Existing category and brand links should read as different groups. Improve visual hierarchy and spacing first; no changes to URLs, filtering or catalogue logic. Separately prototype native scroll snapping for the existing featured gallery; keep image zoom, product state, pricing and cart JS. |
+| 4 — Shared mobile menu, after simpler sections | [Navbar Gallery mobile examples](https://www.navbar.gallery/mobile-navigation): grouped mobile navigation | Preserve the Rey menu, all existing destination links and the booking/urgent-help actions. Start with spacing, wrap and focus treatment. Test click/touch/keyboard, dismissal, scroll and focus return before changing the structure or any interaction logic. |
+| 5 — Homepage or shop decoration only | [Scrolltide](https://www.scrolltide.co/): scroll-driven ideas, not a dependency | Optional: a restrained reveal on a noncritical image, only if it improves the existing visual hierarchy. Use a native CSS enhancement with content visible by default and reduced-motion support. Do not add a third-party animation stack or effects to enquiry, booking or checkout. |
+
+CTA Gallery, Superhero and 3D icon sources are still unconfirmed. Do not invent domains or add assets for the sake of using every reference. For now improve existing service CTAs through hierarchy and labels; keep the approved hero and product photos. A richer 3D or hero treatment needs a concrete benefit, named source, rights and mobile performance evidence.
+
+Do not modify Amelia booking, enquiry submission, WooCommerce checkout, prices, stock, SEO URLs or schema during this visual pass. Record a known-good staging baseline, verify phone and desktop interaction before rollout, and keep the previous template/style available for rollback. The main shop could not be scoped from a fresh browser acceptance run in this review; treat indexed results and repo source as leads, not production confirmation.
+
 ## Adoption process
 1. ADD: record source title, verified URL, date, screenshot/example and category.
 2. ANALYZE: extract pattern, interaction behaviour, mobile adaptation, accessibility and implementation complexity.
