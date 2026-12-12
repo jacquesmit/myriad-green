@@ -1,0 +1,19 @@
+# Water Alert Publisher and Journal handoff · 12 December 2026
+
+## Jacques's direction
+- Finish the existing system from public municipal notice intake through the actual Journal article, not another app, dashboard, page, or URL. Fix reversible gaps without stopping unrelated work or treating one unavailable source as a global blocker.
+- Collect and match candidates automatically; manual photo and public-source intake must feed the same verification and publishing path. The operator view should show today's notices, original source and image, what was verified, exceptions, and the rendered preview. Verified routine alerts should flow automatically under existing authority; show a single clear review/publish action where operator judgment is required. Do not infer approval for unverifiable alerts or publish a test alert live.
+- The visual work is limited to the current Journal, Local Water Alerts archive, and water-alert articles. The current Journal look was a makeshift working version, not a final design approved by Jacques. Deliver the full trip from the list and tappable cards into the complete article, not just a styled block at the bottom.
+- Prefer an original, attributable notice image where available and usable. Otherwise use a distinct Myriad Green editorial illustration, visibly identified as such, never an illustration purporting to be an official notice. Keep author/source links, existing URLs and alert facts intact.
+- Prepare batch changes off the host. Apply and verify production changes serially; no site-wide cache purge or concurrent live QA while managing HostAfrica shared-host CPU exposure.
+
+## Evidence and remaining work
+- Menlyn alert post 10721: same public URL and unchanged article text/links. WordPress public HTML readback confirmed the updated shared-style article body and CSS. The archive and top article header were not changed by that edit.
+- Existing Journal and category both use Rey's post list; both link to the same Menlyn post. Menlyn had no featured image; previous posts 10620 and 10498 reused the same generic vehicle image. The official Tshwane source for Menlyn is a text notice. Candidate `assets/journal-water-alerts.css` includes distinct, labelled editorial covers and CSS scoped to the Journal, category and water-alert articles.
+- Draft PR 135 includes the backend rendered layout/CSS check; 27 targeted tests passed locally. The existing live schedule still needs evidence that it calls the governed publisher and that one styled valid event publishes with no duplicate on replay. Draft PRs 127/131 remain intake references, not verified production.
+- Native Rey Additional CSS is still unchanged. An attempted Global Styles save was ignored on uncached public render and its empty CSS value was restored. Theme-file editing was disabled, and the protected Elementor setting was not overridden. Pending: apply only the Journal CSS through the normal WordPress editor and verify rendered mobile and desktop navigation, images and click-through. Do not disable file-edit protections or change other pages.
+
+## MAGOS direction from the same discussion
+Use existing project files and references, not another standalone rebuild. Take Jobber's field-service handoff, HubSpot's customer history, and Make/Zapier's automated transitions as functional references for an integrated MAGOS. Start at automatic business-channel detection (website, email, WhatsApp Business, Facebook and other authorized business sources); personal conversations stay out, and offline referrals can be captured manually. Preserve existing workflows. For ecommerce, reuse the established master and ship complete pages in batches; verify each page's actual products, navigation and checkout or quote behaviour before calling it done.
+
+This is project documentation, not a change to Magos's standing custom instructions. No credentials are stored.
