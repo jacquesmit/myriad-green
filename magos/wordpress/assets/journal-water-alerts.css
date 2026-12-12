@@ -192,3 +192,12 @@ body.single-post #content #main:has(article.category-local-water-alerts) nav.rey
  body.single-post #content #main article.rey-postItem.category-local-water-alerts:has(>figure.rey-postMedia){display:block}
  body.single-post #content #main article.rey-postItem.category-local-water-alerts>figure.rey-postMedia{margin-inline:auto!important}
 }
+
+/* Keep the whole article on one rail and align paired advice cards. */
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent .mg-water-legacy-grid .mg-water-legacy-panel{align-self:stretch}
+@media(min-width:1750px){
+ body.single-post #content #main article.rey-postItem.category-local-water-alerts{max-inline-size:108rem!important;margin-inline:auto!important}
+ body.single-post #content #main:has(article.category-local-water-alerts) :is(.mg-journal-nav,nav.rey-postNav.post-navigation){max-inline-size:108rem;margin-inline:auto!important}
+ body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postHeader h1.rey-postTitle{max-inline-size:37ch}
+ body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent .mg-water-legacy-intro{max-inline-size:85ch}
+}
