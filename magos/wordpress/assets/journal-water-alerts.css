@@ -124,11 +124,11 @@ body.single-post #main article.rey-postItem>.rey-postContent img{max-width:100%;
 :is(body.blog,body.category) #main .rey-postList>.rey-postItem:not(.has-post-thumbnail)::before,:is(body.blog,body.category) #main .rey-postList>:is(#post-10620,#post-10498)::before{aspect-ratio:16/9;background-size:contain;background-position:center;background-repeat:no-repeat;background-color:#123b34}
 
 /* Journal end matter: isolate native theme typography from Journal-owned blocks. */
-body.single-post #main .rey-postContent .mg-journal-related{box-sizing:border-box;width:100%;margin-block:clamp(20px,3vw,36px) 0;padding:clamp(16px,2.4vw,28px);background:#f4faf6;border:1px solid #d6e6dc;border-radius:18px;color:#17382d;overflow-wrap:anywhere}
-body.single-post #main .rey-postContent :is(.mg-journal-related,.mgwa-source)>h2{margin:0 0 12px!important;font-size:clamp(1.125rem,1rem + .55vw,1.5rem)!important;line-height:1.22!important;color:#104332!important}
-body.single-post #main .rey-postContent .mg-journal-related ul{margin:0;padding-inline-start:1.2em;max-width:72ch}
-body.single-post #main .rey-postContent .mg-journal-related li+li{margin-block-start:.38em}
-body.single-post #main .rey-postContent .mg-journal-related p{margin: .8em 0 0;line-height:1.55}
-body.single-post #main .rey-postContent .mgwa-source>p{margin:0;max-width:72ch;font-size:clamp(.875rem,.83rem + .22vw,1rem);line-height:1.55}
-body.single-post #main .rey-postContent :is(.mg-journal-related,.mgwa-source) a{color:#07543f!important;text-underline-offset:.16em}
-body.single-post #main .rey-postContent :is(.mg-journal-related,.mgwa-source) a:focus-visible{outline:2px solid #08714e;outline-offset:3px}
+body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) .mg-journal-related{box-sizing:border-box;width:100%;margin-block:clamp(20px,3vw,36px) 0;padding:clamp(16px,2.4vw,28px);background:#f4faf6;border:1px solid #d6e6dc;border-radius:18px;color:#17382d;overflow-wrap:anywhere}
+body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) :is(.mg-journal-related,.mgwa-source)>h2{margin:0 0 12px!important;font-size:clamp(1.125rem,1rem + .55vw,1.5rem)!important;line-height:1.22!important;color:#104332!important}
+body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) .mg-journal-related ul{margin:0;padding-inline-start:1.2em;max-width:72ch}
+body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) .mg-journal-related li+li{margin-block-start:.38em}
+body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) .mg-journal-related p{margin: .8em 0 0;line-height:1.55}
+body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) .mgwa-source>p{margin:0;max-width:72ch;font-size:clamp(.875rem,.83rem + .22vw,1rem);line-height:1.55}
+body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) :is(.mg-journal-related,.mgwa-source) a{color:#07543f!important;text-underline-offset:.16em}
+body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) :is(.mg-journal-related,.mgwa-source) a:focus-visible{outline:2px solid #08714e;outline-offset:3px}
