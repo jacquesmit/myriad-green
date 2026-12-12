@@ -1,0 +1,43 @@
+{
+  "id": 5198,
+  "data": [
+    {
+      "id": "cb459d0",
+      "elType": "container",
+      "settings": {
+        "content_width": "full",
+        "flex_direction": "column",
+        "padding": {
+          "unit": "px",
+          "top": "0",
+          "right": "0",
+          "bottom": "0",
+          "left": "0",
+          "isLinked": true
+        },
+        "html_tag": "main"
+      },
+      "elements": [
+        {
+          "id": "aca1290",
+          "elType": "widget",
+          "settings": {
+            "html": "<style>.mgboost{padding:clamp(18px,3vw,58px);color:#29473f;width:100%;line-height:1.6;font-size:17px}.mgboost :is(h1,h2,h3){color:#10563f;line-height:1.14;margin:0 0 .65em}.mgboost h1{font-size:clamp(32px,4vw,76px);letter-spacing:-.035em}.mgboost h2{font-size:clamp(25px,2.3vw,44px)}.mgboost h3{font-size:22px}.mgboost header,.mgboost article,.mgboost aside{border:1px solid #e2ebe8;padding:clamp(20px,2.6vw,52px);border-radius:24px;box-shadow:0 12px 34px #103c3010;background:white}.mgboost header{background:linear-gradient(120deg,#edf9f2,#f2f8fd)}.mgboost p{max-width:78ch;margin:0 0 1em}.mgboost a{color:#105a78;text-decoration:underline}.mgboost nav{margin-bottom:18px}.mgboost .mgba{display:inline-block;padding:13px 20px;background:#106346;color:white;border-radius:26px;text-decoration:none;margin:5px 8px 5px 0;font-weight:650}.mgboost .mgba+ a{background:#185779}.mgboost section{margin:clamp(28px,4vw,64px) 0}.mgboost .mgbg{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.mgboost aside{background:#fff7ed;color:#763b12}.mgboost details{padding:17px 0;border-bottom:1px solid #dae6df}.mgboost summary{cursor:pointer;font-weight:bold;color:#135441}.mgboost a:focus-visible,.mgboost summary:focus-visible{outline:3px solid #dc882e;outline-offset:4px}@media(max-width:860px){.mgboost .mgbg{grid-template-columns:1fr}}.mgboost .mgba{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box;text-align:center}.mgboost summary{padding:10px 0}.mgboost #pump-booking{scroll-margin-top:145px}.mgboost .mgbook{display:inline-block;padding:12px 0;font-weight:700}@media(max-width:600px){.mgboost .mgba{width:100%;margin:5px 0}.mgboost h1{font-size:clamp(26px,7.4vw,34px)}.mgboost{padding:14px}.mgboost article,.mgboost header{padding:18px}}</style>\n<div class=\"mgboost\"><nav aria-label=\"Pump services\"><a href=\"/borehole-and-pump-systems/\">Borehole &amp; Pump Systems</a> / Pump selection</nav>\n<header><h1>Booster pump systems in Pretoria</h1><p>Choosing a pump for a JoJo tank, a home or a garden? Start with how much water you need at once and the pressure you need at the furthest outlet. Myriad Green helps you compare options before you buy.</p>\n<a class=\"mgba\" href=\"https://wa.me/27629233952?text=Please%20help%20me%20choose%20a%20booster%20pump.%20My%20water%20source%20is%20\">Ask about pump selection</a><a class=\"mgba\" href=\"tel:+27629233952\">Call 062 923 3952</a><br><a class=\"mgbook\" href=\"#pump-booking\">Book a paid booster pump assessment</a></header>\n<section><h2>Which pump suits your property?</h2><div class=\"mgbg\"><article><h3>Fixed speed</h3><p>A pump that runs at one speed can suit predictable demand, such as one garden zone at a time. Pressure can change when a second outlet opens.</p></article><article><h3>Variable speed</h3><p>When showers, taps and appliances run together, a variable-speed pump adjusts its speed to help maintain pressure within its operating range.</p></article><article><h3>Upgrade an existing system</h3><p>If you have added a bathroom or irrigation zone, compare the new demand with your existing pump curve. A larger motor alone may leave a pipe restriction unresolved.</p></article></div></section>\n<section><h2>How to size a booster pump</h2><p>List the outlets you expect to use together. For example, if you run two showers while watering the lawn, we need the combined flow, the rise from the tank and the pipe length. We compare that duty point with the pump curve. If you water at a different time, your peak demand may be lower.</p><p>Ready to proceed? <a href=\"/booster-pump-installation-pretoria/\">See installation costs and request a quote</a>.</p></section>\n<aside><strong>Site visit for a quotation</strong><br>If we visit your property and you do not accept the quote, the assessment costs R450. We waive the fee when you accept the quote.</aside>\n<section><h2>Common pump questions</h2>\n<details><summary>Will a booster pump help during a water outage?</summary><p>A booster pump needs a water source. If the municipal supply stops, a filled storage tank can supply the pump while water and power are available.</p></details>\n<details><summary>Can the house and garden share a pump?</summary><p>They can share a pump if it delivers enough flow and pressure for the outlets in use. Separate watering times can reduce the load.</p></details>\n<details><summary>What if my pump has suddenly lost pressure?</summary><p>For cycling, weak flow or a pump that has stopped, start with <a href=\"/borehole-and-pump-systems/pressure-pump-faults-low-pressure-issues/\">pump fault diagnosis and repairs</a>.</p></details></section>\n<p>We serve Pretoria, Centurion and Johannesburg. Explore <a href=\"/water-systems/\">backup water systems</a>, <a href=\"/irrigation-systems/\">irrigation systems</a>, <a href=\"/faqs/#pumps-pressure-faqs\">pump and pressure FAQs</a> or the <a href=\"/journal/\">water advice Journal</a>.</p>\n<p><a href=\"/emergency-water-system-call-out-gauteng/\">Need urgent help with a water supply failure?</a></p><section id=\"pump-booking\"><h2>Book a booster pump assessment</h2><p>This is a separate paid diagnostic appointment for an existing pump. The current booking fee is R1 400. For advice on a new system, use the WhatsApp link above.</p></section></div>\n<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"@id\":\"https://myriadgreen.co.za/borehole-and-pump-systems/booster-pump-systems-pretoria/#service\",\"url\":\"https://myriadgreen.co.za/borehole-and-pump-systems/booster-pump-systems-pretoria/\",\"name\":\"Booster pump systems in Pretoria\",\"serviceType\":\"Booster pump selection and upgrades\",\"provider\":{\"@id\":\"https://myriadgreen.co.za/#organization\"},\"areaServed\":[\"Pretoria\",\"Centurion\",\"Johannesburg\"]}</script>"
+          },
+          "elements": [],
+          "widgetType": "html"
+        },
+        {
+          "id": "263b4cfe",
+          "elType": "widget",
+          "settings": {
+            "shortcode": "[ameliastepbooking category=5 service=15]"
+          },
+          "elements": [],
+          "widgetType": "shortcode"
+        }
+      ],
+      "isInner": false
+    }
+  ]
+}
