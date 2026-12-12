@@ -149,3 +149,8 @@ body.single-post #content #main :is(#post-6940,#post-6922)>.rey-postContent>:fir
   body.single-post #content #main article.category-local-water-alerts.rey-postItem>.rey-postContent :is(.mgwa-grid,.mg-r7-locations,.mg-r7-checks,.mg-tw-grid,.mg-tw-regions,.mg-tw-checks,.mg-alert-grid,.mg-alert-checks,.mg-alert-timeline){grid-template-columns:minmax(0,1fr)}
   body.single-post #content #main article.category-local-water-alerts.rey-postItem :is(.mgwa-hero,.mg-h-hero,.mg-r7-hero,.mg-tw-hero,.mg-alert-hero){padding:clamp(14px,4vw,22px)}
 }
+
+/* Featured media is a sibling of the content in Rey's single-post template. */
+body.single-post #content #main article.category-local-water-alerts.rey-postItem>figure.rey-postMedia.rey-postThumbnail{display:block!important;box-sizing:border-box;inline-size:min(100%,30rem)!important;max-inline-size:100%!important;margin:0 0 clamp(18px,3vw,32px)!important;padding:0!important;line-height:0;border-radius:14px;overflow:hidden;background:#f0f8f3}
+body.single-post #content #main article.category-local-water-alerts.rey-postItem>figure.rey-postMedia.rey-postThumbnail img.wp-post-image{display:block;float:none!important;inline-size:100%!important;block-size:auto!important;max-inline-size:100%!important;max-block-size:22rem;object-fit:contain!important;margin:0!important}
+body.single-post #content #main article.category-local-water-alerts.rey-postItem.has-post-thumbnail>.rey-postHeader::after{display:none!important;content:none!important}
