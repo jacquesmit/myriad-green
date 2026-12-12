@@ -17,3 +17,6 @@
 Use existing project files and references, not another standalone rebuild. Take Jobber's field-service handoff, HubSpot's customer history, and Make/Zapier's automated transitions as functional references for an integrated MAGOS. Start at automatic business-channel detection (website, email, WhatsApp Business, Facebook and other authorized business sources); personal conversations stay out, and offline referrals can be captured manually. Preserve existing workflows. For ecommerce, reuse the established master and ship complete pages in batches; verify each page's actual products, navigation and checkout or quote behaviour before calling it done.
 
 This is project documentation, not a change to Magos's standing custom instructions. No credentials are stored.
+
+## Historical publication pilot
+Post 10888 was first saved and independently read back as one draft through WPVibe, then published at Jacques's explicit direction. Same post ID; archived on 12 December under the original 8 December notice date. Public HTML readback confirmed the source URL, article-scoped green Rey H1 override, small-viewport CSS, editorial illustration and explicit restoration uncertainty. This was a manual WPVibe publish, not an unattended scheduled-run pass. The archive and site-wide redesign were not deployed.
