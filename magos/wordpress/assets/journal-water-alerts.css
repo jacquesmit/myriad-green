@@ -154,3 +154,41 @@ body.single-post #content #main :is(#post-6940,#post-6922)>.rey-postContent>:fir
 body.single-post #content #main article.category-local-water-alerts.rey-postItem>figure.rey-postMedia.rey-postThumbnail{display:block!important;box-sizing:border-box;inline-size:min(100%,30rem)!important;max-inline-size:100%!important;margin:0 0 clamp(18px,3vw,32px)!important;padding:0!important;line-height:0;border-radius:14px;overflow:hidden;background:#f0f8f3}
 body.single-post #content #main article.category-local-water-alerts.rey-postItem>figure.rey-postMedia.rey-postThumbnail img.wp-post-image{display:block;float:none!important;inline-size:100%!important;block-size:auto!important;max-inline-size:100%!important;max-block-size:22rem;object-fit:contain!important;margin:0!important}
 body.single-post #content #main article.category-local-water-alerts.rey-postItem.has-post-thumbnail>.rey-postHeader::after{display:none!important;content:none!important}
+
+/* Local Water Alert article layout. Never style non-article or non-water pages. */
+body.single-post #content #main article.rey-postItem.category-local-water-alerts{
+ --mg-wa-ink:#17382d;--mg-wa-title:#104332;--mg-wa-line:#d6e6dc;
+ --mg-wa-gap:clamp(16px,2vw,28px);--mg-wa-pad:clamp(16px,2.15vw,28px);
+ --mg-wa-radius:clamp(14px,1.5vw,22px);--mg-wa-art:min(100%,28rem);
+ min-inline-size:0;
+}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postHeader{padding:clamp(19px,3vw,44px)!important;border:1px solid var(--mg-wa-line);border-radius:var(--mg-wa-radius);background:#eef7f1!important;margin-block:0 var(--mg-wa-gap)!important;min-inline-size:0}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postHeader h1.rey-postTitle{font-size:clamp(1.68rem,1.13rem + 1.75vw,3.1rem)!important;line-height:1.09!important;max-inline-size:31ch;color:var(--mg-wa-title)!important;text-wrap:balance}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postHeader .rey-postInfo :is(a,time){color:#365c4d!important}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent{color:var(--mg-wa-ink);display:flow-root;line-height:1.62;font-size:clamp(1rem,.96rem + .15vw,1.13rem);min-inline-size:0}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>figure.rey-postMedia{display:block!important;grid-column:2;grid-row:1;justify-self:end;inline-size:var(--mg-wa-art)!important;max-inline-size:100%!important;min-inline-size:0;border-radius:var(--mg-wa-radius)!important;overflow:hidden;margin-block:0 var(--mg-wa-gap)!important;background:#eef7f1}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>figure.rey-postMedia img.wp-post-image{max-block-size:22rem!important;object-fit:contain!important}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent :is(.mgwa-hero,.mg-h-hero,.mg-r7-hero,.mg-tw-hero,.mg-alert-hero){border-radius:var(--mg-wa-radius);padding:var(--mg-wa-pad);margin-block:0 var(--mg-wa-gap)}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent :is(.mgwa-section,.mg-h-panel,.mg-r7-section,.mg-tw-section,.mg-alert-section){box-sizing:border-box;min-inline-size:0;margin-block:0 var(--mg-wa-gap);padding:var(--mg-wa-pad);border:1px solid var(--mg-wa-line);border-radius:var(--mg-wa-radius);background:#fff}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent :is(.mgwa-section,.mg-h-panel,.mg-r7-section,.mg-tw-section,.mg-alert-section,.mgwa-source,.mg-h-source,.mg-r7-source,.mg-tw-source,.mg-alert-source,.mg-journal-related,.mg-water-legacy-panel)>h2{margin:0 0 12px!important;color:var(--mg-wa-title)!important;font-size:clamp(1.2rem,1.02rem + .62vw,1.65rem)!important;line-height:1.24!important}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent :is(.mgwa-source,.mg-h-source,.mg-r7-source,.mg-tw-source,.mg-alert-source,.mg-journal-related){padding:var(--mg-wa-pad);border:1px solid var(--mg-wa-line);border-radius:var(--mg-wa-radius);background:#f0f7f2;color:var(--mg-wa-ink);overflow-wrap:anywhere}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent .mg-journal-related{margin-block:var(--mg-wa-gap) 0}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent :is(.mgwa-faq,.mg-h-faq,.mg-r7-faq,.mg-tw-faq,.mg-alert-faq) summary{color:var(--mg-wa-title);min-block-size:44px;align-content:center;overflow-wrap:anywhere}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent :is(.mgwa-faq,.mg-h-faq,.mg-r7-faq,.mg-tw-faq,.mg-alert-faq) summary:focus-visible{outline:2px solid #08714e;outline-offset:2px}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent .mg-water-legacy-intro{max-inline-size:min(100%,76ch);margin:0 0 var(--mg-wa-gap);padding-inline:0}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent .mg-water-legacy-grid .mg-water-legacy-panel{align-self:start;border-radius:var(--mg-wa-radius);padding:var(--mg-wa-pad)}
+body.single-post #content #main article.rey-postItem.category-local-water-alerts>.rey-postContent .mgwa-menlyn>.mgwa-section{margin-block:0}
+body.single-post #content #main:has(article.category-local-water-alerts) nav.rey-postNav.post-navigation{padding-block:clamp(14px,2.5vw,28px);margin-block-start:var(--mg-wa-gap,24px);border-top:1px solid #d6e6dc}
+body.single-post #content #main:has(article.category-local-water-alerts) nav.rey-postNav.post-navigation a{color:#104332;overflow-wrap:anywhere;text-underline-offset:.18em}
+@media(min-width:850px){
+ body.single-post #content #main article.rey-postItem.category-local-water-alerts:has(>figure.rey-postMedia){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,clamp(16rem,27vw,28rem));gap:var(--mg-wa-gap);align-items:center}
+ body.single-post #content #main article.rey-postItem.category-local-water-alerts:has(>figure.rey-postMedia)>.rey-postHeader{grid-column:1;grid-row:1;margin-block:0!important}
+ body.single-post #content #main article.rey-postItem.category-local-water-alerts:has(>figure.rey-postMedia)>figure.rey-postMedia{margin-block:0!important;justify-self:start}
+ body.single-post #content #main article.rey-postItem.category-local-water-alerts:has(>figure.rey-postMedia)>:not(.rey-postHeader):not(figure.rey-postMedia){grid-column:1/-1;min-inline-size:0}
+ body.single-post #content #main article.category-local-water-alerts:is(#post-10721,#post-10622)>.rey-postHeader{grid-template-columns:minmax(0,1fr) minmax(0,clamp(15rem,27vw,27rem));column-gap:var(--mg-wa-gap);align-items:center}
+ body.single-post #content #main article.category-local-water-alerts:is(#post-10721,#post-10622)>.rey-postHeader::after{grid-column:2;grid-row:1/5;inline-size:100%;max-inline-size:27rem;margin:0}
+}
+@media(max-width:849px){
+ body.single-post #content #main article.rey-postItem.category-local-water-alerts:has(>figure.rey-postMedia){display:block}
+ body.single-post #content #main article.rey-postItem.category-local-water-alerts>figure.rey-postMedia{margin-inline:auto!important}
+}
