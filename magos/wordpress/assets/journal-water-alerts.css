@@ -102,3 +102,33 @@ body.single-post #main.mg-journal-nav-ready article.rey-postItem>.rey-postHeader
 /* Let the actual Rey row use the same shell as the Elementor cover. */
 :is(body.blog,body.category) #content .rey-siteContainer:has(>.rey-siteRow>#main.--is-bloglist){width:100%!important;max-width:none!important;padding-inline:0!important;box-sizing:border-box}
 body.blog .rey-pageCover:has([data-elementor-id="5067"]){width:100%;max-width:none!important;box-sizing:border-box}
+
+/* Shared width contract for published Journal articles and category media. */
+body.single-post:has(#main :is(.category-local-water-alerts,.category-irrigation-advice)),body.single-post:has(#main.mg-journal-nav-ready){--mgj-site-gutter:clamp(16px,3.25vw,68px)}
+body.single-post #content .rey-siteContainer:has(>.rey-siteRow>#main article:is(.category-local-water-alerts,.category-irrigation-advice)),
+body.single-post #content .rey-siteContainer:has(>.rey-siteRow>#main.mg-journal-nav-ready){width:100%!important;max-width:none!important;padding-inline:0!important;box-sizing:border-box}
+body.single-post #main:has(article:is(.category-local-water-alerts,.category-irrigation-advice)),body.single-post #main.mg-journal-nav-ready{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:0!important}
+body.single-post #main:has(article:is(.category-local-water-alerts,.category-irrigation-advice))>.rey-siteMain-inner,body.single-post #main.mg-journal-nav-ready>.rey-siteMain-inner{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:var(--mgj-site-gutter)!important;box-sizing:border-box;min-width:0}
+body.single-post #main :is(article.category-local-water-alerts,article.category-irrigation-advice),body.single-post #main.mg-journal-nav-ready article.rey-postItem{width:100%;max-width:none!important;min-width:0;box-sizing:border-box}
+body.single-post #main :is(article.category-local-water-alerts,article.category-irrigation-advice)>:is(.rey-postHeader,.rey-postContent),body.single-post #main.mg-journal-nav-ready article.rey-postItem>:is(.rey-postHeader,.rey-postContent){width:100%;max-width:none!important;min-width:0;box-sizing:border-box}
+body.single-post #main.mg-journal-nav-ready>.rey-siteMain-inner>.mg-journal-nav{max-width:none;margin-inline:0}
+body.single-post #main article.category-local-water-alerts .rey-postContent :is(.mgwa,.mg-height-alert,.mg-r7,.mg-tshwane,.mg-alert){width:100%;max-width:none;min-width:0;box-sizing:border-box}
+body.single-post #main article.category-local-water-alerts :is(.mgwa,.mg-height-alert,.mg-r7,.mg-tshwane,.mg-alert) p{max-width:72ch}
+body.single-post #main article.rey-postItem>.rey-postContent img{max-width:100%;height:auto}
+#post-10622 .mgwa-hero .mgwa-lead{display:none!important}
+:is(body.blog,body.category) #main .rey-postList .rey-postMedia{position:relative!important;aspect-ratio:16/9!important;width:100%!important;height:auto!important;padding:0!important;overflow:hidden;background:#e9f4ed;min-width:0}
+:is(body.blog,body.category) #main .rey-postList .rey-postMedia .rey-postThumbnail-inner{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important}
+:is(body.blog,body.category) #main .rey-postList .rey-postMedia :is(picture,img){display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important}
+:is(body.blog,body.category) #main .rey-postList .rey-postMedia img{object-fit:cover!important;object-position:50% 50%;margin:0!important}
+:is(body.blog,body.category) #main .rey-postList :is(#post-10471,#post-6940,#post-6922) .rey-postMedia img,:is(body.blog,body.category) #main .rey-postList .rey-postMedia img[data-mg-media-role="notice"]{object-fit:contain!important;background:#e9f4ed}
+:is(body.blog,body.category) #main .rey-postList>.rey-postItem:not(.has-post-thumbnail)::before,:is(body.blog,body.category) #main .rey-postList>:is(#post-10620,#post-10498)::before{aspect-ratio:16/9;background-size:contain;background-position:center;background-repeat:no-repeat;background-color:#123b34}
+
+/* Journal end matter: isolate native theme typography from Journal-owned blocks. */
+body.single-post #main .rey-postContent .mg-journal-related{box-sizing:border-box;width:100%;margin-block:clamp(20px,3vw,36px) 0;padding:clamp(16px,2.4vw,28px);background:#f4faf6;border:1px solid #d6e6dc;border-radius:18px;color:#17382d;overflow-wrap:anywhere}
+body.single-post #main .rey-postContent :is(.mg-journal-related,.mgwa-source)>h2{margin:0 0 12px!important;font-size:clamp(1.125rem,1rem + .55vw,1.5rem)!important;line-height:1.22!important;color:#104332!important}
+body.single-post #main .rey-postContent .mg-journal-related ul{margin:0;padding-inline-start:1.2em;max-width:72ch}
+body.single-post #main .rey-postContent .mg-journal-related li+li{margin-block-start:.38em}
+body.single-post #main .rey-postContent .mg-journal-related p{margin: .8em 0 0;line-height:1.55}
+body.single-post #main .rey-postContent .mgwa-source>p{margin:0;max-width:72ch;font-size:clamp(.875rem,.83rem + .22vw,1rem);line-height:1.55}
+body.single-post #main .rey-postContent :is(.mg-journal-related,.mgwa-source) a{color:#07543f!important;text-underline-offset:.16em}
+body.single-post #main .rey-postContent :is(.mg-journal-related,.mgwa-source) a:focus-visible{outline:2px solid #08714e;outline-offset:3px}
