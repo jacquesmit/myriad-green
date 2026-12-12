@@ -99,3 +99,6 @@ body.single-post #main.mg-journal-nav-ready article.rey-postItem>.rey-postHeader
 @media(min-width:1500px){:is(body.blog,body.category) #main .rey-postList{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:2200px){:is(body.blog,body.category) #main .rey-postList{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:480px){#main .mg-journal-nav{gap:6px}#main .mg-journal-nav a,#main .mg-journal-nav [aria-current]{padding-inline:10px;font-size:.8rem}}
+/* Let the actual Rey row use the same shell as the Elementor cover. */
+:is(body.blog,body.category) #content .rey-siteContainer:has(>.rey-siteRow>#main.--is-bloglist){width:100%!important;max-width:none!important;padding-inline:0!important;box-sizing:border-box}
+body.blog .rey-pageCover:has([data-elementor-id="5067"]){width:100%;max-width:none!important;box-sizing:border-box}
