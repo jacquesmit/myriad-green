@@ -10,6 +10,10 @@
 
 
 
+## 12 December 2026 — Journal presentation regression candidate
+
+WordPress readback found the December Menlyn alert (post 10721) uses article-specific inline formatting and lacks the shared publisher markup present on the November pilot (post 10622). This proves format parity regressed, not which caller wrote post 10721. The candidate checks that the published alert has the shared hero and source/fingerprint container and either the shared inline CSS rules or a readable same-origin shared stylesheet. Plugin 0.1.1 also corrects CTA text contrast and keyboard focus, retaining the existing Journal route and template. All 27 targeted publisher/runtime tests passed locally. Full visual acceptance, manual image ingestion, scheduled governed execution and replay, same-URL remediation of 10721, and production deployment remain unverified. No live edits or new pages.
+
 ## 26 November 2026 — quotation calculation foundation
 PR124 merged c1823c48e52a688b167591dafb09f5a73c913fea after CI PASS (45863402866,45863402889,45863402892); live deployment remains e563f39. Authenticated WPVibe recheck confirms page 9481 draft and reviewed verify-v2 missing. This candidate implements pure integer-cent draft calculation with fractional quantities, direct materials/labour/other costs, selling totals, gross profit and margin, explicit positive-line margin warnings and bounded input validation. Integrated into existing nonduplicate quote workspace via operator-authenticated pure calculation endpoint, no storage or issue authority. User inputs are provisional, supplier evidence and tax treatment remain unverified; canonical Quote_Lines writer, document generation, email delivery and signing acceptance still pending. Exact CI and production browser acceptance pending. No customer records changed.
 

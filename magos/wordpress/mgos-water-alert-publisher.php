@@ -2,13 +2,13 @@
 /**
  * Plugin Name: MAGOS Water Alert Publisher
  * Description: Authenticated, idempotent WordPress publication boundary for verified MAGOS municipal water alerts.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires PHP: 8.0
  */
 if (!defined('ABSPATH')) exit;
 
 final class MAGOS_Water_Alert_Publisher {
-    const VERSION = '0.1.0';
+    const VERSION = '0.1.1';
     const NS = 'mgos/v1';
     const SOURCE_META = '_mgos_water_alert_source_key';
     const FINGERPRINT_META = '_mgos_water_alert_fingerprint';

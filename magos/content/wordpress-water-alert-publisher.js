@@ -158,6 +158,34 @@ class WordPressWaterAlertPublisher {
     };
   }
 
+  async verifyJournalLayout(html,publicUrl,source,fingerprint){
+    const markup=html.replace(/<!--[\s\S]*?-->|<(script|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'');
+    const attrs=tag=>Object.fromEntries(Array.from(tag.matchAll(/\s([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g),m=>[m[1].toLowerCase(),m[2]??m[3]]));
+    const opens=Array.from(markup.matchAll(/<(?:div|section)\b[^>]*>/gi),m=>attrs(m[0]));
+    const hasClass=(a,name)=>a.class?.split(/\s+/).includes(name);
+    if(!opens.some(a=>hasClass(a,'mgwa')&&a['data-mgos-source']===source&&a['data-mgos-fingerprint']===fingerprint)||
+       !opens.some(a=>hasClass(a,'mgwa-hero'))){
+      return 'WP_ALERT_JOURNAL_LAYOUT_NOT_RENDERED';
+    }
+    const hasRules=css=>/\.mgwa-hero\s*\{/.test(css)&&/\.mgwa-section\s*\{/.test(css);
+    if(Array.from(markup.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)).some(m=>hasRules(m[1])))return null;
+    for(const m of markup.matchAll(/<link\b[^>]*>/gi)){
+      const a=attrs(m[0]);
+      if(!a.rel?.toLowerCase().split(/\s+/).includes('stylesheet')||!a.href)continue;
+      let url;
+      try{url=new URL(a.href.replace(/&amp;/g,'&'),publicUrl);}catch{continue;}
+      if(url.origin!==this.origin||url.username||url.password||url.hash||
+         !/\/assets\/water-alert\.css$/.test(url.pathname))continue;
+      try{
+        const asset=await this.request(url.href,{method:'GET',redirect:'error',
+          headers:{Accept:'text/css'},signal:AbortSignal.timeout(5000)});
+        if(asset.status===200&&hasRules(await asset.text()))return null;
+      }catch{}
+      break;
+    }
+    return 'WP_ALERT_JOURNAL_STYLES_UNVERIFIED';
+  }
+
   async verifyPublic(result,payload){
     let publicUrl;
     try{publicUrl=new URL(result.url);}catch{return {verified:false,reason_code:'WP_ALERT_PUBLIC_URL_INVALID'};}
@@ -175,6 +203,8 @@ class WordPressWaterAlertPublisher {
          !html.includes('data-mgos-fingerprint="'+payload.content_fingerprint+'"')){
         return {verified:false,reason_code:'WP_ALERT_PUBLIC_MARKER_MISMATCH'};
       }
+      const layoutIssue=await this.verifyJournalLayout(html,publicUrl,expectedSource,payload.content_fingerprint);
+      if(layoutIssue)return {verified:false,reason_code:layoutIssue};
       if(!html.includes('application/ld+json')||!html.includes('FAQPage')){
         return {verified:false,reason_code:'WP_ALERT_FAQ_SCHEMA_NOT_RENDERED'};
       }
@@ -281,6 +311,7 @@ class WordPressWaterAlertPublisher {
       content_fingerprint:payload.content_fingerprint,
       previous_state:before.state,
       public_readback:true,
+      journal_styles_verified:true,
       sitemap_verified:true,
       faq_schema_verified:true
     };

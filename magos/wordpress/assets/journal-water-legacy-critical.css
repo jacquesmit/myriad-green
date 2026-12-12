@@ -1,0 +1,28 @@
+/* Applied per article as a scoped HTML style block on WordPress posts 6922, 6940, 10471. Select only the specific article ID at deployment. Keeps the hero and related links styled independently of shared footer style delivery. */
+
+/* Critical presentation for older Water Alerts; scoped to these three published notices. */
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471)>figure.rey-postMedia{display:block!important;box-sizing:border-box;inline-size:min(100%,28rem)!important;max-inline-size:100%!important;margin:0 0 clamp(18px,3vw,32px)!important;padding:0!important;line-height:0;border-radius:14px;overflow:hidden;background:#f0f8f3}
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471)>figure.rey-postMedia img.wp-post-image{display:block;float:none!important;inline-size:100%!important;block-size:auto!important;max-inline-size:100%!important;max-block-size:21rem;object-fit:contain!important;margin:0!important}
+body.single-post #content #main :is(#post-6922,#post-6940)>div.rey-postContent>:is(h2,h3,h4){margin-block:clamp(24px,3vw,36px) 10px!important;color:#104332!important;font-size:clamp(1.25rem,1.01rem + .8vw,1.75rem)!important;line-height:1.22!important}
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471) .mg-journal-related{box-sizing:border-box;width:100%;margin-block:clamp(20px,3vw,36px) 0;padding:clamp(16px,2.4vw,28px);background:#f4faf6;border:1px solid #d6e6dc;border-radius:18px;color:#17382d;overflow-wrap:anywhere}
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471) .mg-journal-related>h2{margin:0 0 12px!important;font-size:clamp(1.125rem,1rem + .55vw,1.5rem)!important;line-height:1.22!important;color:#104332!important}
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471) .mg-journal-related ul{margin:0;padding-inline-start:1.2em;max-width:72ch}
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471) .mg-journal-related li+li{margin-block-start:.38em}
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471) .mg-journal-related p{margin:.8em 0 0;line-height:1.55}
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471) .mg-journal-related a{color:#07543f!important;text-underline-offset:.16em}
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471) .mg-journal-related a:focus-visible{outline:2px solid #08714e;outline-offset:3px}
+
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471)>.rey-postHeader{box-sizing:border-box;min-inline-size:0}
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471)>.rey-postHeader .rey-postInfo a{color:#365c4d!important}
+body.single-post #content #main :is(#post-6922,#post-6940,#post-10471)>.rey-postHeader .rey-postTitle{font-size:clamp(1.75rem,1.26rem + 1.75vw,3.15rem)!important;max-inline-size:29ch;line-height:1.08}
+@media(min-width:850px){
+ body.single-post #content #main :is(#post-6922,#post-6940,#post-10471){display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,31%);gap:clamp(16px,2.2vw,34px);align-items:center}
+ body.single-post #content #main :is(#post-6922,#post-6940,#post-10471)>.rey-postHeader{grid-column:1;grid-row:1;margin-block:0!important;padding:clamp(24px,3.4vw,50px)!important}
+ body.single-post #content #main :is(#post-6922,#post-6940,#post-10471)>figure.rey-postMedia{grid-column:2;grid-row:1;justify-self:end;margin:0!important}
+ body.single-post #content #main :is(#post-6922,#post-6940,#post-10471)>:not(.rey-postHeader):not(figure.rey-postMedia){grid-column:1/-1;min-inline-size:0}
+}
+@media(max-width:849px){
+ body.single-post #content #main :is(#post-6922,#post-6940,#post-10471)>figure.rey-postMedia{margin-inline:auto!important}
+}
+undefined
+undefined
