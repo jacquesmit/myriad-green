@@ -132,3 +132,20 @@ body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"]
 body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) .mgwa-source>p{margin:0;max-width:72ch;font-size:clamp(.875rem,.83rem + .22vw,1rem);line-height:1.55}
 body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) :is(.mg-journal-related,.mgwa-source) a{color:#07543f!important;text-underline-offset:.16em}
 body.single-post :is(#main .rey-postContent,.elementor[data-elementor-id="6250"],.elementor[data-elementor-id="6850"]) :is(.mg-journal-related,.mgwa-source) a:focus-visible{outline:2px solid #08714e;outline-offset:3px}
+
+/* MG Water Alert parity: shared geometry, keep each notice's published content and artwork. */
+body.single-post #content #main article.category-local-water-alerts:is(.rey-postItem){--mg-alert-gutter:clamp(16px,3.25vw,68px);--mg-alert-ink:#104332;min-inline-size:0}
+body.single-post #content #main article.category-local-water-alerts.rey-postItem :is(.mg-height-alert,.mg-r7-wrap,.mg-tw-wrap,.mg-alert-wrap){inline-size:100%;max-inline-size:none!important;min-inline-size:0;box-sizing:border-box;margin-inline:0}
+body.single-post #content #main article.category-local-water-alerts.rey-postItem>.rey-postContent :is(.mg-r7-wrap,.mg-tw-wrap,.mg-alert-wrap) :is(p,ul,ol):not(.mgwa-kicker){max-inline-size:74ch}
+body.single-post #content #main article.category-local-water-alerts.rey-postItem :is(.mgwa-hero,.mg-h-hero,.mg-r7-hero,.mg-tw-hero,.mg-alert-hero){min-inline-size:0}
+body.single-post #content #main article.category-local-water-alerts.rey-postItem>.rey-postContent :is(img:not([width="1"]),figure:not(.wp-block-gallery)){max-inline-size:min(100%,40rem);max-block-size:26rem;block-size:auto;object-fit:contain}
+body.single-post #content #main article.category-local-water-alerts.rey-postItem>.rey-postContent :is(.mg-h-art svg,.mg-h-art img){max-inline-size:100%;block-size:auto;max-block-size:24rem;object-fit:contain}
+body.single-post #content #main :is(#post-10721,#post-10622,#post-10620,#post-10498)>.rey-postHeader::after{inline-size:min(100%,30rem);max-block-size:16rem;aspect-ratio:16/9;background-size:contain;background-color:#123b34}
+body.single-post #content #main :is(#post-6940,#post-6922)>.rey-postContent>:is(p,ul,ol,blockquote,h2,h3,h4){max-inline-size:74ch;margin-inline:0;overflow-wrap:anywhere}
+body.single-post #content #main :is(#post-6940,#post-6922)>.rey-postContent>:is(h2,h3,h4){margin-block:clamp(24px,3vw,36px) 10px!important;color:#104332!important;font-size:clamp(1.25rem,1.01rem + .8vw,1.75rem)!important;line-height:1.22!important}
+body.single-post #content #main :is(#post-6940,#post-6922)>.rey-postContent>:is(p,ul,ol){line-height:1.65}
+body.single-post #content #main :is(#post-6940,#post-6922)>.rey-postContent>:first-child{margin-block-start:0}
+@media(max-width:600px){
+  body.single-post #content #main article.category-local-water-alerts.rey-postItem>.rey-postContent :is(.mgwa-grid,.mg-r7-locations,.mg-r7-checks,.mg-tw-grid,.mg-tw-regions,.mg-tw-checks,.mg-alert-grid,.mg-alert-checks,.mg-alert-timeline){grid-template-columns:minmax(0,1fr)}
+  body.single-post #content #main article.category-local-water-alerts.rey-postItem :is(.mgwa-hero,.mg-h-hero,.mg-r7-hero,.mg-tw-hero,.mg-alert-hero){padding:clamp(14px,4vw,22px)}
+}
