@@ -881,3 +881,8 @@ Status: DOCUMENTED / NOT IMPLEMENTED. User requested deferred implementation and
 - Securely connect existing schedule to governed runtime route using private credential configuration; no secrets in Git/prompts. Test source failure, OCR uncertainty, secondary-only rejection, unchanged replay, legitimate same-source revision, rollback and unattended execution. Record tested SHA, CI, deployment receipt and live evidence in CURRENT/STATUS/register and Control Hub. No completion claim until all relevant gates pass.
 
 **Next:** inspect current source adapters and publisher/cache code; implement and test on a controlled branch, then use existing host release procedure. Source retrieval root cause and exact fallback availability remain TO_CONFIRM. User approved this scope; this entry is not implementation evidence.
+
+## 12 December 2026 — Journal presentation regression candidate
+
+WordPress readback found the December Menlyn alert (post 10721) uses article-specific inline formatting and lacks the shared publisher markup present on the November pilot (post 10622). This proves format parity regressed, not which caller wrote post 10721. The candidate checks that the published alert has the shared hero and source/fingerprint container and either the shared inline CSS rules or a readable same-origin shared stylesheet. Plugin 0.1.1 also corrects CTA text contrast and keyboard focus, retaining the existing Journal route and template. All 27 targeted publisher/runtime tests passed locally. Full visual acceptance, manual image ingestion, scheduled governed execution and replay, same-URL remediation of 10721, and production deployment remain unverified. No live edits or new pages.
+

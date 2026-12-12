@@ -45,7 +45,7 @@ test('create publication requires canonical readback public markers FAQ schema a
      return response(200,{state:'CREATE_NEW',post_id:10620,status:'publish',url:'https://myriadgreen.co.za/journal/test-water-alert/',source_key:plan.source_key,content_fingerprint:plan.content_fingerprint});
    }
    if(u.pathname==='/journal/test-water-alert/'){
-     return response(200,null,{text:'<div data-mgos-source="'+sourceHash+'" data-mgos-fingerprint="'+plan.content_fingerprint+'"></div><script type="application/ld+json">{"@type":"FAQPage"}</script>'});
+     return response(200,null,{text:'<style>.mgwa-hero{padding:1rem}.mgwa-section{margin:1rem}</style><div class="mgwa" data-mgos-source="'+sourceHash+'" data-mgos-fingerprint="'+plan.content_fingerprint+'"><section class="mgwa-hero"></section></div><script type="application/ld+json">{"@type":"FAQPage"}</script>'});
    }
    if(u.pathname==='/post-sitemap.xml')return response(200,null,{text:'<loc>https://myriadgreen.co.za/journal/test-water-alert/</loc>'});
    throw Error('unexpected '+url);
@@ -55,6 +55,7 @@ test('create publication requires canonical readback public markers FAQ schema a
  assert.equal(out.state,'CREATE_NEW');
  assert.equal(out.verified,true);
  assert.equal(out.sitemap_verified,true);
+ assert.equal(out.journal_styles_verified,true);
 });
 test('public readback mismatch prevents success claim',async()=>{
  let statusCalls=0;
@@ -106,4 +107,24 @@ test('sitemap substring is not proof and bounded retries fail closed',async()=>{
  assert.equal((await p.verifySitemap('https://myriadgreen.co.za/journal/alert/')).verified,false);
  assert.equal(reads,4);
  assert.equal(sleeps,1);
+});
+
+test('Journal verification rejects marker-only articles and styled-looking markup without loaded CSS',async()=>{
+ const url=new URL('https://myriadgreen.co.za/journal/a/');
+ const source='source', fp='fingerprint';
+ const markers='data-mgos-source="source" data-mgos-fingerprint="fingerprint"';
+ const layout='<div class="mgwa" '+markers+'><section class="mgwa-hero"></section></div>';
+ const style='<link rel="stylesheet" href="/wp-content/plugins/mgos-water-alert/assets/water-alert.css?ver=1">';
+ const external=style.replace('href="/','href="https://outside.example/');
+ const calls=[];
+ const p=makeWordPressWaterAlertPublisher({request:async u=>{
+  calls.push(u);
+  return response(200,null,{text:'.mgwa-hero{padding:1rem}.mgwa-section{margin:1rem}'});
+ }});
+ assert.equal(await p.verifyJournalLayout('<div '+markers+'></div>'+style,url,source,fp),'WP_ALERT_JOURNAL_LAYOUT_NOT_RENDERED');
+ assert.equal(await p.verifyJournalLayout(layout+external,url,source,fp),'WP_ALERT_JOURNAL_STYLES_UNVERIFIED');
+ assert.equal(await p.verifyJournalLayout(layout+'<!--'+style+'-->',url,source,fp),'WP_ALERT_JOURNAL_STYLES_UNVERIFIED');
+ assert.equal(calls.length,0);
+ assert.equal(await p.verifyJournalLayout(layout+style,url,source,fp),null);
+ assert.equal(calls.length,1);
 });
