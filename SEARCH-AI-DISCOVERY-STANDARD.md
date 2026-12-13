@@ -54,3 +54,37 @@ Update this single standard as authoritative guidance evolves; link from reposit
 
 ## Mandatory production-copy gate — 7 December 2026
 Owner-approved. All customer-facing website, ecommerce and MAGOS-generated public content must be written for the actual customer and intended action, not for the development team. Never publish build notes, implementation commentary, TODOs, staging instructions, internal catalogue-population progress, internal source/image-credit administration or agent instructions as marketing copy. Keep those in Git Markdown, private records or approved administrative interfaces. Preserve legally or contractually required attribution, accurate availability disclosures, safety notices and material purchase conditions; do not conceal empty categories or invent stock. Use natural descriptive headings, concise destination-specific link labels, useful product/service context and plain language, not keyword stuffing. Before publishing, inspect rendered desktop/mobile content and relevant metadata/schema for internal notes, placeholders and misleading claims; verify links and factual statements. Record exceptions and evidence; no blanket compliance claim without audit. Example: replace development commentary beneath Shop irrigation & sprinklers with customer-oriented guidance about sprinklers, spray heads, nozzles, drip irrigation and accessories for installations, repairs and upgrades. This documentation does not authorize unrelated live edits.
+
+
+## Mandatory cross-site acceptance matrix — 13 December 2026
+
+Owner directive: all applicable requirements below are mandatory for the normal Myriad Green website AND the global ecommerce shop, including main shop, departments, categories, brands, products, variants, buying guides, service/location pages and journal. Apply by page type; N/A requires a reason. This supplements the existing standard, not a second competing policy.
+
+| Discipline | Evidence required for PASS |
+| --- | --- |
+| Technical SEO | Expected HTTP status, crawlable meaningful initial HTML, rendered content, robots meta/header, robots.txt, sitemap consistency, redirects, mobile usability and intended indexing policy. |
+| Canonical URL | Stable absolute canonical for intended entity, correct variants/pagination, no competing preview or duplicate URLs; links and sitemap agree. |
+| SEO title | Unique, accurate, intent-matched title and primary H1, no placeholder or keyword stuffing. |
+| Meta description | Unique useful description matched to actual service/product and customer action; truthful price or availability if included. |
+| AEO | Direct self-contained answers, descriptive headings, useful visible FAQs and tables where appropriate; answer technical and commercial intent accurately. |
+| GEO | Clear entities, original evidence-based content, dated primary references, readable factual passages; generative discovery is not guaranteed. |
+| AIO / AISO / LLMO | Accessible semantic text and consistent facts; no hidden AI-only content, fabricated ranking factors or special markup guarantees. |
+| Semantic / entity SEO | Coherent business, service, manufacturer, product, model, category, brand and geographic relationships, with relevant crawlable links and distinct page intent. |
+| E-E-A-T | Genuine experience, technical expertise, attributable sources, relevant job/product evidence, review dates, truthful limitations and business identity; no fabricated reviews or qualifications. |
+| Multimodal SEO | Authentic exact-subject media, descriptive alt text, meaningful file names, responsive sizes, dimensions, appropriate loading, validated alpha transparency where cutouts are intended; actual gallery/image tests. |
+| SXO / CRO | Accessible premium responsive UI, consistent widths and navigation, keyboard/touch, Core Web Vitals, real customer task completion and tested booking/contact/cart/checkout journeys as applicable. |
+| Product schema | For product pages, one coherent canonical Product/Offer or ProductGroup/variant graph, exact name/SKU/model/media/condition, verified current ZAR price, availability and seller; shipping/returns/identifiers only when substantiated. Do not duplicate existing Rank Math or WooCommerce schema. |
+| Brand schema | Real manufacturer Brand on Product or applicable brand entity, consistent with assigned taxonomy and actual product; distinguish seller Myriad Green from manufacturer. |
+| Breadcrumb schema | Applicable BreadcrumbList reflects real crawlable hierarchy and visible navigation, correct URLs and positions, no draft or fake paths. |
+| Merchant Center readiness | Retail products only: eligible catalogue visibility, accurate feed IDs, title, images, price, currency, availability, brand and identifiers where verified; landing page/feed consistency, applicable shipping/returns policies, checkout and Merchant Center diagnostics. No feed submission or activation without approval. |
+
+### Indexing and publication control
+The owner explicitly directs that indexing of the currently developing product templates/catalogue is deferred until later approval. Keep private previews nonpublic and nonindexable; preserve existing production noindex/nofollow where present during this development phase. Record intentional noindex as DEFERRED / NOT RELEASED rather than a defect requiring immediate removal. Investigate unintended robots settings separately. No blanket noindex on existing public service/shop pages and no global indexing change. Before an approved indexing release, verify each eligible URL, canonical, robots, sitemap, initial HTML, applicable schema, Search Console inspection and Merchant Center eligibility where relevant. No automatic indexing request, feed submission or rollout.
+
+### Shared design and quality controls
+Use existing approved hero, commerce engine, brand-appropriate restrained palette, premium chips, shared responsive widths/gutters, source library for outward technical references and Myriad Green-owned technical sheets where applicable. Preserve genuine transparent cutouts; CSS blending is not alpha transparency. Normal service pages use their existing approved design system and contact/booking flows, not a forced ecommerce hero. Follow WCAG 2.2 AA target, measured Core Web Vitals and actual customer actions.
+
+### Mandatory evidence and release record
+For each applicable row record page/template URL or ID, source revision, owner/reviewer, date, implementation status, deployment status, actual verification evidence, PASS/PARTIAL/FAIL/UNKNOWN/TO_CONFIRM/BLOCKED/DEFERRED/N/A and next action. Source or screenshot alone cannot prove transactions, indexing or accessibility. Distinguish readiness from actual indexing, search performance or AI citations. Do not mark legacy site-wide compliance merely because this standard exists. No production change is authorized by this document.
+
+References: https://developers.google.com/search/docs/essentials ; https://developers.google.com/search/docs/appearance/ai-features ; https://developers.google.com/search/docs/appearance/structured-data/merchant-listing ; https://developers.google.com/search/docs/appearance/structured-data/breadcrumb ; https://support.google.com/merchants/answer/7052112 ; https://schema.org/Product ; https://www.w3.org/TR/WCAG22/ ; https://web.dev/articles/vitals . Check current applicability when implementing; no ranking or rich-result promise.
