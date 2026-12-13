@@ -1,0 +1,14 @@
+# MAGOS Infrastructure Intelligence and Journal
+Status: approved direction; implementation and production validation pending.
+## Scope
+Own the incident database and public platform. Preserve existing editorial internet scanning, articles, URLs and SEO. One intelligence intake, incident monitoring and editorial workflows, one publishing arm. Water, electricity and internet. ESP is inspiration, not a dependency.
+## Phases and exit gates
+1. Audit and reconcile existing approval, rendering, UI and production branches; inventory scanners, schedules, WordPress integration, templates and routes. Record commit IDs and baseline tests; no destructive replacement.
+2. Build source registry and ingestion: Tshwane, Rand Water, Eskom, municipalities, network operators and editorial sources. Respect access terms, store provenance, timestamps, retries and deduplication. Verify fixtures and failure handling.
+3. Canonical incident model: stable ID, service, affected geographic IDs, geometry provenance, reported/confirmed/resolved/unknown status, observed and reported times, restoration estimate, source evidence and revision history. Never infer service availability from missing data. Test reconciliation and idempotency.
+4. Public UI: responsive dashboard, searchable location pages, accessible map with list alternative, Journal and category archives, article and incident detail. Shared tokens/components/template family. Preserve brand and existing URLs. Provide staging previews, desktop/mobile screenshots, keyboard and accessibility checks; owner visual approval mandatory.
+5. Publishing: route significant incidents to articles, routine updates to incident records, independent editorial discoveries to articles. Update existing incident articles rather than duplicate. Draft preview, SEO metadata, approval bound to revision, publish and verify public URL and sitemap. Test stale approval, retries and unauthorized requests.
+6. Migration and release: inventory redirects/canonicals, preserve content and links, structured data matching visible content, XML sitemaps, SEO/AEO/GEO (generative and geographic relevance), performance, security, privacy, backups, rollback and monitoring. Test real staging end-to-end, obtain owner approval before live release.
+7. Controlled autonomy: same publishing engine, source allowlists, confidence and evidence policy, exception queue, kill switch, audit logs and rollback. Enable only after explicit approval and demonstrated reliability.
+## Completion ledger
+All phases pending verification. Existing branch is a starting point, not proof of deployment. Record PASS/PARTIAL/FAIL with commit, test output, screenshots and deployment evidence. UA/GI terminology requires owner clarification; accessibility, user acceptance and geographic intelligence are explicitly included.
