@@ -114,3 +114,11 @@ Initial PR122 CI failed three legacy operator-page source assertions referencing
 ## 26 November 2026 — quote record contextual controls candidate
 
 Quotations now display the commercial evidence inspector for all readable states, but hide actual acceptance and job-release controls if the record is ARCHIVED, DRAFT, DECLINED, EXPIRED, CANCELLED, SUPERSEDED, VOID or UNKNOWN. ACTIVE/unlinked shows independent acceptance preview/action only; ACCEPTED/unlinked shows governed job creation preview/action only; a record with a known job pointer exposes **Open linked job** only where the existing jobs projection uniquely proves the same opportunity and job ID. Ambiguous references show a specific reconciliation warning. The backend remains the authoritative decision point for all consequential operations. Source-only feature branch `codex/magos-quote-context-controls-20261126`; CI, live deploy and browser UAT remain separate.
+
+## 14 December 2026 — job maps and Google Earth export
+
+**Status: planned, not implemented.** Add an irrigation map under the existing **Jobs → Work proof / closeout** workflow. MAGOS stays the source of truth, linked to the existing job and property; no separate Google Earth project is required per customer.
+
+- On site, the crew marks sprinkler heads and valves, and records pipe routes before backfill. Attach photos or measurements from fixed landmarks as evidence; phone GPS is approximate. Label what is newly installed, existing and verified, or unverified. Never infer buried pipe routes from aerial imagery.
+- At closeout, generate a dated customer PDF with a legend and optional [Google Earth KML/KMZ export](https://developers.google.com/kml/documentation/kml_tut). The crew checks the draft; keep the editable map with the job, omit unverified buried routes from the customer map, and keep existing sharing permissions.
+- Acceptance: capture one real job on a phone, reopen the saved map under the same job, verify the PDF against field evidence, and open the KML in Google Earth with points and lines in the correct position. An older job can be the pilot only if the actual locations are confirmed.
