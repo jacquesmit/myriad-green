@@ -182,3 +182,7 @@ parity fixture. The trusted source can pass verified upload references through
 `sourceMetadata.upload_refs`. The production hook, authenticated evidence link,
 allowlisted ingress credential, delivery retry and Gmail-versus-provider parity
 still require a hosted acceptance test before direct ingestion is enabled.
+
+## 15 December 2026 — SYS-025 first acceptance case
+
+Fluent Forms is active on the live website. In an isolated run, the adapter tests passed 11/11, including explicit upload references and stable provider IDs. This does not prove the Form 4 production hook, real file retrieval, read-back in Today, or duplicate suppression across direct and Gmail routes. Stage a non-client Form 4 enquiry with a real test image, keep and match its Gmail notification using the exact provider submission identity or a verified cross-reference, and replay the original event. Verify exactly one service enquiry, the original retrievable image after reopen, and one next action; if attribution is ambiguous it goes to review, not a second automatic write. Keep Gmail as fallback until parity passes. WooCommerce events do not enter this service-enquiry workflow.
