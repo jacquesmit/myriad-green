@@ -148,7 +148,7 @@ HOSTAFRICA ticket #3957866 (22 Nov) confirmed production HEAD `88576e4595186e732
 
 | Capability / layer | Implemented | Automated tests | Production validated | Precise state |
 | --- | --- | --- | --- | --- |
-| MAGOS Node runtime and Command Centre | YES | 647/647 sequential PASS | Exact deployed release and dashboard read preflight PASS | RELEASE PASS; business workflows PARTIAL |
+| MAGOS Node runtime and Command Centre | YES | 667/667 on last receipt-backed release (26 Nov) | `e563f39` and 13/13 read-only preflight on 26 Nov; current running SHA unverified | HISTORICAL RELEASE PASS; business workflows PARTIAL |
 | Canonical CRM/lead intake, quotations, job lifecycle and workflow routing | CODE EXISTS | TESTED paths | Golden end-to-end NOT VERIFIED | PARTIAL |
 | Governed P3 writer and audit/ownership controls | YES | TESTED paths | Live new-action readback NOT VERIFIED | PARTIAL |
 | WordPress reviewed quote signing / acceptance | GitHub candidate + verifier; quote-line version race preconditions staged for review | Node/PHP CI tested; newest race regression CI PENDING | Live WPVibe checked 2026-11-21: companion `verify-v2` route MISSING, page 9481 DRAFT | FAIL for production |
@@ -157,7 +157,7 @@ HOSTAFRICA ticket #3957866 (22 Nov) confirmed production HEAD `88576e4595186e732
 | Receivables, completion, costs, field evidence and aftercare inspection | Code exists, protected inspections | TESTED paths | Final closeout and bank/provider acceptance incomplete | PARTIAL |
 | Water Intelligence / Alert Publisher | Planner + live WordPress publisher | CI + host regression PASS | Post 10622 created; public/sitemap/FAQ and exact replay PASS | PARTIAL: unattended schedule, targeted sitemap refresh, source verification and update pending |
 | WooCommerce ecommerce / System Builder | Separate in-progress website work | Partial evidence | Full payment/shipping/tax and product hydraulic acceptance pending | PARTIAL / NOT READY |
-| HOSTAFRICA worker identification and release preflight | PR #104 corrected worker Git compatibility | 647/647 PASS | 13/13 preflight PASS on deployed SHA b5e73575 | PASS for release |
+| HOSTAFRICA worker identification and release preflight | PR #104 corrected worker Git compatibility | 647/647 on earlier `b5e73575` release | Historical 13/13 on `b5e73575`; superseded as latest receipt by `e563f39` (26 Nov) | HISTORICAL PASS; current running SHA unverified |
 | Continuous documentation / status reconciliation | Gate [PR #56](https://github.com/jacquesmit/myriad-green/pull/56) MERGED at `ec1510d526fa44c1b0de97436e19d125b0582beb` | Gate and document CI PASS | Required GitHub branch protection NOT VERIFIED | PASS for workflow; PARTIAL for enforcement |
 
 ## Source-of-truth files and order of reading
