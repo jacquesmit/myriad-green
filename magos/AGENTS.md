@@ -66,3 +66,6 @@ Read the [MAGOS UI design standard](docs/MAGOS-UI-DESIGN-STANDARD.md) and its ca
 
 ## Executable startup and browser evidence (19 December 2026)
 Run `node magos/scripts/session-preflight.js` in the repository before relevant engineering work; reconcile reported local Git state, missing policies and all TO_CONFIRM external checks manually or via verified authorized tools. A partial report is not a startup PASS. Do not deploy from this check. The existing MAGOS Runtime CI runs the offline operator-browser smoke test and retains viewport screenshots; it does not certify real authentication, live business behavior, all browser engines, full accessibility, or visual approval. Read the canonical UI standard and preserve existing release gates.
+
+## Shared frontend QA tools — 19 December 2026
+Use the [shared executable QA procedure](qa/README.md) where applicable for startup, lint, browser/accessibility/visual/performance evidence and closeout. Preserve existing project and production gates; reference actual evidence and report incomplete coverage, not a blanket PASS.
