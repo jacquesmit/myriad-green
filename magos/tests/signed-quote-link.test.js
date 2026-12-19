@@ -70,10 +70,14 @@ test('WordPress readiness fails when signing page is still draft or verify-v2 no
 });
 test('signing-link governance endpoint requires its own credential and never writes',async()=>{
  let writes=0;
+ // The HTTP route uses the real clock. Keep its synthetic quote valid relative
+ // to execution time; the pure processor tests keep their fixed test clock.
+ const validQuote={...quote,'Valid Until':new Date(Date.now()+2*86400000).toISOString().slice(0,10)};
+ let currentQuote=validQuote;
  const app=createRuntimeApp({
   token:'runtime-token',quoteSigningToken:'separate-signing-token',
   quoteSigningSecret:secret,signingPageReadiness:async()=>true,
-  writerFactory:()=>({stores:stores(),execute:async()=>{writes++;}})
+  writerFactory:()=>({stores:stores(currentQuote),execute:async()=>{writes++;}})
  });
  const server=http.createServer(app);await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  try{
@@ -84,7 +88,13 @@ test('signing-link governance endpoint requires its own credential and never wri
    body:JSON.stringify({quoteId:'Q-TEST'})});
   assert.equal((await send()).status,401);
   assert.equal((await send('runtime-token')).status,401);
-  assert.equal((await send('separate-signing-token')).status,200);
+  const ready=await send('separate-signing-token');
+  assert.equal(ready.status,200);
+  assert.equal((await ready.json()).state,'READY_TO_SEND');
+  currentQuote={...validQuote,'Valid Until':'2000-01-01'};
+  const expired=await send('separate-signing-token');
+  assert.equal(expired.status,202);
+  assert.equal((await expired.json()).reason_code,'QUOTE_EXPIRED');
   assert.equal(writes,0);
  }finally{await new Promise(resolve=>server.close(resolve));}
 });
