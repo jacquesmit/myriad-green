@@ -187,3 +187,6 @@ At startup for every relevant frontend task, read and apply the [canonical nativ
 
 ## Shared frontend QA tools — 19 December 2026
 Use the [shared executable QA procedure](magos/qa/README.md) where applicable for startup, lint, browser/accessibility/visual/performance evidence and closeout. Preserve existing project and production gates; reference actual evidence and report incomplete coverage, not a blanket PASS.
+
+## Required external startup and merge checks — 19 December 2026
+For relevant engineering tasks, run `node magos/scripts/session-preflight.js --external` from the authorized checkout at startup, and complete the connector, browser, authenticated runtime and handoff checks required by [shared QA procedures](magos/qa/README.md). Network reachability is not visual acceptance or deployed identity; reconcile any stale tracking SHA and preserve dirty work. CI must show **MAGOS required checks** success on affected PRs before merge; the scoped job is emitted on every PR, with the three core MAGOS suites run only for MAGOS scope. Retain specialized applicable workflow checks separately. Branch protection is not enforced merely because the workflow exists; verify administrator configuration and blocked-merge behavior before claiming mandatory GitHub enforcement. No automatic live changes or deployment authorized.
