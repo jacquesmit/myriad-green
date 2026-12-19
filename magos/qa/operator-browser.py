@@ -48,7 +48,10 @@ def main():
     accessibility = []
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch()
+            engine = os.environ.get('MAGOS_QA_ENGINE','chromium')
+            if engine not in {'chromium','firefox','webkit'}:
+                raise ValueError('Unsupported browser engine')
+            browser = getattr(pw,engine).launch()
             try:
                 for width, height in [(390, 844), (768, 1024), (1440, 900)]:
                     context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
@@ -83,7 +86,8 @@ def main():
                         accessibility.append({"width": width, "violations": [
                             {"id": v["id"], "impact": v["impact"], "nodes": len(v["nodes"])}
                             for v in result["violations"]]})
-                        evidence.append({"width": width, "height": height, "status": "PASS"})
+                        evidence.append({"width": width, "height": height, "status": "PASS", "engine": engine,
+                            "css_support": page.evaluate("""() => ({has:CSS.supports(\'selector(:has(*))\'),container:CSS.supports(\'container-type:inline-size\'),nesting:CSS.supports(\'selector(&)\'),scroll:CSS.supports(\'animation-timeline:scroll()\'),viewTransition:typeof document.startViewTransition===\'function\'})""")})
                     finally:
                         page.screenshot(path=str(OUTPUT / f"operator-{width}.png"), full_page=True)
                         context.close()
