@@ -184,3 +184,6 @@ For every material UI/UX or visual asset task across MAGOS, the Myriad Green web
 
 ## Mandatory native CSS first — 19 December 2026
 At startup for every relevant frontend task, read and apply the [canonical native CSS first rule](https://github.com/jacquesmit/myriad-green/blob/main/docs/design/DESIGN_REFERENCE_LIBRARY.md#mandatory-native-css-first--owner-directive-19-december-2026) and the existing freeware-first visual design standard. Evaluate `:has()`, `@container`, native nesting, scroll-driven animations and View Transitions; adopt suitable native features or record justified exclusions. Verify target browser and existing stack/pipeline support, progressive fallbacks, reduced motion, accessibility, performance and functional parity before acceptance. Prefer native CSS to unnecessary JavaScript dependencies, not to required functionality. No forced migration, live change or deployment authorized. Document evidence before marking visual acceptance PASS.
+
+## Shared frontend QA tools — 19 December 2026
+Use the [shared executable QA procedure](magos/qa/README.md) where applicable for startup, lint, browser/accessibility/visual/performance evidence and closeout. Preserve existing project and production gates; reference actual evidence and report incomplete coverage, not a blanket PASS.

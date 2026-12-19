@@ -25,7 +25,7 @@ test('CI, WordPress plugins, agents, worker changes require status update',()=>{
   'magos/agents/agent-router.js',
   'magos/workers/drive-intake.worker.js',
   'magos/package.json','magos/Dockerfile',
-  'magos/scripts/deploy.js'
+  'magos/scripts/deploy.js', 'magos/qa/operator-browser.py'
  ]) assert.equal(requiresStatusUpdate(p),true,p);
 });
 test('docs-only and non-MAGOS site changes are not falsely blocked',()=>{
