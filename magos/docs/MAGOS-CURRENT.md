@@ -10,6 +10,9 @@
 
 
 
+## 19 December 2026 — external startup and required gate candidate
+Adds explicit read-only `session-preflight.js --external` for approved Git origin/ref and public HTTPS website/runtime health/readiness, with stale checkout/tracking indicators; no remote ref mutation or credentials printed. Connector access, authenticated runtime, browser and handoff interpretation remain TO_CONFIRM until actually verified. Adds an always-running PR scope/aggregate check named MAGOS required checks to replace the three path-filtered PR triggers; original push/dispatch triggers preserved. Full candidate CI, unrelated-path skip case, owner/admin branch protection and fresh-session automatic invocation remain pending. No production or business data changes.
+
 ## 19 December 2026 — shared frontend QA merge receipt
 PR139 merged `6e017dbd1b1effe1f1e8d2d4c8024968306b06c1` after exact head `1da9df76b873acda9f8ed2a71c9601930320027b` workflows PASS: Runtime P2 50484872082 (683/683 full sequential suite, container smoke, startup preflight, lint/audit, Chromium/Firefox/WebKit, axe, base visual comparison and Lighthouse steps PASS), Document Extract 50484872034, Evolving Status Gate 50484872093. Initial cached synthetic expiry fixture corrected without production logic changes; existing checkout configuration restored to avoid unrelated historical backup submodule cleanup error. Shared QA readme and future cPanel note verified on main; ecommerce rule committed independently. Live website/ecommerce audit, visual approval, full external startup parity, branch protection/required check configuration and production deployment remain unverified. Path-filtered CI checks must not be blindly made mandatory for all PRs. No production business writes or deployment.
 
