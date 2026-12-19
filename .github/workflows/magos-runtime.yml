@@ -82,3 +82,31 @@ jobs:
       - name: Stop runtime
         if: always()
         run: docker rm -f magos-runtime || true
+
+  operator-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Local session preflight (external access remains TO_CONFIRM)
+        run: node magos/scripts/session-preflight.js
+      - name: Install isolated browser QA tools
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Test actual operator shell with synthetic rejected access
+        run: python magos/qa/operator-browser.py "${{ runner.temp }}/operator-browser-evidence"
+      - name: Retain browser evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: operator-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/operator-browser-evidence
+          if-no-files-found: warn
+          retention-days: 14
