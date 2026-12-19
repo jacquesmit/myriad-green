@@ -10,7 +10,7 @@
 
 ## Website placement
 - Main home: normal site under **Services → Water Systems → Drinking Water Testing**. Reuse the established WordPress service-page layout; use a **Request a water-testing quote** CTA.
-- Relevant cross-links: backup water tanks, borehole systems and filtration, including relevant shop products where it would help. Keep standard cart and checkout focused on completing payment. If a shop prompt is useful later, start with a non-blocking quote link on the product or order-confirmation page, not a required checkout option. Do not sell a fixed-price add-on until its service area, package, price and fulfilment are confirmed.
+- Cross-link from every relevant tank, pump and water-system page on the main site and in the shop, including backup water, borehole supplies and filtration. Exclude irrigation pages and irrigation-only products, even where they mention tanks or pumps. Keep standard cart and checkout focused on completing payment. If a shop prompt is useful later, start with a non-blocking quote link on the product or order-confirmation page, not a required checkout option. Do not sell a fixed-price add-on until its service area, package, price and fulfilment are confirmed.
 
 ## Resume checklist
 - [ ] Confirm laboratory, accredited test scope, sample requirements, turnaround and how results will be reported.
