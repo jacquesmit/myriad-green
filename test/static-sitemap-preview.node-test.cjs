@@ -28,3 +28,6 @@ test('isolated preview never edits repository files or publishes an indexable or
  assert.equal(fs.readFileSync(path.join(repo,'sitemap.xml'),'utf8'),'sentinel');
  assert.throws(()=>preview(out,repo),/new directory/);
 });
+
+// Temporary branch-only negative control. MUST NOT MERGE.
+test('intentional protection negative control',()=>assert.fail('deliberate branch protection test'));
