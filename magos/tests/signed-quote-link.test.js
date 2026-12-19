@@ -77,7 +77,7 @@ test('signing-link governance endpoint requires its own credential and never wri
  const app=createRuntimeApp({
   token:'runtime-token',quoteSigningToken:'separate-signing-token',
   quoteSigningSecret:secret,signingPageReadiness:async()=>true,
-  writerFactory:()=>({stores:stores(currentQuote),execute:async()=>{writes++;}})
+  writerFactory:()=>({stores:{commercial:{findByKey:async()=>({object:currentQuote}),readObjects:async()=>lines}},execute:async()=>{writes++;}})
  });
  const server=http.createServer(app);await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  try{
