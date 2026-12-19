@@ -9,12 +9,17 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = Path(os.environ.get("MAGOS_QA_RUNTIME", ROOT / "runtime")).resolve()
+AXE = Path(__file__).resolve().parent / "node_modules/axe-core/axe.min.js"
 OUTPUT = Path(sys.argv[1] if len(sys.argv) > 1 else "operator-browser-evidence")
 OUTPUT.mkdir(parents=True, exist_ok=True)
-HTML = subprocess.check_output(["node", "-e", "process.stdout.write(require('./runtime/operator-page').operatorPage())"], cwd=ROOT)
+HTML = subprocess.check_output(["node", "-e", "process.stdout.write(require('./operator-page').operatorPage())"], cwd=RUNTIME)
 ASSETS = {"/operator": ("text/html", HTML),
-          "/operator.css": ("text/css", (ROOT / "runtime/operator.css").read_bytes()),
-          "/operator.js": ("application/javascript", (ROOT / "runtime/operator.js").read_bytes())}
+          "/operator.css": ("text/css", (RUNTIME / "operator.css").read_bytes()),
+          "/operator.js": ("application/javascript", (RUNTIME / "operator.js").read_bytes())}
+
+if AXE.exists():
+    ASSETS["/qa-axe.js"] = ("application/javascript", AXE.read_bytes())
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -40,6 +45,7 @@ def main():
     thread.start()
     url = f"http://127.0.0.1:{server.server_port}/operator"
     evidence = []
+    accessibility = []
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
@@ -70,6 +76,13 @@ def main():
                         assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "Horizontal document overflow"
                         assert not errors, errors
+                        if not AXE.exists():
+                            raise RuntimeError("axe-core not installed; run npm ci in magos/qa")
+                        page.add_script_tag(url=url.rsplit("/",1)[0]+"/qa-axe.js")
+                        result = page.evaluate("async () => await axe.run(document)")
+                        accessibility.append({"width": width, "violations": [
+                            {"id": v["id"], "impact": v["impact"], "nodes": len(v["nodes"])}
+                            for v in result["violations"]]})
                         evidence.append({"width": width, "height": height, "status": "PASS"})
                     finally:
                         page.screenshot(path=str(OUTPUT / f"operator-{width}.png"), full_page=True)
@@ -79,7 +92,28 @@ def main():
     finally:
         server.shutdown()
         server.server_close()
-        (OUTPUT / "results.json").write_text(json.dumps({"scope": "offline operator shell; synthetic unauthorized response; no live integration or visual approval", "viewports": evidence}, indent=2))
+        (OUTPUT / "results.json").write_text(json.dumps({"scope": "offline operator shell; synthetic unauthorized response; no live integration or visual approval", "viewports": evidence, "accessibility": accessibility}, indent=2))
 
 if __name__ == "__main__":
-    main()
+    if os.environ.get("MAGOS_QA_LIGHTHOUSE") == "1":
+        server = ThreadingHTTPServer(("127.0.0.1",0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with sync_playwright() as pw:
+                chrome = pw.chromium.executable_path
+            env = dict(os.environ, CHROME_PATH=chrome)
+            subprocess.run([str(ROOT / "qa/node_modules/.bin/lighthouse"),
+                f"http://127.0.0.1:{server.server_port}/operator",
+                "--only-categories=performance,accessibility", "--output=json",
+                f"--output-path={OUTPUT.resolve() / 'lighthouse.json'}",
+                "--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage",
+                "--quiet"], env=env, check=True, timeout=180)
+            report = json.loads((OUTPUT / "lighthouse.json").read_text())
+            if report.get("runtimeError") or any(report["categories"][k]["score"] is None for k in ["performance","accessibility"]):
+                raise RuntimeError("Lighthouse did not produce valid scores")
+        finally:
+            server.shutdown()
+            server.server_close()
+    else:
+        main()
