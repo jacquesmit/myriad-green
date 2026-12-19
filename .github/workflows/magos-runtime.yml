@@ -1,11 +1,7 @@
 name: MAGOS Runtime P2
 
 on:
-  pull_request:
-    paths:
-      - 'magos/**'
-      - '.github/workflows/magos-*.yml'
-      - '.github/workflows/magos-*.yaml'
+  workflow_call:
   push:
     branches:
       - main

@@ -19,8 +19,47 @@ function collect(cwd = process.cwd()) {
   const nodeSupported = Number(process.versions.node.split('.')[0]) >= 18;
   return {schema:'MAGOS_SESSION_PREFLIGHT_V1',sha,branch,clean,node:process.versions.node,required_docs:{status:missing.length?'BLOCKED':'PASS',missing},local_main:tracking,local_checkout:missing.length||!nodeSupported?'BLOCKED':clean?'PASS':'PARTIAL',overall:missing.length||!nodeSupported?'BLOCKED':'PARTIAL',external:{github:'TO_CONFIRM',wpvibe:'TO_CONFIRM',runtime:'TO_CONFIRM',browser:'TO_CONFIRM',handoff_read:'TO_CONFIRM'},note:'Local read-only check only. No remote freshness, live access, handoff interpretation or release acceptance asserted.'};
 }
-if (require.main === module) {
-  try { const report=collect(); console.log(JSON.stringify(report,null,2)); if(report.overall==='BLOCKED')process.exitCode=1; }
-  catch { console.error('BLOCKED: Git checkout unavailable or unreadable.'); process.exitCode=1; }
+const APPROVED_ORIGINS = new Set(['https://github.com/jacquesmit/myriad-green.git','https://github.com/jacquesmit/myriad-green','git@github.com:jacquesmit/myriad-green.git','ssh://git@github.com/jacquesmit/myriad-green.git']);
+async function collectExternal(local, cwd = process.cwd(), deps = {}) {
+  const git = deps.git || ((...args) => execFileSync('git',args,{cwd,encoding:'utf8',timeout:15000,stdio:['ignore','pipe','pipe'],env:{...process.env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'Never',GIT_SSH_COMMAND:'ssh -o BatchMode=yes'}}).trim());
+  const request = deps.fetch || globalThis.fetch;
+  const result = {...local,external:{...local.external},checked_at:new Date().toISOString()};
+  try {
+    if (!APPROVED_ORIGINS.has(git('remote','get-url','origin'))) throw Error('unexpected remote');
+    const output = git('ls-remote','--exit-code','origin','refs/heads/main');
+    const match = /^([a-f0-9]{40})\s+refs\/heads\/main$/.exec(output);
+    if (!match) throw Error('unexpected ref');
+    result.external.github='PASS';
+    result.remote_main={sha:match[1],checkout_matches:local.sha===match[1],tracking_matches:local.local_main.local_main_sha===match[1]};
+  } catch { result.external.github='BLOCKED'; }
+  async function check(url, method, expected) {
+    try {
+      const response=await request(url,{method,redirect:'error',signal:AbortSignal.timeout(12000)});
+      if (!response.ok) return {status:'FAIL',http:response.status};
+      if (expected) {
+        const body=await response.json();
+        if (body.service!=='MAGOS Automation Runtime V1'||body.status!==expected) return {status:'FAIL',http:response.status};
+      }
+      return {status:'PASS',http:response.status};
+    } catch { return {status:'BLOCKED'}; }
+  }
+  const [site,health,ready]=await Promise.all([
+    check('https://myriadgreen.co.za/','HEAD'),
+    check('https://runtime.myriadgreen.co.za/healthz','GET','ok'),
+    check('https://runtime.myriadgreen.co.za/readyz','GET','ready')
+  ]);
+  result.public_checks={site,health,ready};
+  result.external.website=site.status;
+  result.external.runtime=health.status==='PASS'&&ready.status==='PASS'?'PASS':health.status==='FAIL'||ready.status==='FAIL'?'FAIL':'BLOCKED';
+  // A public health response is not deployed identity, authenticated runtime or connector access.
+  result.external.runtime_authenticated='TO_CONFIRM';
+  result.external.deployed_identity='TO_CONFIRM';
+  result.note='External mode: read-only Git ref and public HTTPS checks, no fetch/update of local refs. WPVibe, browser, handoff interpretation, authenticated runtime and deployment identity require actual authorized tool evidence. Never infer those from public reachability.';
+  result.overall=local.overall==='BLOCKED'||Object.values(result.external).some(s=>s==='BLOCKED'||s==='FAIL')?'BLOCKED':'PARTIAL';
+  return result;
 }
-module.exports={collect,REQUIRED};
+if (require.main === module) {
+  (async()=>{try { const local=collect(); const report=process.argv.includes('--external')?await collectExternal(local):local; console.log(JSON.stringify(report,null,2)); if(report.overall==='BLOCKED')process.exitCode=1; }
+  catch { console.error('BLOCKED: Git checkout or startup probe unavailable.'); process.exitCode=1; }})();
+}
+module.exports={collect,collectExternal,REQUIRED};
