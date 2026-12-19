@@ -10,6 +10,9 @@
 
 
 
+## 19 December 2026 — executable startup and operator browser QA candidate
+Adds read-only local Git/Node/policy-file preflight with dirty checkout detection, local tracking-ref comparison (not remote freshness), and external access/handoff checks explicitly TO_CONFIRM. Two local fixture tests passed; Python browser test syntax compiled. Extends existing Runtime P2 workflow with isolated pinned Playwright and Chromium installation, real operator shell assets, synthetic rejected token, viewport screenshots (390/768/1440), keyboard focus and document overflow checks. Existing status gate covers QA files. Browser launch in current execution environment blocked (binaries absent); exact PR CI, browser evidence, branch protection, real authentication/records, full accessibility and performance acceptance remain pending. No production, runtime dependency or business data changes. Website/ecommerce QA and remaining tools require separate inventory and integration.
+
 ## 26 November 2026 — quotation calculation foundation
 PR124 merged c1823c48e52a688b167591dafb09f5a73c913fea after CI PASS (45863402866,45863402889,45863402892); live deployment remains e563f39. Authenticated WPVibe recheck confirms page 9481 draft and reviewed verify-v2 missing. This candidate implements pure integer-cent draft calculation with fractional quantities, direct materials/labour/other costs, selling totals, gross profit and margin, explicit positive-line margin warnings and bounded input validation. Integrated into existing nonduplicate quote workspace via operator-authenticated pure calculation endpoint, no storage or issue authority. User inputs are provisional, supplier evidence and tax treatment remain unverified; canonical Quote_Lines writer, document generation, email delivery and signing acceptance still pending. Exact CI and production browser acceptance pending. No customer records changed.
 
