@@ -1,10 +1,7 @@
 name: MAGOS Document Extract Tests
 
 on:
-  pull_request:
-    paths:
-      - 'magos/**'
-      - '.github/workflows/magos-doc-extract.yml'
+  workflow_call:
   push:
     branches:
       - main

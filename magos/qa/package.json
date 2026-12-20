@@ -1,0 +1,20 @@
+{
+  "name": "myriad-green-operator-qa",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "lint:js": "cd .. && qa/node_modules/.bin/eslint --config qa/eslint.config.mjs --max-warnings 0 runtime/operator.js runtime/operator-page.js",
+    "lint:css": "stylelint --config stylelint.config.mjs ../runtime/operator.css",
+    "lint": "npm run lint:js && npm run lint:css",
+    "audit:deps": "npm audit --audit-level=high"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "eslint": "10.17.0",
+    "lighthouse": "13.9.1",
+    "stylelint": "18.2.0"
+  }
+}

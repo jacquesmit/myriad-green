@@ -54,6 +54,10 @@ runner and P3 Transaction Writer remain the only sanctioned execution path.
 Legacy source integrations continue until end-to-end read-back, replay and
 recovery tests pass.
 
+## Procurement sourcing standard (documented)
+
+See [MAGOS South African supplier sourcing register](docs/MAGOS-SUPPLIER-SOURCING-REGISTER.md) for manufacturer/importer channels, exact-model sourcing, evidence and onboarding requirements. This directory does not grant live supplier approval or purchase authority.
+
 ## Implemented capabilities
 
 ### MAGOS Transaction Writer V1

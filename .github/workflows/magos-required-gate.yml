@@ -1,0 +1,64 @@
+name: MAGOS Required Gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      magos: ${{ steps.scope.outputs.magos }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Classify changed paths
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ && "$HEAD" =~ ^[0-9a-f]{40}$ ]]
+          git diff --name-only -z --no-renames "$BASE...$HEAD" > "$RUNNER_TEMP/magos-paths"
+          python -c 'import os,re; paths=open(os.environ["RUNNER_TEMP"]+"/magos-paths","rb").read().split(b"\0"); print("magos="+("true" if any(p.startswith(b"magos/") or re.fullmatch(rb"\.github/workflows/magos-[^/]+\.ya?ml",p) for p in paths) else "false"))' >> "$GITHUB_OUTPUT"
+  runtime:
+    needs: scope
+    if: needs.scope.outputs.magos == 'true'
+    uses: ./.github/workflows/magos-runtime.yml
+  documentation:
+    needs: scope
+    if: needs.scope.outputs.magos == 'true'
+    uses: ./.github/workflows/magos-status-gate.yml
+  document-extract:
+    needs: scope
+    if: needs.scope.outputs.magos == 'true'
+    uses: ./.github/workflows/magos-doc-extract.yml
+  required:
+    name: MAGOS required checks
+    needs: [scope, runtime, documentation, document-extract]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      SCOPE_RESULT: ${{ needs.scope.result }}
+      MAGOS_SCOPE: ${{ needs.scope.outputs.magos }}
+      RUNTIME_RESULT: ${{ needs.runtime.result }}
+      DOC_RESULT: ${{ needs.documentation.result }}
+      EXTRACT_RESULT: ${{ needs.document-extract.result }}
+    steps:
+      - name: Fail closed on missing, failed or cancelled applicable jobs
+        run: |
+          set -euo pipefail
+          test "$SCOPE_RESULT" = success
+          case "$MAGOS_SCOPE" in
+            true) expected=success ;;
+            false) expected=skipped ;;
+            *) exit 1 ;;
+          esac
+          test "$RUNTIME_RESULT" = "$expected"
+          test "$DOC_RESULT" = "$expected"
+          test "$EXTRACT_RESULT" = "$expected"
+          echo "Required gate PASS; MAGOS scope: $MAGOS_SCOPE"

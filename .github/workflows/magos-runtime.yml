@@ -1,11 +1,7 @@
 name: MAGOS Runtime P2
 
 on:
-  pull_request:
-    paths:
-      - 'magos/**'
-      - '.github/workflows/magos-*.yml'
-      - '.github/workflows/magos-*.yaml'
+  workflow_call:
   push:
     branches:
       - main
@@ -82,3 +78,59 @@ jobs:
       - name: Stop runtime
         if: always()
         run: docker rm -f magos-runtime || true
+
+  operator-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Local session preflight (external access remains TO_CONFIRM)
+        run: node magos/scripts/session-preflight.js
+      - name: Install isolated locked QA tools
+        working-directory: magos/qa
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run lint
+          npm run audit:deps
+      - name: Install browser QA tools
+        run: |
+          python -m pip install playwright==1.62.0 Pillow==13.0.0
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Test actual operator shell with synthetic rejected access and axe
+        run: python magos/qa/operator-browser.py "${{ runner.temp }}/operator-browser-evidence/head"
+      - name: Verify Firefox and WebKit shell compatibility
+        run: |
+          MAGOS_QA_ENGINE=firefox python magos/qa/operator-browser.py "$RUNNER_TEMP/operator-browser-evidence/firefox"
+          MAGOS_QA_ENGINE=webkit python magos/qa/operator-browser.py "$RUNNER_TEMP/operator-browser-evidence/webkit"
+      - name: Compare exact PR base screenshots and serious accessibility findings
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p "$RUNNER_TEMP/qa-base-runtime"
+          for file in operator-page.js operator.js operator.css; do
+            git show "$BASE_SHA:magos/runtime/$file" > "$RUNNER_TEMP/qa-base-runtime/$file"
+          done
+          MAGOS_QA_RUNTIME="$RUNNER_TEMP/qa-base-runtime" python magos/qa/operator-browser.py "$RUNNER_TEMP/operator-browser-evidence/base"
+          python magos/qa/compare-browser.py "$RUNNER_TEMP/operator-browser-evidence/base" "$RUNNER_TEMP/operator-browser-evidence/head"
+      - name: Measure synthetic shell Lighthouse performance and accessibility
+        if: success()
+        run: MAGOS_QA_LIGHTHOUSE=1 python magos/qa/operator-browser.py "$RUNNER_TEMP/operator-browser-evidence/head"
+      - name: Retain browser evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: operator-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/operator-browser-evidence
+          if-no-files-found: warn
+          retention-days: 14

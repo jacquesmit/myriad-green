@@ -10,7 +10,7 @@ const {execFileSync}=require('node:child_process');
 const CURRENT='magos/docs/MAGOS-CURRENT.md';
 const HISTORY='magos/docs/MAGOS-STATUS.md';
 function requiresStatusUpdate(file){
- return /^magos\/(?:runtime|writer|adapters|processor|agents|workflows|wordpress|workers|tests|scripts)\//.test(file) ||
+ return /^magos\/(?:runtime|writer|adapters|processor|agents|workflows|wordpress|workers|tests|scripts|qa)\//.test(file) ||
   /^magos\/(?:app\.js|package\.json|Dockerfile)$/.test(file) ||
   /^\.github\/workflows\/magos-[\w.-]+\.ya?ml$/.test(file);
 }
