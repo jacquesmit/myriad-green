@@ -1,5 +1,5 @@
 MGOS checkpoint - 20 December 2026
-Status: Paused at a safe checkpoint. Full autonomy and end-to-end operation are not verified. The original scraper was not run, replaced or moved; its current operational status is unknown.
+Status: Our repair work is paused at a safe checkpoint; no MGOS runtime was deliberately stopped. Full autonomy and end-to-end operation are not verified. The original scraper was not run, replaced or moved; its current operational status is unknown.
 CRM: Intake_Queue A2:K2 was restored from the 4 August version and saved to Drive.
 Displaced values are in Recovery_Intake_A2; that lead has a CRM record and opportunity.
 Downstream consistency was visually checked, not tested end-to-end.
