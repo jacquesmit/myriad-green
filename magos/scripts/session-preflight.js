@@ -3,7 +3,19 @@ const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
 const path = require('node:path');
-const REQUIRED = ['AGENTS.md','magos/AGENTS.md','magos/docs/MAGOS-CURRENT.md','magos/docs/MAGOS-STATUS.md','magos/docs/MAGOS-UI-DESIGN-STANDARD.md','docs/design/DESIGN_REFERENCE_LIBRARY.md'];
+const REQUIRED = ['AGENTS.md','magos/AGENTS.md','magos/docs/MAGOS-CURRENT.md','magos/docs/MAGOS-STATUS.md','magos/docs/MAGOS-UI-DESIGN-STANDARD.md','magos/docs/MAGOS-JAVASCRIPT-STANDARD.md','docs/design/DESIGN_REFERENCE_LIBRARY.md'];
+// Presence detection only; this does not certify target runtime support.
+function javascriptCapabilities(runtime = globalThis) {
+  const fn = value => typeof value === 'function';
+  const available = {
+    temporal: fn(runtime.Temporal?.Now?.instant) && fn(runtime.Temporal?.PlainDate?.from) && fn(runtime.Temporal?.ZonedDateTime?.from),
+    iterator_helpers: fn(runtime.Iterator?.from) && ['map','filter','take','reduce'].every(name => fn(runtime.Iterator?.prototype?.[name])),
+    set_math: ['union','intersection','difference'].every(name => fn(runtime.Set?.prototype?.[name])),
+    promise_try: fn(runtime.Promise?.try),
+    regexp_escape: fn(runtime.RegExp?.escape)
+  };
+  return Object.fromEntries(Object.entries(available).map(([name, supported]) => [name, supported ? 'AVAILABLE' : 'UNAVAILABLE']));
+}
 function collect(cwd = process.cwd()) {
   const git = (...args) => execFileSync('git',args,{cwd,encoding:'utf8',timeout:10000,stdio:['ignore','pipe','pipe']}).trim();
   const root = git('rev-parse','--show-toplevel');
@@ -19,7 +31,7 @@ function collect(cwd = process.cwd()) {
     tracking = {status:'TO_CONFIRM',local_main_sha:ref,ahead,behind,reason:'Local tracking ref only; freshness requires a separately verified fetch.'};
   } catch {}
   const nodeSupported = Number(process.versions.node.split('.')[0]) >= 18;
-  return {schema:'MAGOS_SESSION_PREFLIGHT_V1',sha,branch,clean,node:process.versions.node,required_docs:{status:missing.length?'BLOCKED':'PASS',missing,fingerprints:handoff_fingerprints},local_main:tracking,local_checkout:missing.length||!nodeSupported?'BLOCKED':clean?'PASS':'PARTIAL',overall:missing.length||!nodeSupported?'BLOCKED':'PARTIAL',external:{github:'TO_CONFIRM',wpvibe:'TO_CONFIRM',runtime:'TO_CONFIRM',browser:'TO_CONFIRM',handoff_read:'TO_CONFIRM'},note:'Local read-only check only. No remote freshness, live access, handoff interpretation or release acceptance asserted.'};
+  return {schema:'MAGOS_SESSION_PREFLIGHT_V1',sha,branch,clean,node:process.versions.node,javascript_capabilities:javascriptCapabilities(),required_docs:{status:missing.length?'BLOCKED':'PASS',missing,fingerprints:handoff_fingerprints},local_main:tracking,local_checkout:missing.length||!nodeSupported?'BLOCKED':clean?'PASS':'PARTIAL',overall:missing.length||!nodeSupported?'BLOCKED':'PARTIAL',external:{github:'TO_CONFIRM',wpvibe:'TO_CONFIRM',runtime:'TO_CONFIRM',browser:'TO_CONFIRM',handoff_read:'TO_CONFIRM'},note:'Local read-only check only. No remote freshness, live access, handoff interpretation or release acceptance asserted.'};
 }
 const APPROVED_ORIGINS = new Set(['https://github.com/jacquesmit/myriad-green.git','https://github.com/jacquesmit/myriad-green','git@github.com:jacquesmit/myriad-green.git','ssh://git@github.com/jacquesmit/myriad-green.git']);
 async function collectExternal(local, cwd = process.cwd(), deps = {}) {
@@ -108,4 +120,4 @@ if (require.main === module) {
   (async()=>{try { const local=collect(); const report=process.argv.includes('--external')?await collectExternal(local):local; console.log(JSON.stringify(report,null,2)); if(report.overall==='BLOCKED')process.exitCode=1; }
   catch { console.error('BLOCKED: Git checkout or startup probe unavailable.'); process.exitCode=1; }})();
 }
-module.exports={collect,collectExternal,REQUIRED};
+module.exports={collect,collectExternal,REQUIRED,javascriptCapabilities};

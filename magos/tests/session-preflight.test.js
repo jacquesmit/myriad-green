@@ -10,7 +10,7 @@ test('preflight distinguishes local evidence, drift, missing policy and external
   for(const file of REQUIRED){fs.mkdirSync(path.dirname(path.join(cwd,file)),{recursive:true});fs.writeFileSync(path.join(cwd,file),'fixture');}
   git('add','.');git('commit','-m','fixture');
   let report=collect(cwd);
-  assert.equal(report.local_checkout,'PASS');assert.equal(report.overall,'PARTIAL');assert.equal(report.external.github,'TO_CONFIRM');assert.equal(report.local_main.status,'UNKNOWN');
+  assert.equal(report.local_checkout,'PASS');assert.equal(Object.keys(report.javascript_capabilities).length,5);assert.ok(REQUIRED.includes('magos/docs/MAGOS-JAVASCRIPT-STANDARD.md'));assert.equal(report.overall,'PARTIAL');assert.equal(report.external.github,'TO_CONFIRM');assert.equal(report.local_main.status,'UNKNOWN');
   git('update-ref','refs/remotes/origin/main','HEAD');
   report=collect(cwd);assert.equal(report.local_main.status,'TO_CONFIRM');assert.equal(report.local_main.ahead,0);assert.equal(report.local_main.behind,0);
   fs.writeFileSync(path.join(cwd,'new.txt'),'dirty');assert.equal(collect(cwd).local_checkout,'PARTIAL');
@@ -52,4 +52,15 @@ test('optional authenticated build and local browser smoke keep secrets and expe
   assert.equal(result.external.runtime_authenticated,'PASS');assert.equal(result.external.deployed_identity,'PASS');assert.equal(result.external.browser,'PASS');assert.equal(result.external.wpvibe,'TO_CONFIRM');assert.equal(result.overall,'PARTIAL');assert.equal(authenticated,1);assert.equal(launched,1);assert.doesNotMatch(JSON.stringify(result),/fixture-private-token/);
   const mismatch=await collectExternal(local,undefined,{git,fetch,env:{...env,MAGOS_EXPECTED_GIT_SHA:'b'.repeat(40)},launchBrowser});
   assert.equal(mismatch.external.deployed_identity,'FAIL');assert.equal(mismatch.overall,'BLOCKED');
+});
+
+test('modern native APIs are detected without changing required startup gates',()=>{
+  const {javascriptCapabilities}=require('../scripts/session-preflight');
+  assert.deepEqual(Object.values(javascriptCapabilities({})),Array(5).fill('UNAVAILABLE'));
+  const f=()=>{};
+  const runtime={Temporal:{Now:{instant:f},PlainDate:{from:f},ZonedDateTime:{from:f}},Iterator:{from:f,prototype:{map:f,filter:f,take:f,reduce:f}},Set:{prototype:{union:f,intersection:f,difference:f}},Promise:{try:f},RegExp:{escape:f}};
+  assert.deepEqual(Object.values(javascriptCapabilities(runtime)),Array(5).fill('AVAILABLE'));
+  delete runtime.Set.prototype.intersection;
+  assert.equal(javascriptCapabilities(runtime).set_math,'UNAVAILABLE');
+  assert.equal(javascriptCapabilities(runtime).promise_try,'AVAILABLE');
 });

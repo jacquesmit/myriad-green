@@ -69,3 +69,6 @@ Run `node magos/scripts/session-preflight.js` in the repository before relevant 
 
 ## Shared frontend QA tools — 19 December 2026
 Use the [shared executable QA procedure](qa/README.md) where applicable for startup, lint, browser/accessibility/visual/performance evidence and closeout. Preserve existing project and production gates; reference actual evidence and report incomplete coverage, not a blanket PASS.
+
+## Mandatory native JavaScript compatibility — 20 December 2026
+At every relevant engineering startup, read the canonical [native JavaScript adoption and compatibility standard](docs/MAGOS-JAVASCRIPT-STANDARD.md). Run the existing preflight, inspect actual feature availability and target compatibility; use suitable native APIs only when justified, with tested compatible paths and preserved authority/release gates. Record adoption or exclusions. No forced migration or production deployment.
