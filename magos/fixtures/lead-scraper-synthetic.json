@@ -1,0 +1,166 @@
+{
+  "schema_version": "MAGOS_LEAD_SCRAPER_FIXTURE_V1",
+  "mode": "SYNTHETIC_ONLY",
+  "context": {
+    "tenant": "MYRIAD_GREEN",
+    "jurisdiction": "ZA",
+    "branch": "GAUTENG"
+  },
+  "snapshot": {
+    "sheet": "CRM_Master",
+    "coverage": "COMPLETE_SYNTHETIC_FIXTURE",
+    "row_count": 2,
+    "headers": [
+      "crm_id",
+      "company_id",
+      "contact_id",
+      "company",
+      "address",
+      "website",
+      "final_url",
+      "phone",
+      "preferred_call_number",
+      "whatsapp_number",
+      "preferred_whatsapp_number",
+      "website_mobile_numbers",
+      "website_phone_numbers",
+      "website_landline_numbers",
+      "website_whatsapp_number",
+      "email",
+      "preferred_email",
+      "lead_direction",
+      "record_origin",
+      "acquisition_source",
+      "first_contact_channel",
+      "source_query",
+      "google_maps_link",
+      "source_message_id",
+      "source_evidence",
+      "do_not_contact"
+    ],
+    "rows": [
+      {
+        "crm_id": "CRM-SYNTHETIC-A",
+        "company": "Synthetic business A",
+        "address": "Synthetic address A",
+        "source_message_id": "GOOGLE_PLACES:SYNTHETIC_A",
+        "lead_direction": "OUTBOUND",
+        "record_origin": "SCRAPER",
+        "acquisition_source": "OUTBOUND_PROSPECTING",
+        "first_contact_channel": "GOOGLE_PLACES",
+        "do_not_contact": "NO"
+      },
+      {
+        "crm_id": "CRM-SYNTHETIC-B",
+        "company": "Synthetic business B",
+        "address": "Synthetic address B",
+        "source_message_id": "GOOGLE_PLACES:SYNTHETIC_B",
+        "lead_direction": "OUTBOUND",
+        "record_origin": "SCRAPER",
+        "acquisition_source": "OUTBOUND_PROSPECTING",
+        "first_contact_channel": "GOOGLE_PLACES",
+        "do_not_contact": "YES"
+      }
+    ]
+  },
+  "searches": [
+    {
+      "query": "Synthetic service category one",
+      "pages": [
+        {
+          "request_page_token": "",
+          "response": {
+            "places": [
+              {
+                "id": "SYNTHETIC_A",
+                "name": "places/SYNTHETIC_A"
+              },
+              {
+                "id": "SYNTHETIC_B",
+                "name": "places/SYNTHETIC_B"
+              },
+              {
+                "id": "SYNTHETIC_C",
+                "name": "places/SYNTHETIC_C"
+              }
+            ],
+            "nextPageToken": "fixture-next"
+          }
+        },
+        {
+          "request_page_token": "fixture-next",
+          "response": {
+            "places": [
+              {
+                "id": "SYNTHETIC_C",
+                "name": "places/SYNTHETIC_C"
+              },
+              {
+                "id": "SYNTHETIC_D",
+                "name": "places/SYNTHETIC_D"
+              },
+              {
+                "id": "SYNTHETIC_E",
+                "name": "places/SYNTHETIC_E"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "query": "Synthetic service category two",
+      "pages": [
+        {
+          "request_page_token": "",
+          "response": {
+            "places": [
+              {
+                "id": "SYNTHETIC_A",
+                "name": "places/SYNTHETIC_A"
+              },
+              {
+                "id": "SYNTHETIC_F",
+                "name": "places/SYNTHETIC_F"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "place_id": "SYNTHETIC_A",
+      "company": "Synthetic business A",
+      "address": "Synthetic address A",
+      "source_ref": "fixture://evidence/A"
+    },
+    {
+      "place_id": "SYNTHETIC_B",
+      "company": "Synthetic business B",
+      "address": "Synthetic address B",
+      "source_ref": "fixture://evidence/B"
+    },
+    {
+      "place_id": "SYNTHETIC_C",
+      "company": "Synthetic business C",
+      "address": "Synthetic address C",
+      "source_ref": "fixture://evidence/C",
+      "phone": "010 000 0001"
+    },
+    {
+      "place_id": "SYNTHETIC_D",
+      "company": "Synthetic business D",
+      "address": "Synthetic address D",
+      "source_ref": "fixture://evidence/D",
+      "phone": "+27 10 000 0001"
+    },
+    {
+      "place_id": "SYNTHETIC_E",
+      "company": "Synthetic business E",
+      "address": "Synthetic address E",
+      "source_ref": "fixture://evidence/E"
+    }
+  ]
+}
