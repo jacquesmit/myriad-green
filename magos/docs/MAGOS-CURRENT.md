@@ -5,10 +5,14 @@
 **As-of:** 2026-12-21 (Africa/Johannesburg); authoritative snapshot immediately below.
 **System:** MAGOS — the existing whole-business Myriad Green operating system, not a new product or collection of renamed agents.  
 **Repository:** [jacquesmit/myriad-green](https://github.com/jacquesmit/myriad-green)  
-**Production:** `https://runtime.myriadgreen.co.za` — last owner-terminal evidenced release `e563f3918291f1130a89785d17d47ca281813dd6` (26 November; 667/667 host tests and 13/13 read-only preflight PASS). Current running identity, readiness and business acceptance require separate verification.
+**Production:** owner-terminal read-only release identity and connectivity review validated on 21 December 2026; detailed evidence retained in the private governance register. 26 November release `e563f3918291f1130a89785d17d47ca281813dd6` remains a historical receipt. No new deployment or live business acceptance inferred.
 
 
 
+
+## 21 December 2026 — read-only release readiness review
+
+The owner supplied a fresh read-only hosting diagnostic. The running release identity and connectivity checks have been validated and the detailed evidence is retained in the private governance register. This supersedes earlier unverified current-readiness statements, not historical release receipts. Repository commit history differs from the running release; a commit count is not a release decision. Review actual candidate source impact before any deployment. [PR #138](https://github.com/jacquesmit/myriad-green/pull/138) remains an open draft and its live acceptance is outstanding. The earlier intermittent timeout was not reproduced in the retest; its cause remains unconfirmed. No production deployment, restart, configuration change or business transaction was performed. Preserve all release and live business-acceptance approval gates.
 
 ## 21 December 2026 — engineering-status reconciliation
 
