@@ -444,3 +444,64 @@ test('genuine website customer keeps inbound attribution and original event iden
  assert.equal(client.acquisition_source,'WEBSITE');
  assert.equal(client.record_origin,'WEBSITE');
 });
+
+
+function fluentWithPhotos(refs) {
+  const { createMyriadQuoteRequestPayload } = require('../adapters/fluent-forms-lead');
+  const { createLeadEventFromIngress } = require('../adapters/lead-ingress');
+  const envelope = createLeadEventFromIngress(createMyriadQuoteRequestPayload({
+    form_id: 4,
+    entry_id: 25001,
+    evidence_ref: 'https://example.test/private/fluent/25001',
+    sourceMetadata: { upload_refs: refs },
+    fields: {
+      name: { first_name: 'Fixture', last_name: 'Only' },
+      phone: '+27825550101', email: 'fixture@example.test', suburb: 'Irene',
+      service_required: 'Irrigation', message: 'Controlled test only'
+    }
+  }));
+  return { ...envelope, guards: {
+    spam: 'CLEAR', phishing: 'CLEAR', explicit_content: 'CLEAR',
+    malware: 'CLEAR', irrelevant: 'CLEAR'
+  } };
+}
+
+test('Fluent photo references survive in one intake row and replay plans no second write', async () => {
+  const photo = 'https://example.test/private/uploads/photo.png';
+  const second = 'https://example.test/private/uploads/after.png';
+  const envelope = fluentWithPhotos([photo, photo, second]);
+  let existing;
+  const leadProcessor = createLeadProcessor({
+    lookupService: baseLookup({
+      findIntakeBySourceEvent: async (source, id) =>
+        existing?.source_system === source && existing.source_event_id === id ? existing : null
+    })
+  });
+  const decision = await leadProcessor.decide(envelope);
+  assert.equal(decision.decision, 'AUTO_WRITE');
+  const writes = decision.transaction_plan.writes;
+  existing = writes.find(write => write.sheet === 'Intake_Queue').values;
+  assert.equal(existing.attachment_refs, [photo, second].join(' | '));
+  assert.equal(existing.attachment_accessibility, 'UNKNOWN');
+  assert.equal(existing.source_link, 'https://example.test/private/fluent/25001');
+  for (const write of writes.filter(write => write.sheet !== 'Intake_Queue')) {
+    assert.equal(JSON.stringify(write).includes(photo), false);
+  }
+  const replay = await leadProcessor.decide(envelope);
+  assert.equal(replay.reason_code, 'DUPLICATE_EVENT');
+  assert.equal(replay.transaction_plan, undefined);
+});
+
+test('Fluent intake flags upload URLs that require a safer provider reference', async () => {
+  const trusted = 'https://example.test/private/uploads/photo.png';
+  const untrusted = 'https://unrelated.example.test/private.png';
+  const signed = 'https://example.test/private/uploads/other.png?token=synthetic';
+  const envelope = fluentWithPhotos([trusted, untrusted, signed, 'data:image/png,fixture']);
+  const decision = await createLeadProcessor({ lookupService: baseLookup() }).decide(envelope);
+  const row = decision.transaction_plan.writes.find(write => write.sheet === 'Intake_Queue').values;
+  assert.equal(row.attachment_refs, trusted);
+  assert.equal(row.attachment_accessibility, 'UNKNOWN');
+  assert.equal(row.processing_status, 'REVIEW_REQUIRED');
+  assert.match(row.review_reason, /original Fluent Forms entry/);
+  assert.equal(JSON.stringify(decision.transaction_plan).includes('token=synthetic'), false);
+});
