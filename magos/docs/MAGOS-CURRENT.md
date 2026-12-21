@@ -10,6 +10,10 @@
 
 
 
+## 21 December 2026 — outbound lead scraper synthetic dry-run candidate
+
+The historical executable was not recovered in the scoped search. A reconstructed, synthetic-only offline collector and duplicate-review preview is implemented in this candidate; see [Lead Scraper Dry-Run V1](MAGOS-LEAD-SCRAPER-DRY-RUN-V1.md). It reuses existing lead provenance guards and CRM_Master named fields, with no provider client, CRM adapter, writer, executable event, runtime route or outreach authority. The 32 targeted local Node 24.24.0 tests passed, including a wholly synthetic 1,325-record replay without additional candidates, legacy identifier conflicts and DNC suppression. Exact-candidate full regression, CI, authorized provider/licence and actual CRM identity reconciliation remain separate gates. No production or business data changes. PR #138 remains independently pending.
+
 ## 21 December 2026 — read-only release readiness review
 
 The owner supplied a fresh read-only hosting diagnostic. The running release identity and connectivity checks have been validated and the detailed evidence is retained in the private governance register. This supersedes earlier unverified current-readiness statements, not historical release receipts. Repository commit history differs from the running release; a commit count is not a release decision. Review actual candidate source impact before any deployment. [PR #138](https://github.com/jacquesmit/myriad-green/pull/138) remains an open draft and its live acceptance is outstanding. The earlier intermittent timeout was not reproduced in the retest; its cause remains unconfirmed. No production deployment, restart, configuration change or business transaction was performed. Preserve all release and live business-acceptance approval gates.
