@@ -2,13 +2,17 @@
 
 > **Authoritative current index.** Read this file **first**, then [MAGOS-STATUS.md](MAGOS-STATUS.md) for append-only engineering history, the relevant subsystem runbook, source code, CI, and live sources. Previous decisions stay discoverable. A historic claim never overrides newer verified source evidence. Never claim deployment or customer transaction acceptance from a GitHub merge.
 
-**As-of:** 2026-11-26 (Africa/Johannesburg); authoritative snapshot immediately below.
+**As-of:** 2026-12-21 (Africa/Johannesburg); authoritative snapshot immediately below.
 **System:** MAGOS — the existing whole-business Myriad Green operating system, not a new product or collection of renamed agents.  
 **Repository:** [jacquesmit/myriad-green](https://github.com/jacquesmit/myriad-green)  
-**Production:** `https://runtime.myriadgreen.co.za` — owner-terminal verified release `e563f3918291f1130a89785d17d47ca281813dd6` DEPLOYED; 667/667 host tests and 13/13 read-only preflight PASS; business acceptance pending.
+**Production:** `https://runtime.myriadgreen.co.za` — last owner-terminal evidenced release `e563f3918291f1130a89785d17d47ca281813dd6` (26 November; 667/667 host tests and 13/13 read-only preflight PASS). Current running identity, readiness and business acceptance require separate verification.
 
 
 
+
+## 21 December 2026 — engineering-status reconciliation
+
+The reviewed main baseline is [`0d79f559`](https://github.com/jacquesmit/myriad-green/commit/0d79f559bf4cc4fa9568d52ef3c4cf5931bae32c); exact-main GitHub Actions [50620009709](https://github.com/jacquesmit/myriad-green/actions/runs/50620009709) and [50620009684](https://github.com/jacquesmit/myriad-green/actions/runs/50620009684) succeeded. [PR #138](https://github.com/jacquesmit/myriad-green/pull/138) remains an open draft with successful candidate CI; [PR #148](https://github.com/jacquesmit/myriad-green/pull/148) remains open with successful candidate CI. Neither is deployed acceptance evidence. The 26 November release receipt recorded below is historical: do not infer current deployed identity or readiness from main, PR checks, or a historical release. The cPanel runbook is the documented release route; DirectAdmin documentation is historical. Current hosted release parity, authenticated readiness and live business acceptance still require separate verification. Preserve the existing approval gates. Documentation only; no deployment or runtime changes.
 
 ## 20 December 2026 — native JavaScript startup policy and detection candidate
 Introduces the canonical native JavaScript standard, root/MAGOS startup instructions and QA guidance; the existing read-only preflight fingerprints the policy and reports presence of all five optional APIs. No runtime dependency/engine change or forced migration. Isolated PC worktree based on 4c89ecb; Node 22.16.0 reports iterator helpers and Set math available, Temporal/Promise.try/RegExp.escape unavailable. All five targeted preflight tests PASS on PC, including simulated supported/unsupported detection. Earlier isolated Node 24.24.0 test also passed five targeted cases; Temporal unavailable there. Baseline external startup: GitHub and website PASS, runtime health/readiness BLOCKED (no HTTP response captured), authenticated runtime/browser/WPVibe TO_CONFIRM; overall BLOCKED, not a deployment or connector acceptance. Full exact-candidate CI and fresh-session automatic invocation pending. Production unchanged; no business writes.

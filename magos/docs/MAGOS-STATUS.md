@@ -1,6 +1,6 @@
 # MAGOS status
 
-> **HISTORICAL ENGINEERING LOG — current authority is [MAGOS-CURRENT.md](MAGOS-CURRENT.md).** As of 25 November 2026 the production release is DEPLOYED_AND_READ_ONLY_PREFLIGHT_PASS at `b5e73575e092ef6abf39842e3ffb9ff44a45084e`; older BLOCKED/undeployed statements below are historical, not current. Whole-business golden path remains unverified.
+> **HISTORICAL ENGINEERING LOG — current authority is [MAGOS-CURRENT.md](MAGOS-CURRENT.md).** The 25 November release `b5e73575e092ef6abf39842e3ffb9ff44a45084e` and subsequent 26 November release `e563f3918291f1130a89785d17d47ca281813dd6` are historical release receipts, not evidence of current deployed identity or readiness. Whole-business golden path remains unverified.
 
 Reviewed 19 November 2026 (SAST). Git baseline [`fbd6596`](https://github.com/jacquesmit/myriad-green/commit/fbd6596272f6496f11ea1b4b60a5ad7454d6de9f). Branch reconciliation is **PARTIAL**. Release 0 production acceptance is **BLOCKED**.
 
@@ -908,3 +908,9 @@ PR143 merged 38df4f1 after exact-head 9a0c453 workflows 50488813936 and 50488813
 
 ## 20 December 2026 — native JavaScript startup policy and detection candidate
 Introduces the canonical native JavaScript standard, root/MAGOS startup instructions and QA guidance; the existing read-only preflight fingerprints the policy and reports presence of all five optional APIs. No runtime dependency/engine change or forced migration. Isolated PC worktree based on 4c89ecb; Node 22.16.0 reports iterator helpers and Set math available, Temporal/Promise.try/RegExp.escape unavailable. All five targeted preflight tests PASS on PC, including simulated supported/unsupported detection. Earlier isolated Node 24.24.0 test also passed five targeted cases; Temporal unavailable there. Baseline external startup: GitHub and website PASS, runtime health/readiness BLOCKED (no HTTP response captured), authenticated runtime/browser/WPVibe TO_CONFIRM; overall BLOCKED, not a deployment or connector acceptance. Full exact-candidate CI and fresh-session automatic invocation pending. Production unchanged; no business writes.
+
+
+## 21 December 2026 — engineering-status reconciliation
+
+The reviewed main baseline is [`0d79f559`](https://github.com/jacquesmit/myriad-green/commit/0d79f559bf4cc4fa9568d52ef3c4cf5931bae32c); exact-main GitHub Actions [50620009709](https://github.com/jacquesmit/myriad-green/actions/runs/50620009709) and [50620009684](https://github.com/jacquesmit/myriad-green/actions/runs/50620009684) succeeded. [PR #138](https://github.com/jacquesmit/myriad-green/pull/138) remains an open draft with successful candidate CI; [PR #148](https://github.com/jacquesmit/myriad-green/pull/148) remains open with successful candidate CI. Neither is deployed acceptance evidence. The 26 November release receipt recorded below is historical: do not infer current deployed identity or readiness from main, PR checks, or a historical release. The cPanel runbook is the documented release route; DirectAdmin documentation is historical. Current hosted release parity, authenticated readiness and live business acceptance still require separate verification. Preserve the existing approval gates. Documentation only; no deployment or runtime changes.
+
