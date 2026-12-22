@@ -76,6 +76,18 @@ Evaluate appropriate stable techniques, including:
 
 Motion must support comprehension, not compete with enquiries or make the site slower.
 
+### 5.1 Site-wide modern CSS upgrade standard (10 December 2026)
+
+This is the standard for upgrading the existing Myriad Green website, not a redesign or release instruction. It covers the homepage, service and location templates, shared navigation, forms and booking, journal pages, and WooCommerce. Preserve Rey Child, Elementor and WooCommerce integrations and the approved look unless a separate design change is approved.
+
+- **Keep behaviour native where it simplifies the component.** Prefer semantic controls and CSS for layout, responsive sizing, motion and presentation. Keep JavaScript for real state, data, validation, accessibility interactions not covered by native controls, booking and commerce. Do not convert working business logic into CSS.
+- **Use current platform features where there is a concrete benefit.** Reuse shared custom properties and container queries for reusable blocks, including spacing and card layout. Evaluate native scrolling and CSS scroll snap for simple rails; add newer CSS carousel controls only behind feature detection with accessible controls where unsupported. Evaluate native discovery and disclosure HTML, and `@starting-style` for optional entry transitions; do not redesign a working form to add motion.
+- **Make newer effects optional.** `random()` can vary decorative particles without script-generated values (MDN marks it Baseline newly available in November 2026). It is not a confetti primitive. No effect may block content, clicks or checkout, and decorative motion must be removed for reduced-motion users. Prefer `transform` and `opacity` for simple animation and measure rather than assuming CSS is faster.
+- **Improve in small batches.** Capture source, screenshots, current behaviour and a rollback. Pilot a shop image rail and one existing service-page component. Confirm visual and functional parity, then share the pattern with other templates rather than pasting page-specific overrides.
+- **Release gate:** test keyboard, touch, focus, reduced motion, narrow screens, current iOS Safari and Android Chrome; test forms/booking and WooCommerce product ID, variants, price, cart and checkout on the relevant routes without placing an order. Compare before/after JavaScript work, overflow and layout shifts. Only roll out approved, verified changes; do not deploy during an unresolved site outage.
+
+References checked 10 December 2026: [web.dev Baseline](https://web.dev/baseline), [MDN CSS carousels](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Overflow/Carousels), [CSS random()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/random), [starting-style](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40starting-style), and [animation performance](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/CSS_JavaScript_animation_performance).
+
 ## 6. JavaScript, libraries and APIs
 
 - Prefer small, modern ES modules, native DOM APIs, event delegation, `fetch`, `async/await`, promises, `AbortController`, observers and carefully bounded state.
