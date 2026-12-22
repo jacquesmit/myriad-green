@@ -10,6 +10,16 @@
 
 
 
+## 22 December 2026 — read-only parity review and continuation
+
+This is a navigation note, not a deployment, operational acceptance or complete audit. Engineering evidence belongs in this repository; business records and audit findings remain in their owning private systems. A local review draft is not proof of repository or hosted parity.
+
+As observed on 22 December, [PR #138](https://github.com/jacquesmit/myriad-green/pull/138) is draft. Hosted file retrieval, Today read-back and cross-channel acceptance still need evidence. Keep the fallback until a controlled enquiry passes end to end.
+
+[PR #153](https://github.com/jacquesmit/myriad-green/pull/153) is a draft synthetic-only outbound preview. Offline tests and CI do not establish production readiness. Real-source and licence, identity mapping, governed writing, independent approval, hosted replay/read-back and rollback remain open gates.
+
+Continue by checking local checkout provenance before assuming parity, then recheck current PRs, hosted release identity and live acceptance independently. Reconcile CRM, Drive and email evidence in their owning systems; preserve source evidence and avoid duplicate records.
+
 ## 21 December 2026 — read-only release readiness review
 
 The owner supplied a fresh read-only hosting diagnostic. The running release identity and connectivity checks have been validated and the detailed evidence is retained in the private governance register. This supersedes earlier unverified current-readiness statements, not historical release receipts. Repository commit history differs from the running release; a commit count is not a release decision. Review actual candidate source impact before any deployment. [PR #138](https://github.com/jacquesmit/myriad-green/pull/138) remains an open draft and its live acceptance is outstanding. The earlier intermittent timeout was not reproduced in the retest; its cause remains unconfirmed. No production deployment, restart, configuration change or business transaction was performed. Preserve all release and live business-acceptance approval gates.
