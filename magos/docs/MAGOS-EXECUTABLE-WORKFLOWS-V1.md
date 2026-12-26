@@ -9,6 +9,38 @@ Use **workflow** or **capability** for executable software. Name each one by wha
 
 The old AG-xxx and JT-xxx catalogue is retained as a provenance crosswalk during migration, not as a blocker for implementing a verified workflow. Never advertise an old playbook as deployed automation. Existing canonical data ownership, payment, quote, procurement and security rules still apply.
 
+## Future architectural objective — MAGOS AI workforce (owner-approved 26 December 2026)
+
+**Status: DOCUMENTED / FUTURE OBJECTIVE / NOT IMPLEMENTED AS A WORKFORCE.** The distinction below clarifies business-facing roles without reversing the executable-workflow-first decision. It does not authorize a new agent catalogue, a runtime rewrite, changes to Skydive's active execution queue/startup/resume point, or production activity.
+
+| Layer | Meaning | Responsibility |
+| --- | --- | --- |
+| MAGOS OS | Existing business operating system and governance layer | Canonical business data, policy, permissions, execution, lifecycle, audit, oversight |
+| AI manager | Persistent digital coordination role | Prioritize authorized work, manage exceptions, monitor outcomes and escalate to human owners; never self-approve |
+| AI employee | Persistent digital operational role, not a legal employee or separate runtime | Own a defined business responsibility, work queue, approved capabilities, role-scoped context, service levels, KPIs and reporting |
+| AI agent | Bounded specialist reasoning or execution component | Perform an assigned task within approved scope; delegate deterministic work to named workflows |
+| Workflow / capability | Executable business operation or deterministic automation | Carry out a concrete outcome using the existing governed processor, transaction writer and canonical source where applicable |
+
+A role can use one or multiple agents and workflows; an agent or workflow can serve multiple roles under least-privilege authority. Not every workflow requires AI. A role's title, prompt, model output or KPI never grants write authority. Use existing business ownership, role permissions, schedules, review/exception queues and receipts; do not create duplicate CRM, audit, task, finance or memory stores. Keep AG/JT identifiers as the existing governed compatibility/provenance crosswalk; reconcile them against the canonical allocation matrix before mapping any role. Do not create new numerical agents merely to represent business titles.
+
+### Illustrative role mapping (not an inventory or implementation claim)
+
+- Sales employee/manager: lead intake, qualification, quote preparation and follow-up.
+- Finance employee/manager: invoice preparation, payment evidence, reconciliation and collections follow-up; independent settlement/issue/payment controls remain intact.
+- Operations employee/manager: job readiness, scheduling, procurement and delivery follow-up.
+- Marketing employee/manager: SEO, content, campaign analysis and governed outreach.
+- Infrastructure intelligence employee: source research, verification, water-alert publication workflow, journal and performance reporting. The water-alert publisher alone is a specialist capability, not proof of a complete AI employee.
+
+### Future design and acceptance contract
+
+Each proposed role must map to existing system/domain owners and canonical records, with explicit inputs, outputs, triggers, workflow IDs, task ownership, permitted tools/data scopes, tenant and jurisdiction isolation, bounded autonomy and cost, measurable KPIs, durable task state, human escalation, independent QA and approval, evidence receipts, idempotency/readback, bounded retry, recovery and disable/kill controls. Store only necessary role context in authorized existing sources; enforce cross-tenant isolation, retention, privacy and outbound information rules. Role-level autonomy is earned capability by capability: read-only or draft assistance first, independently approved execution next, bounded unattended execution only after specific risk controls and live acceptance. No self-authorization, approval bypass, unsupported completion claims or unbounded autonomous spending.
+
+Before scheduling implementation, reconcile the existing repositories (myriad-green, myriad-green-v3, myriad-green-ecommerce, magos-p0-checkpoint-20261223), branches, PRs, runtime, canonical Drive agent allocation/constitution/authority and Global Audit & Remediation Register, including existing system/domain/task inventory. Identify reuse and genuine gaps, obtain owner prioritization, and attach any approved work to existing backlog identifiers without duplication. Preserve the currently approved Skydive task sequence and resume point. Do not change ecommerce or Markwise.
+
+Long-term product option: a multi-tenant MAGOS OS with subscription packages for the full operating system, departments, digital employee roles and specialist capabilities; common governance and tenant-specific policy/configuration rather than separate systems. This is a future commercialization objective, not a verified SaaS feature, legal employment model, pricing plan or market-readiness claim. Revenue and operating-cost assumptions require validation.
+
+**Acceptance:** documentation is not runtime implementation. A role becomes operational only when each claimed capability has exact-SHA test evidence, authorized hosted execution where applicable, canonical readback, same-key replay/recovery, tenant/permission and escalation checks, and monitored role outcomes. Retain independent approval gates and existing release requirements. Report DOCUMENTED, IMPLEMENTED, DEPLOYED and VALIDATED separately. No new runtime, production release, client transaction, role activation or queue change is authorized by this entry.
+
 ## Executable capabilities on this branch
 
 | Workflow ID | Human name | Existing processor reused | Initial implementation |
