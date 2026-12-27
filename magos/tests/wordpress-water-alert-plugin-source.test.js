@@ -36,3 +36,11 @@ test('Rank Math metadata, FAQ schema and public provenance markers are emitted',
  assert.match(source,/data-mgos-source/);
  assert.match(source,/data-mgos-fingerprint/);
 });
+
+const {spawnSync}=require('node:child_process');
+test('executable PHP boundary validates catalogue, draft revision, lock and replay',t=>{
+ const result=spawnSync('php',[path.resolve(__dirname,'wordpress-water-alert-contract.fixture.php')],{encoding:'utf8'});
+ if(result.error?.code==='ENOENT')return t.skip('PHP unavailable locally; required publisher CI executes PHP');
+ assert.equal(result.status,0,result.stdout+'\n'+result.stderr);
+ assert.match(result.stdout,/PHP publication fixture PASS/);
+});

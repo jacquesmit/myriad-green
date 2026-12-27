@@ -18,8 +18,8 @@ const notice={
 const plan=buildPublicationPlan(notice,{now:new Date('2026-11-24T12:00:00Z'),
  site_index:{area_pages:[{area:'Bronkhorstspruit',url:'https://myriadgreen.co.za/irrigation-system-installation-bronkhorstspruit/',status:'publish'}]}});
 
-function response(status,body,{text}={}){
- return {status,json:async()=>body,text:async()=>text??JSON.stringify(body)};
+function response(status,body,{text,contentType}={}){
+ return {status,json:async()=>body,text:async()=>text??JSON.stringify(body),headers:{get:()=>contentType}};
 }
 test('taxonomy uses verified live Tshwane and tanker slugs',()=>{
  assert.deepEqual(tagSlugsFor(notice).sort(),['backup-water','jojo-tanks','tshwane-water','water-tankers'].sort());
@@ -29,7 +29,11 @@ test('publisher fails closed without dedicated credential or approved origin',as
  assert.equal((await makeWordPressWaterAlertPublisher({secret,siteUrl:'https://evil.example'}).publish({plan,notice})).reason_code,'WP_ALERT_ORIGIN_NOT_APPROVED');
 });
 const approvalToken='independent-operator-approval-token-for-tests-only';
-function mockWordPress({wrongPublic=false,failPublish=false,wrongDraftReadback=false}={}){
+const revision='a'.repeat(64);
+const ecommerce=[{intent:'storage',product_id:10616,name:'JoJo 2,700 L vertical tank',
+ url:'https://myriadgreen.co.za/product/test-tank/',category_url:'https://myriadgreen.co.za/product-category/vertical-water-storage-tanks/',
+ category_name:'Vertical water storage tanks',media_id:10615,image_url:'https://myriadgreen.co.za/wp-content/uploads/test-tank.jpg',width:500,height:500,alt:'JoJo 2,700 L vertical tank'}];
+function mockWordPress({wrongPublic=false,failPublish=false,wrongDraftReadback=false,missingImage=false,badDestination=false,badImage=false,missingManifest=false}={}){
  const calls=[];
  let record=null, writes=0, publications=0;
  const url='https://myriadgreen.co.za/journal/test-water-alert/';
@@ -44,7 +48,7 @@ function mockWordPress({wrongPublic=false,failPublish=false,wrongDraftReadback=f
      assert.equal(opts.headers['X-MAGOS-Approval-Token'],undefined);
      if(record)return response(200,{...record,state:'DUPLICATE_NO_OP'});
      writes++;
-     record={post_id:10620,status:'draft',url,...identity};
+     record={post_id:10620,status:'draft',url,...identity,draft_revision:revision,ecommerce:missingManifest?[]:ecommerce};
      return response(200,{...record,state:'CREATE_NEW'});
    }
    if(u.pathname.endsWith('/status')){
@@ -55,7 +59,7 @@ function mockWordPress({wrongPublic=false,failPublish=false,wrongDraftReadback=f
    if(u.pathname.endsWith('/publish')){
      assert.equal(opts.headers.Authorization,'Bearer '+secret);
      assert.equal(opts.headers['X-MAGOS-Approval-Token'],approvalToken);
-     assert.deepEqual(JSON.parse(opts.body),identity);
+     assert.deepEqual(JSON.parse(opts.body),{...identity,draft_revision:revision});
      if(failPublish)throw Error('transport unavailable');
      if(!record)return response(409,{});
      if(record.status==='publish')return response(200,{...record,state:'DUPLICATE_NO_OP'});
@@ -65,8 +69,11 @@ function mockWordPress({wrongPublic=false,failPublish=false,wrongDraftReadback=f
    }
    if(u.pathname==='/journal/test-water-alert/'){
      assert.equal(record.status,'publish');
-     return response(200,null,{text:wrongPublic?'wrong page':'<div data-mgos-source="'+require('../content/wordpress-water-alert-publisher').sourceHash(identity.source_key)+'" data-mgos-fingerprint="'+identity.content_fingerprint+'"></div><script type="application/ld+json">{"@type":"FAQPage"}</script>'});
+     const product=ecommerce[0];
+     return response(200,null,{text:wrongPublic?'wrong page':'<link rel="canonical" href="'+url+'"><div data-mgos-source="'+require('../content/wordpress-water-alert-publisher').sourceHash(identity.source_key)+'" data-mgos-fingerprint="'+identity.content_fingerprint+'"><a class="mgwa-product-card" href="'+product.url+'">'+(missingImage?'':'<img src="'+product.image_url+'" alt="'+product.alt+'" width="500" height="500" loading="lazy">')+'View product</a><a href="'+product.category_url+'">Category</a></div><script type="application/ld+json">{"@type":"FAQPage"}</script>'});
    }
+   if(raw===ecommerce[0].url||raw===ecommerce[0].category_url)return response(200,null,{text:'<link rel="canonical" href="'+(badDestination?'https://myriadgreen.co.za/wrong/':raw)+'">'});
+   if(raw===ecommerce[0].image_url)return response(badImage?404:200,null,{contentType:badImage?'text/html':'image/jpeg'});
    if(u.pathname==='/post-sitemap.xml')return response(200,null,{text:'<loc>'+url+'</loc>'});
    throw Error('unexpected '+raw);
  };
@@ -88,15 +95,18 @@ test('prepare and independent approval require canonical readback, public marker
  for(const token of [undefined,'short',secret]){
    assert.equal((await p.approve({...args,approvalToken:token})).reason_code,'WP_ALERT_APPROVAL_REQUIRED');
  }
+ assert.equal((await p.approve({...args,approvalToken})).reason_code,'WP_ALERT_DRAFT_REVISION_APPROVAL_REQUIRED');
+ assert.equal((await p.approve({...args,approvalToken,draftRevision:'b'.repeat(64)})).reason_code,'WP_ALERT_STALE_DRAFT_APPROVAL');
  assert.equal(wp.calls.filter(x=>x.endsWith('/publish')).length,0);
- const out=await p.approve({...args,approvalToken});
+ const out=await p.approve({...args,approvalToken,draftRevision:revision});
  assert.equal(out.state,'APPROVED_PUBLISH');
  assert.equal(out.verified,true);
  assert.equal(out.sitemap_verified,true);
  assert.equal(out.public_readback,true);
  assert.equal(out.faq_schema_verified,true);
+ assert.equal(out.ecommerce_verified,true);
  assert.equal(out.post_id,draft.post_id);
- const replay=await p.approve({...args,approvalToken});
+ const replay=await p.approve({...args,approvalToken,draftRevision:revision});
  assert.equal(replay.state,'DUPLICATE_NO_OP');
  assert.equal(replay.verified,true);
  assert.equal(replay.post_id,out.post_id);
@@ -112,7 +122,7 @@ test('public readback mismatch prevents success claim after independent approval
  const wp=mockWordPress({wrongPublic:true});
  const p=makeWordPressWaterAlertPublisher({secret,request:wp.request});
  assert.equal((await p.prepare({plan,notice})).state,'AWAITING_APPROVAL');
- const out=await p.approve({plan,notice,approvalToken});
+ const out=await p.approve({plan,notice,approvalToken,draftRevision:revision});
  assert.equal(out.state,'REVIEW_REQUIRED');
  assert.equal(out.reason_code,'WP_ALERT_PUBLIC_MARKER_MISMATCH');
  assert.notEqual(out.verified,true);
@@ -123,7 +133,7 @@ test('draft mismatch blocks prepare success and approval transport failure prese
  assert.equal((await makeWordPressWaterAlertPublisher({secret,request:wrong.request}).prepare({plan,notice})).reason_code,'WP_ALERT_DRAFT_READBACK_MISMATCH');
  const p=makeWordPressWaterAlertPublisher({secret,request:failed.request});
  assert.equal((await p.prepare({plan,notice})).state,'AWAITING_APPROVAL');
- assert.equal((await p.approve({plan,notice,approvalToken})).reason_code,'WP_ALERT_PUBLISH_UNAVAILABLE');
+ assert.equal((await p.approve({plan,notice,approvalToken,draftRevision:revision})).reason_code,'WP_ALERT_PUBLISH_UNAVAILABLE');
  assert.equal(failed.record.status,'draft');
  assert.equal(failed.publications,0);
 });
@@ -172,4 +182,23 @@ test('scheduled route reports draft readback as 202 and refuses legacy direct pu
  assert.equal(scheduledPublicationOutcome({state:'CREATE_NEW',verified:true}).status,503);
  assert.equal(scheduledPublicationOutcome({state:'DUPLICATE_NO_OP',verified:true}).status,503);
  assert.equal(scheduledPublicationOutcome({state:'REVIEW_REQUIRED'}).status,202);
+});
+
+test('ecommerce evidence is mandatory before reporting a prepared draft',async()=>{
+ const wp=mockWordPress({missingManifest:true});
+ const p=makeWordPressWaterAlertPublisher({secret,request:wp.request});
+ assert.equal((await p.prepare({plan,notice})).reason_code,'WP_ALERT_ECOMMERCE_OR_REVISION_UNVERIFIED');
+ assert.equal(wp.publications,0);
+});
+test('public product card image, destination and image response must all verify',async()=>{
+ for(const [option,code] of [['missingImage','WP_ALERT_ECOMMERCE_CARD_MISMATCH'],['badDestination','WP_ALERT_ECOMMERCE_DESTINATION_UNVERIFIED'],['badImage','WP_ALERT_ECOMMERCE_IMAGE_UNAVAILABLE']]){
+  const wp=mockWordPress({[option]:true});
+  const p=makeWordPressWaterAlertPublisher({secret,request:wp.request});
+  const draft=await p.prepare({plan,notice});
+  assert.equal(draft.state,'AWAITING_APPROVAL');
+  const result=await p.approve({plan,notice,approvalToken,draftRevision:draft.draft_revision});
+  assert.equal(result.state,'REVIEW_REQUIRED');
+  assert.equal(result.reason_code,code);
+  assert.notEqual(result.verified,true);
+ }
 });

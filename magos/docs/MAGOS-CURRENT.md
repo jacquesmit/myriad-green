@@ -10,6 +10,10 @@
 
 
 
+
+## 27 December 2026 — Journal publisher candidate, not deployed
+PR #159 branch fast-forwarded to the tested synthetic merge d883c6b67b537b09c3bbb7b46b0093915bea1f4b; main cda5255e80e462c6d584dd369a84e2debde7cf33 was unchanged at reconciliation. Candidate changes enforce verified WooCommerce catalogue product/category/image selection, exact stored draft revision approval, source-key advisory lock, and post-publication image/link/canonical checks. Initial isolated Node 24 tests 19 passed, 0 failed, 1 PHP fixture skipped locally (PHP unavailable); exact final CI and real host acceptance pending. Hosted WordPress read-only database version MariaDB 10.6.20; advisory lock behavior not yet tested across actual host sessions. Existing legacy missing fingerprints require original evidence reconciliation, not fabricated backfill. No worker activation, live deployment, production record change, or autonomy enabled. See PR #159 and infrastructure Journal ledger.
+
 ## 21 December 2026 — read-only release readiness review
 
 The owner supplied a fresh read-only hosting diagnostic. The running release identity and connectivity checks have been validated and the detailed evidence is retained in the private governance register. This supersedes earlier unverified current-readiness statements, not historical release receipts. Repository commit history differs from the running release; a commit count is not a release decision. Review actual candidate source impact before any deployment. [PR #138](https://github.com/jacquesmit/myriad-green/pull/138) remains an open draft and its live acceptance is outstanding. The earlier intermittent timeout was not reproduced in the retest; its cause remains unconfirmed. No production deployment, restart, configuration change or business transaction was performed. Preserve all release and live business-acceptance approval gates.

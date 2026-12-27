@@ -2,6 +2,9 @@
 
 const crypto=require('node:crypto');
 const rules=require('../rules/water-alert-publisher.v1.json');
+const {validEcommerceManifest,renderedEcommerceMatches,documentCanonical}=require('./journal-ecommerce-qa');
+const validRevision=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const sameManifest=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
 const clean=v=>String(v??'').trim();
 const norm=v=>clean(v).toLowerCase()
@@ -161,7 +164,7 @@ class WordPressWaterAlertPublisher {
   async verifyPublic(result,payload){
     let publicUrl;
     try{publicUrl=new URL(result.url);}catch{return {verified:false,reason_code:'WP_ALERT_PUBLIC_URL_INVALID'};}
-    if(publicUrl.protocol!=='https:'||publicUrl.hostname!=='myriadgreen.co.za'){
+    if(publicUrl.origin!==this.origin||publicUrl.username||publicUrl.password||publicUrl.search||publicUrl.hash){
       return {verified:false,reason_code:'WP_ALERT_PUBLIC_ORIGIN_INVALID'};
     }
     try{
@@ -175,8 +178,20 @@ class WordPressWaterAlertPublisher {
          !html.includes('data-mgos-fingerprint="'+payload.content_fingerprint+'"')){
         return {verified:false,reason_code:'WP_ALERT_PUBLIC_MARKER_MISMATCH'};
       }
+      if(documentCanonical(html)!==publicUrl.toString())return {verified:false,reason_code:'WP_ALERT_PUBLIC_CANONICAL_MISMATCH'};
       if(!html.includes('application/ld+json')||!html.includes('FAQPage')){
         return {verified:false,reason_code:'WP_ALERT_FAQ_SCHEMA_NOT_RENDERED'};
+      }
+      if(!renderedEcommerceMatches(html,payload.notice.alert_type,result.ecommerce))return {verified:false,reason_code:'WP_ALERT_ECOMMERCE_CARD_MISMATCH'};
+      for(const item of result.ecommerce){
+        for(const url of [item.url,item.category_url]){
+          const page=await this.request(url,{method:'GET',redirect:'error',headers:{Accept:'text/html'},signal:AbortSignal.timeout(12000)});
+          if(page.status!==200||documentCanonical(await page.text())!==url)return {verified:false,reason_code:'WP_ALERT_ECOMMERCE_DESTINATION_UNVERIFIED'};
+        }
+        const image=await this.request(item.image_url,{method:'GET',redirect:'error',headers:{Accept:'image/*'},signal:AbortSignal.timeout(12000)});
+        const imageType=image.headers?.get('content-type')||'';
+        if(image.body?.cancel)await image.body.cancel();
+        if(image.status!==200||!/^image\/(?:jpeg|png|webp|avif)(?:;|$)/i.test(imageType))return {verified:false,reason_code:'WP_ALERT_ECOMMERCE_IMAGE_UNAVAILABLE'};
       }
     }catch{
       return {verified:false,reason_code:'WP_ALERT_PUBLIC_READBACK_UNAVAILABLE'};
@@ -230,13 +245,16 @@ class WordPressWaterAlertPublisher {
       const {response,data}=await this.json(new URL('/wp-json/mgos/v1/water-alert/prepare',this.origin).toString(),{
         method:'POST',headers:this.headers(),body:JSON.stringify(payload)
       });
+      if(response.status===409)return {state:'REVIEW_REQUIRED',reason_code:data?.code||'WP_ALERT_PREPARE_REVIEW_REQUIRED'};
       if(response.status!==200||!data||data.source_key!==payload.source_key||
         data.content_fingerprint!==payload.content_fingerprint||!Number.isInteger(data.post_id))
         return {state:'BLOCKED',reason_code:'WP_ALERT_PREPARE_REJECTED',http_status:response.status};
+      if(!validRevision(data.draft_revision)||!validEcommerceManifest(payload.notice.alert_type,data.ecommerce))return {state:'REVIEW_REQUIRED',reason_code:'WP_ALERT_ECOMMERCE_OR_REVISION_UNVERIFIED'};
       const readback=await this.status(payload.source_key);
       if(readback.state!=='READ_BACK'||readback.post_id!==data.post_id||
         readback.source_key!==payload.source_key||
-        readback.content_fingerprint!==payload.content_fingerprint||readback.status!==data.status)
+        readback.content_fingerprint!==payload.content_fingerprint||readback.status!==data.status||
+        readback.draft_revision!==data.draft_revision||!sameManifest(readback.ecommerce,data.ecommerce))
         return {state:'REVIEW_REQUIRED',reason_code:'WP_ALERT_DRAFT_READBACK_MISMATCH'};
       if(data.status==='publish'&&data.state==='DUPLICATE_NO_OP'){
         if(readback.url!==data.url)return {state:'REVIEW_REQUIRED',reason_code:'WP_ALERT_CANONICAL_READBACK_MISMATCH'};
@@ -244,7 +262,7 @@ class WordPressWaterAlertPublisher {
         if(!publicCheck.verified)return {state:'REVIEW_REQUIRED',reason_code:publicCheck.reason_code,publication_result:data};
         const sitemapCheck=await this.verifySitemap(data.url);
         if(!sitemapCheck.verified)return {state:'REVIEW_REQUIRED',reason_code:sitemapCheck.reason_code,publication_result:data};
-        return {...data,verified:true,public_readback:true,sitemap_verified:true,faq_schema_verified:true};
+        return {...data,verified:true,public_readback:true,sitemap_verified:true,faq_schema_verified:true,ecommerce_verified:true};
       }
       if(data.status!=='draft')return {state:'BLOCKED',reason_code:'WP_ALERT_NOT_DRAFT'};
       return {...data,state:'AWAITING_APPROVAL',verified:false,draft_readback:true};
@@ -254,7 +272,7 @@ class WordPressWaterAlertPublisher {
   // Legacy scheduled entry point now prepares only; it cannot authorize publication.
   async publish(options={}){return this.prepare(options);}
 
-  async approve({plan,notice,featuredMediaId=0,approvalToken}={}){
+  async approve({plan,notice,featuredMediaId=0,approvalToken,draftRevision}={}){
     const readiness=this.ready();
     if(!readiness.ready)return {...readiness,state:'BLOCKED'};
     let payload;
@@ -262,15 +280,20 @@ class WordPressWaterAlertPublisher {
     catch(error){return {state:'BLOCKED',reason_code:error.message};}
 
     if(typeof approvalToken!=='string'||approvalToken.length<32||approvalToken===this.secret)return {state:'BLOCKED',reason_code:'WP_ALERT_APPROVAL_REQUIRED'};
+    if(!validRevision(draftRevision))return {state:'BLOCKED',reason_code:'WP_ALERT_DRAFT_REVISION_APPROVAL_REQUIRED'};
     const before=await this.status(payload.source_key);
     if(before.state==='BLOCKED')return before;
+    if(before.state!=='READ_BACK'||before.source_key!==payload.source_key||before.content_fingerprint!==payload.content_fingerprint||
+       before.draft_revision!==draftRevision||!validEcommerceManifest(payload.notice.alert_type,before.ecommerce))
+       return {state:'REVIEW_REQUIRED',reason_code:'WP_ALERT_STALE_DRAFT_APPROVAL'};
 
     let result;
     try{
       const endpoint=new URL('/wp-json/mgos/v1/water-alert/publish',this.origin).toString();
       const {response,data}=await this.json(endpoint,{
-        method:'POST',headers:{...this.headers(),'X-MAGOS-Approval-Token':approvalToken},body:JSON.stringify({source_key:payload.source_key,content_fingerprint:payload.content_fingerprint})
+        method:'POST',headers:{...this.headers(),'X-MAGOS-Approval-Token':approvalToken},body:JSON.stringify({source_key:payload.source_key,content_fingerprint:payload.content_fingerprint,draft_revision:draftRevision})
       });
+      if(response.status===409)return {state:'REVIEW_REQUIRED',reason_code:data?.code||'WP_ALERT_PUBLISH_REVIEW_REQUIRED'};
       if(response.status!==200||!data){
         return {state:'BLOCKED',reason_code:'WP_ALERT_PUBLISH_REJECTED',http_status:response.status};
       }
@@ -282,14 +305,15 @@ class WordPressWaterAlertPublisher {
     if(!['APPROVED_PUBLISH','DUPLICATE_NO_OP'].includes(result.state)||
        result.source_key!==payload.source_key||
        result.content_fingerprint!==payload.content_fingerprint||
-       result.status!=='publish'||!Number.isInteger(Number(result.post_id))){
+       result.status!=='publish'||!Number.isInteger(Number(result.post_id))||
+       result.draft_revision!==draftRevision||!sameManifest(result.ecommerce,before.ecommerce)){
       return {state:'BLOCKED',reason_code:'WP_ALERT_PUBLISH_RESPONSE_INVALID'};
     }
 
     const readback=await this.status(payload.source_key);
     if(readback.state!=='READ_BACK'||readback.post_id!==result.post_id||
        readback.status!=='publish'||readback.content_fingerprint!==payload.content_fingerprint||
-       readback.source_key!==payload.source_key){
+       readback.source_key!==payload.source_key||readback.url!==result.url||readback.draft_revision!==draftRevision||!sameManifest(readback.ecommerce,result.ecommerce)){
       return {state:'REVIEW_REQUIRED',reason_code:'WP_ALERT_CANONICAL_READBACK_MISMATCH',
         publication_result:result};
     }
@@ -317,7 +341,9 @@ class WordPressWaterAlertPublisher {
       previous_state:before.state,
       public_readback:true,
       sitemap_verified:true,
-      faq_schema_verified:true
+      faq_schema_verified:true,
+      ecommerce_verified:true,
+      draft_revision:draftRevision
     };
   }
 }
@@ -327,7 +353,7 @@ class WordPressWaterAlertPublisher {
 // as a successful scheduled publication once approval is required.
 function scheduledPublicationOutcome(result){
   const duplicate=result?.state==='DUPLICATE_NO_OP'&&result.verified===true&&
-    result.public_readback===true&&result.sitemap_verified===true&&result.faq_schema_verified===true;
+    result.public_readback===true&&result.sitemap_verified===true&&result.faq_schema_verified===true&&result.ecommerce_verified===true;
   const awaiting=result?.state==='AWAITING_APPROVAL'&&result.draft_readback===true&&result.verified===false;
   return {
     status:duplicate?200:awaiting||result?.state==='REVIEW_REQUIRED'?202:503,

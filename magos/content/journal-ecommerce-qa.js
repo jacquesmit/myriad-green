@@ -63,4 +63,63 @@ function auditJournalEcommerce({articleHtml,checks,publicPages}={}){
   const state=results.some(r=>r.state==='FAIL')?'FAIL':results.every(r=>r.state==='PASS')?'PASS':'REVIEW_REQUIRED';
   return {state,results};
 }
-module.exports={auditJournalEcommerce};
+const typeIntents={
+  TANKER_DISTRIBUTION:['storage'], WATER_RESTRICTION:['storage'],
+  LOW_PRESSURE:['pressure'], WATER_INTERRUPTION:['storage','pressure'],
+  RECOVERY_UPDATE:['storage','pressure']
+};
+function imageUrl(value){
+  try{
+    const u=new URL(value);
+    return u.origin===ORIGIN&&!u.username&&!u.password&&!u.search&&!u.hash&&
+      u.pathname.startsWith('/wp-content/uploads/')&&/\.(?:png|jpe?g|webp|avif)$/i.test(u.pathname)?u.href:null;
+  }catch{return null;}
+}
+function validEcommerceManifest(type,manifest){
+  const wanted=typeIntents[type];
+  if(!wanted||!Array.isArray(manifest)||manifest.length!==wanted.length)return false;
+  return manifest.every((m,i)=>{
+    const intent=intents[wanted[i]];
+    return m?.intent===wanted[i]&&Number.isInteger(m.product_id)&&m.product_id>0&&
+      Number.isInteger(m.media_id)&&m.media_id>0&&typeof m.name==='string'&&intent.name.test(m.name)&&
+      typeof m.url==='string'&&typeof m.category_url==='string'&&canonical(m.url,'product')===m.url&&canonical(m.category_url,'category')===m.category_url&&
+      m.category_url.endsWith('/'+intent.category+'/')&&typeof m.category_name==='string'&&m.category_name.trim().length>0&&
+      typeof m.image_url==='string'&&imageUrl(m.image_url)===m.image_url&&Number.isInteger(m.width)&&m.width>0&&Number.isInteger(m.height)&&m.height>0&&
+      typeof m.alt==='string'&&m.alt.trim().length>0;
+  });
+}
+function htmlAttributes(raw){
+  const result={};
+  for(const a of raw.matchAll(/([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g)){
+    const k=a[1].toLowerCase();
+    if(Object.hasOwn(result,k))return {};
+    result[k]=String(a[2]??a[3]??a[4]??'').replace(/&(?:amp|quot|apos|lt|gt|#039|#39);/g,entity=>({
+      '&amp;':'&','&quot;':'"','&apos;':"'",'&#039;':"'",'&#39;':"'",'&lt;':'<','&gt;':'>'
+    })[entity]);
+  }
+  return result;
+}
+function renderedEcommerceMatches(html,type,manifest){
+  if(!validEcommerceManifest(type,manifest)||typeof html!=='string')return false;
+  const safe=html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'');
+  const match=[...safe.matchAll(/<a\b((?:[^"'<>]|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/a\s*>/gi)];
+  const links=articleLinks(safe);
+  return manifest.every(m=>links.has(m.category_url)&&match.some(a=>{
+    const attrs=htmlAttributes(a[1]);
+    if(attrs.href!==m.url||!String(attrs.class||'').split(/\s+/).includes('mgwa-product-card'))return false;
+    return [...a[2].matchAll(/<img\b((?:[^"'<>]|"[^"]*"|'[^']*')*)>/gi)].some(i=>{
+      const image=htmlAttributes(i[1]);
+      // WP lazy-load implementations sometimes use data-src. Do not accept
+      // it as proof of a working image without separate actual browser QA.
+      return image.src===m.image_url&&image.alt===m.alt&&Number(image.width)===m.width&&
+        Number(image.height)===m.height&&image.loading==='lazy';
+    });
+  }));
+}
+function documentCanonical(html){
+  const safe=String(html||'').replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'');
+  const entries=[...safe.matchAll(/<link\b((?:[^"'<>]|"[^"]*"|'[^']*')*)>/gi)]
+    .map(m=>htmlAttributes(m[1])).filter(a=>a.rel==='canonical');
+  return entries.length===1?entries[0].href:null;
+}
+module.exports={auditJournalEcommerce,validEcommerceManifest,renderedEcommerceMatches,documentCanonical};
