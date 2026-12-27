@@ -235,9 +235,17 @@ class WordPressWaterAlertPublisher {
         return {state:'BLOCKED',reason_code:'WP_ALERT_PREPARE_REJECTED',http_status:response.status};
       const readback=await this.status(payload.source_key);
       if(readback.state!=='READ_BACK'||readback.post_id!==data.post_id||
+        readback.source_key!==payload.source_key||
         readback.content_fingerprint!==payload.content_fingerprint||readback.status!==data.status)
         return {state:'REVIEW_REQUIRED',reason_code:'WP_ALERT_DRAFT_READBACK_MISMATCH'};
-      if(data.status==='publish'&&data.state==='DUPLICATE_NO_OP')return data;
+      if(data.status==='publish'&&data.state==='DUPLICATE_NO_OP'){
+        if(readback.url!==data.url)return {state:'REVIEW_REQUIRED',reason_code:'WP_ALERT_CANONICAL_READBACK_MISMATCH'};
+        const publicCheck=await this.verifyPublic(data,payload);
+        if(!publicCheck.verified)return {state:'REVIEW_REQUIRED',reason_code:publicCheck.reason_code,publication_result:data};
+        const sitemapCheck=await this.verifySitemap(data.url);
+        if(!sitemapCheck.verified)return {state:'REVIEW_REQUIRED',reason_code:sitemapCheck.reason_code,publication_result:data};
+        return {...data,verified:true,public_readback:true,sitemap_verified:true,faq_schema_verified:true};
+      }
       if(data.status!=='draft')return {state:'BLOCKED',reason_code:'WP_ALERT_NOT_DRAFT'};
       return {...data,state:'AWAITING_APPROVAL',verified:false,draft_readback:true};
     }catch{return {state:'BLOCKED',reason_code:'WP_ALERT_PREPARE_UNAVAILABLE'};}
@@ -314,6 +322,19 @@ class WordPressWaterAlertPublisher {
   }
 }
 
+// Scheduled callers may only report a verified existing publication or an
+// independently read-back draft. A legacy direct write must never be treated
+// as a successful scheduled publication once approval is required.
+function scheduledPublicationOutcome(result){
+  const duplicate=result?.state==='DUPLICATE_NO_OP'&&result.verified===true&&
+    result.public_readback===true&&result.sitemap_verified===true&&result.faq_schema_verified===true;
+  const awaiting=result?.state==='AWAITING_APPROVAL'&&result.draft_readback===true&&result.verified===false;
+  return {
+    status:duplicate?200:awaiting||result?.state==='REVIEW_REQUIRED'?202:503,
+    body:{...result,endpoint_mode:'WORDPRESS_PREPARE_AND_READBACK',publishing_performed:false}
+  };
+}
+
 function makeWordPressWaterAlertPublisher(options){
   return new WordPressWaterAlertPublisher(options);
 }
@@ -323,5 +344,6 @@ module.exports={
   makeWordPressWaterAlertPublisher,
   approvedOrigin,
   sourceHash,
-  tagSlugsFor
+  tagSlugsFor,
+  scheduledPublicationOutcome
 };
