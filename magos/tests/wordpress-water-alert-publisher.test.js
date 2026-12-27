@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {makeWordPressWaterAlertPublisher,tagSlugsFor}=require('../content/wordpress-water-alert-publisher');
+const {makeWordPressWaterAlertPublisher,tagSlugsFor,scheduledPublicationOutcome}=require('../content/wordpress-water-alert-publisher');
 const {buildPublicationPlan}=require('../content/water-alert-publisher');
 
 const secret='water-alert-test-secret-that-is-definitely-long-enough';
@@ -102,6 +102,11 @@ test('prepare and independent approval require canonical readback, public marker
  assert.equal(replay.post_id,out.post_id);
  assert.equal(wp.writes,1);
  assert.equal(wp.publications,1);
+ const scheduledReplay=await p.publish(args);
+ assert.equal(scheduledReplay.state,'DUPLICATE_NO_OP');
+ assert.equal(scheduledReplay.verified,true);
+ assert.equal(scheduledPublicationOutcome(scheduledReplay).status,200);
+ assert.equal(wp.publications,1);
 });
 test('public readback mismatch prevents success claim after independent approval',async()=>{
  const wp=mockWordPress({wrongPublic:true});
@@ -157,4 +162,14 @@ test('sitemap substring is not proof and bounded retries fail closed',async()=>{
  assert.equal((await p.verifySitemap('https://myriadgreen.co.za/journal/alert/')).verified,false);
  assert.equal(reads,4);
  assert.equal(sleeps,1);
+});
+
+test('scheduled route reports draft readback as 202 and refuses legacy direct publication success',()=>{
+ const d=scheduledPublicationOutcome({state:'AWAITING_APPROVAL',draft_readback:true,verified:false});
+ assert.equal(d.status,202);
+ assert.equal(d.body.publishing_performed,false);
+ assert.equal(d.body.endpoint_mode,'WORDPRESS_PREPARE_AND_READBACK');
+ assert.equal(scheduledPublicationOutcome({state:'CREATE_NEW',verified:true}).status,503);
+ assert.equal(scheduledPublicationOutcome({state:'DUPLICATE_NO_OP',verified:true}).status,503);
+ assert.equal(scheduledPublicationOutcome({state:'REVIEW_REQUIRED'}).status,202);
 });
