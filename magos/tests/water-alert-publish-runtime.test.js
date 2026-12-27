@@ -27,20 +27,21 @@ function app(overrides={}){
    startupGitStateReader:()=>({sha:'a'.repeat(40),dirty:false}),
    waterAlertPublisherFactory:()=>({
      discoverAreaPages:async()=>[{area:'Wierdapark',status:'publish',url:'https://myriadgreen.co.za/irrigation-system-installation-wierda-park/'}],
-     publish:async({plan})=>({state:'CREATE_NEW',verified:true,post_id:123,url:'https://myriadgreen.co.za/journal/test/',source_key:plan.source_key,content_fingerprint:plan.content_fingerprint,sitemap_verified:true})
+     publish:async({plan})=>({state:'AWAITING_APPROVAL',verified:false,draft_readback:true,post_id:123,url:'https://myriadgreen.co.za/journal/test/',source_key:plan.source_key,content_fingerprint:plan.content_fingerprint,sitemap_verified:true})
    }),
    ...overrides
  });
 }
-test('water alert publish endpoint uses separate credential and publishes only verified active plan',async()=>{
+test('water alert publish endpoint uses separate credential and prepares only a verified active plan',async()=>{
  await withServer(app(),async base=>{
    const denied=await fetch(base+'/v1/content/water-alert/publish',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({notice})});
    assert.equal(denied.status,401);
    const ok=await fetch(base+'/v1/content/water-alert/publish',{method:'POST',headers:{'content-type':'application/json','x-magos-water-alert-token':pubToken},body:JSON.stringify({notice})});
-   assert.equal(ok.status,200);
+   assert.equal(ok.status,202);
    const body=await ok.json();
-   assert.equal(body.state,'CREATE_NEW');
-   assert.equal(body.endpoint_mode,'WORDPRESS_PUBLISH_AND_READBACK');
+   assert.equal(body.state,'AWAITING_APPROVAL');
+   assert.equal(body.publishing_performed,false);
+   assert.equal(body.endpoint_mode,'WORDPRESS_PREPARE_AND_READBACK');
  });
 });
 test('unverified news/community signal cannot reach publisher',async()=>{

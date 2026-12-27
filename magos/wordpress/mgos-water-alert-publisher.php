@@ -2,13 +2,13 @@
 /**
  * Plugin Name: MAGOS Water Alert Publisher
  * Description: Authenticated, idempotent WordPress publication boundary for verified MAGOS municipal water alerts.
- * Version: 0.1.0
+ * Version: 0.2.0
  * Requires PHP: 8.0
  */
 if (!defined('ABSPATH')) exit;
 
 final class MAGOS_Water_Alert_Publisher {
-    const VERSION = '0.1.0';
+    const VERSION = '0.2.0';
     const NS = 'mgos/v1';
     const SOURCE_META = '_mgos_water_alert_source_key';
     const FINGERPRINT_META = '_mgos_water_alert_fingerprint';
@@ -255,7 +255,7 @@ final class MAGOS_Water_Alert_Publisher {
         }
     }
 
-    static function publish($request) {
+    static function prepare($request) {
         $payload=$request->get_json_params();
         if(!is_array($payload))return new WP_Error('magos_water_alert_payload_required','JSON payload required.',['status'=>400]);
         $source_key=(string)($payload['source_key']??'');
@@ -285,6 +285,7 @@ final class MAGOS_Water_Alert_Publisher {
             }
         }
 
+        if($existing && get_post_status($existing)==='publish') return new WP_Error('magos_water_alert_revision_review_required','Published revisions require a separate review workflow.',['status'=>409]);
         $content=self::render_content($payload);
         $featured=absint($post['featured_media_id']??0);
         if($featured && (get_post_type($featured)!=='attachment' || !wp_attachment_is_image($featured))) {
@@ -292,7 +293,7 @@ final class MAGOS_Water_Alert_Publisher {
         }
 
         $data=[
-            'post_type'=>'post','post_status'=>'publish','post_title'=>$title,
+            'post_type'=>'post','post_status'=>'draft','post_title'=>$title,
             'post_name'=>$slug,'post_excerpt'=>$excerpt,'post_content'=>$content,
             'post_category'=>[$category]
         ];
@@ -312,6 +313,25 @@ final class MAGOS_Water_Alert_Publisher {
         if($featured) set_post_thumbnail($post_id,$featured);
         clean_post_cache($post_id);
         return self::response($post_id,$existing?'UPDATE_EXISTING':'CREATE_NEW',$source_key,$fingerprint);
+    }
+
+    static function approve($request) {
+        $secret = defined('MAGOS_WATER_ALERT_APPROVAL_TOKEN') ? constant('MAGOS_WATER_ALERT_APPROVAL_TOKEN') : getenv('MAGOS_WATER_ALERT_APPROVAL_TOKEN');
+        $provided = (string)$request->get_header('x-magos-approval-token');
+        if (!is_string($secret) || strlen($secret)<32 || hash_equals(self::secret(),$secret) || !hash_equals($secret,$provided)) {
+            return new WP_Error('magos_water_alert_approval_required','Independent operator authorization required.',['status'=>403]);
+        }
+        $key=(string)$request->get_param('source_key');
+        $fingerprint=(string)$request->get_param('content_fingerprint');
+        if(!self::valid_source_key($key)||!self::valid_fingerprint($fingerprint)) return new WP_Error('magos_water_alert_identity_invalid','Invalid approval identity.',['status'=>422]);
+        $id=self::post_by_source_key($key);
+        if(is_wp_error($id))return $id;
+        if(!$id || !hash_equals((string)get_post_meta($id,self::FINGERPRINT_META,true),$fingerprint)) return new WP_Error('magos_water_alert_stale_approval','Draft missing or changed.',['status'=>409]);
+        if(get_post_status($id)==='publish')return self::response($id,'DUPLICATE_NO_OP',$key,$fingerprint);
+        if(get_post_status($id)!=='draft')return new WP_Error('magos_water_alert_not_draft','Only prepared drafts can be approved.',['status'=>409]);
+        $updated=wp_update_post(['ID'=>$id,'post_status'=>'publish'],true);
+        if(is_wp_error($updated))return $updated;
+        return self::response($id,'APPROVED_PUBLISH',$key,$fingerprint);
     }
 
     static function response($post_id,$state,$source_key,$fingerprint) {
@@ -373,8 +393,12 @@ final class MAGOS_Water_Alert_Publisher {
         add_action('wp_enqueue_scripts',[__CLASS__,'assets']);
         add_action('wp_head',[__CLASS__,'output_faq_schema'],30);
         add_action('rest_api_init',function(){
+            register_rest_route(self::NS,'/water-alert/prepare',[
+                'methods'=>'POST','callback'=>[__CLASS__,'prepare'],
+                'permission_callback'=>[__CLASS__,'auth']
+            ]);
             register_rest_route(self::NS,'/water-alert/publish',[
-                'methods'=>'POST','callback'=>[__CLASS__,'publish'],
+                'methods'=>'POST','callback'=>[__CLASS__,'approve'],
                 'permission_callback'=>[__CLASS__,'auth']
             ]);
             register_rest_route(self::NS,'/water-alert/status',[

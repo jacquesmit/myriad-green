@@ -9,7 +9,7 @@ const { LiveAgentAuthority } = require('../agents/live-agent-authority');
 const { WorkflowRunner, WorkflowInputError } = require('../workflows/runner');
 const { listWorkflows } = require('../workflows/catalog');
 const { buildPublicationPlan } = require('../content/water-alert-publisher');
-const { makeWordPressWaterAlertPublisher } = require('../content/wordpress-water-alert-publisher');
+const { makeWordPressWaterAlertPublisher, scheduledPublicationOutcome } = require('../content/wordpress-water-alert-publisher');
 const { EventProcessor } = require('../processor/event-processor');
 const {
   GovernedProcessorRegistry,
@@ -692,12 +692,8 @@ function createRuntimeApp({
         plan,notice:plan.notice||notice,
         featuredMediaId:Number.isInteger(waterAlertFeaturedMediaId)?waterAlertFeaturedMediaId:0
       });
-      const status=['CREATE_NEW','UPDATE_EXISTING','DUPLICATE_NO_OP'].includes(result.state)
-        && result.verified===true ? 200 :
-        result.state==='REVIEW_REQUIRED' ? 202 : 503;
-      return res.status(status).json({
-        ...result,endpoint_mode:'WORDPRESS_PUBLISH_AND_READBACK'
-      });
+      const outcome=scheduledPublicationOutcome(result);
+      return res.status(outcome.status).json(outcome.body);
     }catch(error){
       return res.status(503).json({error:'WATER_ALERT_PUBLISHER_UNAVAILABLE',detail:error.message});
     }
