@@ -28,48 +28,99 @@ test('publisher fails closed without dedicated credential or approved origin',as
  assert.equal((await makeWordPressWaterAlertPublisher({secret:''}).publish({plan,notice})).reason_code,'WP_ALERT_CREDENTIAL_NOT_CONFIGURED');
  assert.equal((await makeWordPressWaterAlertPublisher({secret,siteUrl:'https://evil.example'}).publish({plan,notice})).reason_code,'WP_ALERT_ORIGIN_NOT_APPROVED');
 });
-test('create publication requires canonical readback public markers FAQ schema and sitemap',async()=>{
- let statusCalls=0;
- const sourceHash=require('../content/wordpress-water-alert-publisher').sourceHash(plan.source_key);
- const request=async(url,opts)=>{
-   const u=new URL(url);
-   if(u.pathname==='/wp-json/mgos/v1/water-alert/status'){
-     statusCalls++;
-     if(statusCalls===1)return response(404,{state:'NOT_FOUND'});
-     return response(200,{state:'READ_BACK',post_id:10620,status:'publish',url:'https://myriadgreen.co.za/journal/test-water-alert/',source_key:plan.source_key,content_fingerprint:plan.content_fingerprint});
-   }
-   if(u.pathname==='/wp-json/mgos/v1/water-alert/publish'){
+const approvalToken='independent-operator-approval-token-for-tests-only';
+function mockWordPress({wrongPublic=false,failPublish=false,wrongDraftReadback=false}={}){
+ const calls=[];
+ let record=null, writes=0, publications=0;
+ const url='https://myriadgreen.co.za/journal/test-water-alert/';
+ const identity={source_key:plan.source_key,content_fingerprint:plan.content_fingerprint};
+ const request=async(raw,opts)=>{
+   const u=new URL(raw); calls.push(u.pathname);
+   if(u.pathname.endsWith('/prepare')){
      assert.equal(opts.headers.Authorization,'Bearer '+secret);
      const body=JSON.parse(opts.body);
-     assert.equal(body.source_key,plan.source_key);
-     return response(200,{state:'CREATE_NEW',post_id:10620,status:'publish',url:'https://myriadgreen.co.za/journal/test-water-alert/',source_key:plan.source_key,content_fingerprint:plan.content_fingerprint});
+     assert.equal(body.source_key,identity.source_key);
+     assert.equal(body.content_fingerprint,identity.content_fingerprint);
+     assert.equal(opts.headers['X-MAGOS-Approval-Token'],undefined);
+     if(record)return response(200,{...record,state:'DUPLICATE_NO_OP'});
+     writes++;
+     record={post_id:10620,status:'draft',url,...identity};
+     return response(200,{...record,state:'CREATE_NEW'});
+   }
+   if(u.pathname.endsWith('/status')){
+     assert.equal(u.searchParams.get('source_key'),identity.source_key);
+     if(!record)return response(404,{state:'NOT_FOUND'});
+     return response(200,{...record,state:'READ_BACK',...(wrongDraftReadback&&record.status==='draft'?{post_id:999}:{})});
+   }
+   if(u.pathname.endsWith('/publish')){
+     assert.equal(opts.headers.Authorization,'Bearer '+secret);
+     assert.equal(opts.headers['X-MAGOS-Approval-Token'],approvalToken);
+     assert.deepEqual(JSON.parse(opts.body),identity);
+     if(failPublish)throw Error('transport unavailable');
+     if(!record)return response(409,{});
+     if(record.status==='publish')return response(200,{...record,state:'DUPLICATE_NO_OP'});
+     publications++;
+     record={...record,status:'publish'};
+     return response(200,{...record,state:'APPROVED_PUBLISH'});
    }
    if(u.pathname==='/journal/test-water-alert/'){
-     return response(200,null,{text:'<div data-mgos-source="'+sourceHash+'" data-mgos-fingerprint="'+plan.content_fingerprint+'"></div><script type="application/ld+json">{"@type":"FAQPage"}</script>'});
+     assert.equal(record.status,'publish');
+     return response(200,null,{text:wrongPublic?'wrong page':'<div data-mgos-source="'+require('../content/wordpress-water-alert-publisher').sourceHash(identity.source_key)+'" data-mgos-fingerprint="'+identity.content_fingerprint+'"></div><script type="application/ld+json">{"@type":"FAQPage"}</script>'});
    }
-   if(u.pathname==='/post-sitemap.xml')return response(200,null,{text:'<loc>https://myriadgreen.co.za/journal/test-water-alert/</loc>'});
-   throw Error('unexpected '+url);
+   if(u.pathname==='/post-sitemap.xml')return response(200,null,{text:'<loc>'+url+'</loc>'});
+   throw Error('unexpected '+raw);
  };
- const p=makeWordPressWaterAlertPublisher({secret,request,sitemapDelayMs:0});
- const out=await p.publish({plan,notice});
- assert.equal(out.state,'CREATE_NEW');
+ return {request,calls,get writes(){return writes;},get publications(){return publications;},get record(){return record;}};
+}
+test('prepare and independent approval require canonical readback, public markers, FAQ schema and sitemap; replay is idempotent',async()=>{
+ const wp=mockWordPress();
+ const p=makeWordPressWaterAlertPublisher({secret,request:wp.request,sitemapDelayMs:0});
+ const args={plan,notice};
+ const draft=await p.publish(args);
+ assert.equal(draft.state,'AWAITING_APPROVAL');
+ assert.equal(draft.draft_readback,true);
+ assert.equal(draft.verified,false);
+ assert.equal(wp.record.status,'draft');
+ assert.equal(wp.publications,0);
+ const replayDraft=await p.publish(args);
+ assert.equal(replayDraft.post_id,draft.post_id);
+ assert.equal(wp.writes,1);
+ for(const token of [undefined,'short',secret]){
+   assert.equal((await p.approve({...args,approvalToken:token})).reason_code,'WP_ALERT_APPROVAL_REQUIRED');
+ }
+ assert.equal(wp.calls.filter(x=>x.endsWith('/publish')).length,0);
+ const out=await p.approve({...args,approvalToken});
+ assert.equal(out.state,'APPROVED_PUBLISH');
  assert.equal(out.verified,true);
  assert.equal(out.sitemap_verified,true);
+ assert.equal(out.public_readback,true);
+ assert.equal(out.faq_schema_verified,true);
+ assert.equal(out.post_id,draft.post_id);
+ const replay=await p.approve({...args,approvalToken});
+ assert.equal(replay.state,'DUPLICATE_NO_OP');
+ assert.equal(replay.verified,true);
+ assert.equal(replay.post_id,out.post_id);
+ assert.equal(wp.writes,1);
+ assert.equal(wp.publications,1);
 });
-test('public readback mismatch prevents success claim',async()=>{
- let statusCalls=0;
- const request=async(url)=>{
-   const u=new URL(url);
-   if(u.pathname.includes('/status')){
-     statusCalls++; return statusCalls===1?response(404,{}):response(200,{state:'READ_BACK',post_id:1,status:'publish',url:'https://myriadgreen.co.za/journal/a/',source_key:plan.source_key,content_fingerprint:plan.content_fingerprint});
-   }
-   if(u.pathname.includes('/publish'))return response(200,{state:'CREATE_NEW',post_id:1,status:'publish',url:'https://myriadgreen.co.za/journal/a/',source_key:plan.source_key,content_fingerprint:plan.content_fingerprint});
-   if(u.pathname==='/journal/a/')return response(200,null,{text:'wrong page'});
-   throw Error('unexpected');
- };
- const out=await makeWordPressWaterAlertPublisher({secret,request}).publish({plan,notice});
+test('public readback mismatch prevents success claim after independent approval',async()=>{
+ const wp=mockWordPress({wrongPublic:true});
+ const p=makeWordPressWaterAlertPublisher({secret,request:wp.request});
+ assert.equal((await p.prepare({plan,notice})).state,'AWAITING_APPROVAL');
+ const out=await p.approve({plan,notice,approvalToken});
  assert.equal(out.state,'REVIEW_REQUIRED');
  assert.equal(out.reason_code,'WP_ALERT_PUBLIC_MARKER_MISMATCH');
+ assert.notEqual(out.verified,true);
+});
+test('draft mismatch blocks prepare success and approval transport failure preserves the draft',async()=>{
+ const wrong=mockWordPress({wrongDraftReadback:true});
+ const failed=mockWordPress({failPublish:true});
+ assert.equal((await makeWordPressWaterAlertPublisher({secret,request:wrong.request}).prepare({plan,notice})).reason_code,'WP_ALERT_DRAFT_READBACK_MISMATCH');
+ const p=makeWordPressWaterAlertPublisher({secret,request:failed.request});
+ assert.equal((await p.prepare({plan,notice})).state,'AWAITING_APPROVAL');
+ assert.equal((await p.approve({plan,notice,approvalToken})).reason_code,'WP_ALERT_PUBLISH_UNAVAILABLE');
+ assert.equal(failed.record.status,'draft');
+ assert.equal(failed.publications,0);
 });
 test('area discovery accepts only exact published Myriad Green title/slug matches',async()=>{
  const request=async()=>response(200,[
