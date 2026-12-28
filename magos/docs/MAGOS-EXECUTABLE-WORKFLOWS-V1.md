@@ -41,6 +41,10 @@ Long-term product option: a multi-tenant MAGOS OS with subscription packages for
 
 **Acceptance:** documentation is not runtime implementation. A role becomes operational only when each claimed capability has exact-SHA test evidence, authorized hosted execution where applicable, canonical readback, same-key replay/recovery, tenant/permission and escalation checks, and monitored role outcomes. Retain independent approval gates and existing release requirements. Report DOCUMENTED, IMPLEMENTED, DEPLOYED and VALIDATED separately. No new runtime, production release, client transaction, role activation or queue change is authorized by this entry.
 
+## 28 December 2026 — operating procedures and integration inventory
+
+Owner-directed future work: [business procedures and integration inventory](MAGOS-BUSINESS-PROCEDURES-AND-INTEGRATIONS.md), including the full-meaning-first abbreviation rule, first enquiry-to-quotation procedure, existing interchangeable-adapter direction and a proposed Model Context Protocol (MCP) interface. Reconcile and implement actual gaps through existing governed workflows only after staging and approved prioritization. This is documentation, not a new runtime, proof of implementation or change to Skydive’s active scope, queue or resume point.
+
 ## Executable capabilities on this branch
 
 | Workflow ID | Human name | Existing processor reused | Initial implementation |
