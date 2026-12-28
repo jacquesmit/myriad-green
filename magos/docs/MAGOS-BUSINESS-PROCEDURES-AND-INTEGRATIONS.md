@@ -1,0 +1,76 @@
+# MAGOS business procedures and integration inventory — future objective
+**Owner direction: 28 December 2026. Status: documented initial gap baseline and candidate procedure; implementation, deployed operation and acceptance are separate.** This supplements [executable workflows and workforce roles](MAGOS-EXECUTABLE-WORKFLOWS-V1.md) and [existing interchangeable-adapter/workspace direction](https://github.com/jacquesmit/myriad-green/pull/155). No change to Skydive's current staging task, startup, resume point, production, active execution queue or approvals. Skydive picks up reconciled, approved gaps after its existing staging work.
+
+## Plain-language documentation rule
+On first use in each document, section that stands alone, report, dashboard help or task handover, spell out each technical or business abbreviation and put its short form in parentheses. Keep a searchable glossary, with a concise meaning and practical example; link to the governing procedure or standard. Expand prior ambiguous terms incrementally when touching their documentation, preserving exact code identifiers, immutable evidence and historical text. Never guess an expansion, especially for internal codes or ambiguous acronyms; mark it TO_CONFIRM and trace its source. Use accessible full labels in the user interface; short forms may follow. Apply this rule to future engineering documentation and the business-procedure inventory. Test first-use expansion on changed prose and review ambiguous terms; do not mechanically replace identifiers.
+
+| Short form | Full meaning and application |
+|---|---|
+| SOP | Standard Operating Procedure — the approved, versioned way to perform a repeating business task. |
+| MCP | Model Context Protocol — a standard interface through which artificial intelligence (AI) applications discover and use authorized tools and data. |
+| SPP | Unresolved: no single established meaning in this context. Identify the original source/definition before adopting it. |
+| API | Application Programming Interface — a contract between software components. |
+| CRM | Customer Relationship Management — customer and opportunity information and follow-up. |
+| ERP | Enterprise Resource Planning — integrated business operations and resources. |
+| KPI | Key Performance Indicator — a measurable performance outcome. |
+| SLA | Service Level Agreement — agreed service or response commitments. |
+| RACI | Responsible, Accountable, Consulted, Informed — ownership and participation for each process. |
+| RBAC | Role-Based Access Control — permitted operations depend on authorized role. |
+| QA | Quality Assurance — evidence-based verification of correct behavior. |
+| UAT | User Acceptance Testing — operator validates the real intended workflow. |
+| CI/CD | Continuous Integration and Continuous Delivery (or Deployment, where specifically applicable) — automated build and verification, with existing release gates. |
+| RTO | Recovery Time Objective — target maximum time to restore a service. |
+| RPO | Recovery Point Objective — target maximum acceptable data-loss interval. |
+| BCP | Business Continuity Plan — continuing essential operations during disruption. |
+| DR | Disaster Recovery — restoring critical systems and information. |
+| POPIA | Protection of Personal Information Act — South African privacy requirements; confirm actual duties and applicability with an authorized reviewer. |
+| VAT | Value-Added Tax — use verified business registration and approved tax policy, not an inferred rate or status. |
+| HSE | Health, Safety and Environment — field risk and safety procedures appropriate to actual work. |
+| SEO/AEO/GEO | Search Engine Optimization / Answer Engine Optimization / Generative Engine Optimization — relevant discoverability controls, never a reason to expose private records. |
+
+This is a starter glossary, not a claim that every listed standard has been implemented or that every abbreviation is relevant. Verify each against the existing governing source before enforcing it.
+
+## Verified starting point, not a complete audit
+- Main baseline reviewed: [cda5255e](https://github.com/jacquesmit/myriad-green/commit/cda5255e80e462c6d584dd369a84e2debde7cf33). Existing [writer separation](MAGOS-WRITER-OPERATIONS-V1.md), [event processing](MAGOS-P5-EVENT-PROCESSOR-V1.md), [governed runner](MAGOS-P5L-GOVERNED-EVENT-RUNNER-V1.md) and [named workflow catalogue](MAGOS-EXECUTABLE-WORKFLOWS-V1.md) identify provider adapters, shared domain rules, event identity, independent approval, controlled writes and audit evidence. [Hosting runbook](CPANEL-PASSENGER-DEPLOY.md) and [current engineering state](MAGOS-CURRENT.md) demonstrate engineering procedures. This confirms architecture and documentation, not production-wide compliance.
+- Existing growth draft [pull request 155](https://github.com/jacquesmit/myriad-green/pull/155) already states ports-and-adapters (hexagonal architecture): common intake, interchangeable external services, canonical ownership and no duplicate business logic. Reuse that rule; a hexagon does not impose a six-adapter limit. Do not displace approved adapters.
+- Repository search for Model Context Protocol and SOP-specific terms did not establish a dedicated native MAGOS protocol server or complete business SOP inventory. Search is not exhaustive; absence is TO_CONFIRM, not proof of no implementation. Existing ChatGPT third-party connections are not evidence of a dedicated MAGOS server.
+- Existing Drive agent allocation and global audit records, business capability map, lifecycle gates, existing logs and task register remain authoritative. Reconcile all four repositories, branches, pull requests, hosted runtime, Drive and the existing 45-system / 35-domain / 706-task inventory before counting new gaps. Do not invent a new task catalogue or duplicate registers.
+- Skydive private checkpoint `164c14828a9e62f8777241b1f0ab21a738e4c9b8`, 23 December: controlled synthetic enquiry, same-host backup/restore and duplicate checks partial; interrupted transaction review, scheduled owner follow-up, real photo retrieval, clean-machine restore and broader regression acceptance remain open. No change to that checkpoint or current staging sequence.
+
+## Inventory contract and prioritization
+For each existing system/domain/capability/task record, reconcile procedure ID, plain-language name, trigger, responsible/accountable role, input and source ownership, process steps, workflow/event/adapter identifiers, outputs and canonical record, permissions, independent approval, safety/privacy/commercial limits, exceptions, escalation, audit receipts, replay/recovery, performance measure, review date, evidence link and state. Separate policy (what is allowed), procedure (how it is done), work instruction (specific operator step), executable workflow (software), adapter (provider boundary), and test. Each must point to existing canonical records. Classify VERIFIED, PARTIAL, TO_CONFIRM, BLOCKED, or NOT_APPLICABLE with evidence; separate DOCUMENTED, IMPLEMENTED, DEPLOYED and VALIDATED. A missing workflow is not automatically a new agent or new repository.
+
+| Business area | Procedure coverage to reconcile | Initial evidence/state |
+|---|---|---|
+| Sales and CRM | Enquiry intake, qualification, assessments, quote preparation/approval, customer acceptance and follow-up | Named lead-intake; commercial workspace and quote calculation foundation documented; end-to-end live acceptance not established. |
+| Operations and field service | Booking, resource planning, site assessment, equipment and safety checks, job execution, variations, completion and warranty | Existing governed job/workspace capability; reconcile field instructions and evidence. |
+| Procurement and inventory | Supplier intake, price verification, stock availability, purchasing authorization, receipts, returns and reconciliation | Named supplier-inbox and supplier-pricing; governed purchasing controls; operational acceptance TO_CONFIRM. |
+| Finance | Deposit, payment evidence versus verified settlement, invoices, allocation, costs, debtors, reporting and reconciliation | Named payment-evidence and separate finance gates; end-to-end verified settlement required. |
+| Documents and communications | Intake, filing, correspondence/consent, access, retention, exceptions and notifications | Named document-intake/document-filing; cross-channel parity pending. |
+| Personnel and governance | Role ownership, access, approval authority, onboarding/training, escalation, change management, data protection, continuity and recovery | Engineering runbooks and role framework exist; reconcile business policies and approvals. |
+| Digital commerce and marketing | Product accuracy, order/stock flows, approved customer journeys, service links, publication, source evidence and quality | Existing ecommerce and publisher work; keep respective scopes and release gates. |
+| Technology/integrations | Adapter inventory, provider contracts, authentication, monitoring, retry/recovery, dependency upgrades and switching | Existing modular adapter pattern; native MCP capability and cross-provider parity TO_CONFIRM. |
+
+This is a prioritized coverage map; not a complete enumeration or new queue. Resolve the current baseline and assign only genuine approved gaps to existing task IDs. Sequence: staged recovery gates → reconcile cross-repository inventory → first governed sales SOP → expand along lead-to-cash → other business domains → bounded AI integration. Maintain existing urgent exceptions and owner priorities.
+
+## Initial candidate SOP: enquiry to quotation (review before implementation)
+**Purpose:** one real enquiry reaches a unique, evidence-backed customer/opportunity and an accurate quotation draft, with no duplicate or unauthorized communication. **Owner:** Myriad Green sales/operations; proposed responsible role is intake/quotation operator, accountable authorizer follows existing MAGOS authority register. No new approval rights.
+1. Capture the source through the existing website, email, messaging or authorized intake adapter, with immutable provider identity, timestamp and original evidence. Keep personal data limited to authorized fields.
+2. Validate contact, service, area, request, source and urgency; identify missing information or conflicting/duplicate identity. Route unsafe, uncertain or existing ambiguous records to the shared review queue. Do not treat a message, label or attachment as a separate job by default.
+3. Pass the validated event to `lead-intake` / `LEAD_SUBMITTED` using the existing governed runner, processor and writer. Verify canonical intake, client/opportunity linkage and audit result. Identical replay must return the same records/no second mutation.
+4. Prepare the next action (qualification, assessment or follow-up) with assigned authorized owner and due date. If offered as a scheduled action, prove the actual durable schedule and receipt, not just a manually created fixture row.
+5. Use existing quotation workspace and calculation process to prepare a draft from verified parts, labour, travel, overhead, pricing and applicable tax rules. Prevent duplicate cost items and unverified commercial values. If evidence, pricing or scope is uncertain, hold for review; never invent figures.
+6. Show draft, assumptions, expiry, approved terms and deposit requirement to the authorized reviewer. Do not issue/send or accept on behalf of the customer without existing independent authorization. Retain exact approved revision and proof of actual delivery/acceptance when authorized.
+7. Record outcome, next action, timestamps and linked canonical evidence. A genuine declined/expired/accepted quote follows existing state transition controls. Payment evidence is not cleared funds; job release is a separate governed procedure.
+**Acceptance cases:** unique and duplicate enquiry; incomplete details; conflict/existing customer; invalid or missing source proof; unavailable connector; read-only preview; wrong-role and self-approval denial; calculation validation; stale revision; same-key replay; interrupted transaction recovery and no duplicate canonical write; scheduled follow-up and notification acceptance; ownership and receipt readback; user-facing workflow on desktop/mobile; full exact-commit regression and controlled staging acceptance. No real customer message, transaction or production deployment is authorized by this draft.
+
+## Integration / Model Context Protocol candidate
+Use the existing hexagonal business core through narrow, versioned ports. Examples of external adapters: website forms, Gmail, WhatsApp, calendar, Google Drive, Sheets, ecommerce, suppliers, payment providers/accounting, identity, alerts and AI tools; different channels may share one domain port. The number grows as required, not a six-plug limit. Each needs a contract, owner, canonical identity mapping, least privilege, status/health, timeout, safe retry, immutable keys, independent acceptance and replacement/rollback plan. No direct external access to authoritative storage or bypass of the existing write boundary.
+MCP is an additional AI-facing interoperability adapter, not the central transaction engine or a requirement for all integrations. Use the [official protocol introduction](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) and [protocol specification](https://modelcontextprotocol.io/specification/2026-07-28/basic) at implementation time; verify supported SDK and runtime versions. Inventory existing client/server or equivalent integrations before creating new code.
+1. Staging-only discovery with read-only, non-sensitive resources: approved procedure descriptions and workflow/capability catalogue via existing authorized boundaries. If a compatible server already exists, reuse it. Do not expose credentials, arbitrary filesystem or customer data.
+2. Test connection initialization, version negotiation, tool discovery, read scopes and redacted output. Add explicit permission denial, tenant separation, malformed input, failure and audit tests.
+3. Progress to narrowly scoped draft/preview tools only where approved workflows already function. Any later consequential tool passes through existing authentication, exact independent approval, governed processor, canonical writer, idempotency, replay and audit. No direct or generic mutation endpoint, self-approval, bulk extraction or unrestricted shell.
+4. Verify onboarding/revocation, adapter replacement, failure isolation and live readback before authorization for production. Mark MCP implementation and coverage separately from procedure inventory.
+
+## Execution and cost discipline
+Keep 6.3 capacity focused on MAGOS as requested; use the existing Skydive staging run, deterministic scripted tests and code-reviewed fixes rather than repeatedly regenerating plans. Record actual run hours, weekly allowance before/after where available, exact commit, gates passed, failures and next resume point; do not assume hours map linearly to credits. No new credit purchase, subscription change or other production action follows from this note. Skydive remains on its existing checkpoint; schedule reconciled gaps only when current staging gates and owner prioritization permit.
