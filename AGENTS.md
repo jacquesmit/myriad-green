@@ -199,3 +199,7 @@ GitHub main protection is active; verified through the owner-authenticated GitHu
 
 ## Mandatory native JavaScript compatibility — 20 December 2026
 At every relevant engineering startup, read the canonical [native JavaScript adoption and compatibility standard](magos/docs/MAGOS-JAVASCRIPT-STANDARD.md). Run the existing preflight, inspect actual feature availability and target compatibility; use suitable native APIs only when justified, with tested compatible paths and preserved authority/release gates. Record adoption or exclusions. No forced migration or production deployment.
+
+
+## Standing Myriad Green Journal design standard V4 — 28 December 2026
+For all relevant future Journal publishing or design work, read and apply [Journal Design Standard V4](docs/design/JOURNAL-DESIGN-STANDARD-V4.md). Preserve the validated responsive layout, compact service and product cards, actual product/media links, official-source and related cards, actual topic tags and the premium fine-gold-bordered, softly shadowed, subtly brand/category-tinted chips. V4 remains the standing design baseline with no automatic expiry until Jacques explicitly approves a superseding version. Preserve existing source, editorial, duplicate, authorization, release and SEO/QA safeguards; adapt to subject and current verified catalogue. This documentation does not authorize unrelated redesign, production deployment, or MAGOS/Skydive runtime changes.
