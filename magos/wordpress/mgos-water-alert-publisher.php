@@ -385,3 +385,327 @@ final class MAGOS_Water_Alert_Publisher {
     }
 }
 MAGOS_Water_Alert_Publisher::init();
+
+
+/**
+ * Server-owned discovery stage. This is intentionally not a publisher:
+ * a reachable listing, HTML digest or exact social ID is NOT factual
+ * verification, ACTIVE eligibility, or approval for the old V1 renderer.
+ * All receipts are merged into the existing Journal option, not a new ledger.
+ */
+final class MAGOS_Water_Alert_Host_Collector {
+    const HOOK = 'mgos_water_alert_host_collect';
+    const GROUP = 'magos-water-alert';
+    const LEDGER = 'mg_journal_publisher_receipt_v1';
+    const LOCK = 'mg_journal_host_collector_lock_v1';
+    const MAX_BYTES = 1048576;
+    const MAX_CANDIDATES = 12;
+    const ROUTES = [
+        'CITY_OF_TSHWANE'=>[
+            ['kind'=>'OFFICIAL_LISTING','url'=>'https://www.tshwane.gov.za/?page_id=828'],
+            ['kind'=>'OFFICIAL_SOCIAL','url'=>'https://x.com/CityTshwane','account'=>'CityTshwane']
+        ],
+        'JOHANNESBURG_WATER'=>[
+            ['kind'=>'OFFICIAL_LISTING','url'=>'https://www.johannesburgwater.co.za/daily-water-notices/'],
+            ['kind'=>'OFFICIAL_LISTING','url'=>'https://www.johannesburgwater.co.za/media/media-statement/customer-notices/'],
+            ['kind'=>'OFFICIAL_SOCIAL','url'=>'https://x.com/JHBWater','account'=>'JHBWater'],
+            ['kind'=>'OFFICIAL_SOCIAL','url'=>'https://x.com/JohannesburgWater','account'=>'JohannesburgWater']
+        ],
+        'RAND_WATER'=>[
+            ['kind'=>'OFFICIAL_LISTING','url'=>'https://www.randwater.co.za/'],
+            ['kind'=>'OFFICIAL_LISTING','url'=>'https://randwater.co.za/mediastatements.php'],
+            ['kind'=>'OFFICIAL_SOCIAL','url'=>'https://x.com/Rand_Water','account'=>'Rand_Water'],
+            ['kind'=>'OFFICIAL_SOCIAL','url'=>'https://x.com/RandWater','account'=>'RandWater']
+        ],
+        'SECONDARY_DISCOVERY'=>[
+            ['kind'=>'SECONDARY_LISTING','url'=>'https://www.enca.com/news-top-stories'],
+            ['kind'=>'SECONDARY_LISTING','url'=>'https://www.ewn.co.za/']
+        ]
+    ];
+    const HOSTS = [
+        'CITY_OF_TSHWANE'=>['tshwane.gov.za'],
+        'JOHANNESBURG_WATER'=>['johannesburgwater.co.za','joburg.org.za'],
+        'RAND_WATER'=>['randwater.co.za'],
+        'SECONDARY_DISCOVERY'=>['enca.com','ewn.co.za']
+    ];
+
+    static function enabled() {
+        return defined('MAGOS_WATER_ALERT_HOST_COLLECTOR_ENABLED') &&
+            constant('MAGOS_WATER_ALERT_HOST_COLLECTOR_ENABLED') === true;
+    }
+
+    static function time_sast() {
+        return (new DateTimeImmutable('now',new DateTimeZone('Africa/Johannesburg')))->format(DATE_ATOM);
+    }
+
+    static function host($url) {
+        $parts = wp_parse_url($url);
+        if (!$parts || ($parts['scheme']??'') !== 'https' || empty($parts['host']) ||
+            isset($parts['port']) || isset($parts['user']) || isset($parts['pass'])) return '';
+        return preg_replace('/^www\./i','',strtolower($parts['host']));
+    }
+
+    static function approved_url($provider,$url,$route) {
+        $host=self::host($url);
+        if(!$host) return false;
+        if(($route['kind']??'')==='OFFICIAL_SOCIAL'){
+            if($host!=='x.com' || empty($route['account'])) return false;
+            $path=wp_parse_url($url,PHP_URL_PATH)??'';
+            return (bool)preg_match('~^/'.preg_quote($route['account'],'~').'(?:/status/[0-9]+)?/?$~iD',$path);
+        }
+        return in_array($host,self::HOSTS[$provider]??[],true);
+    }
+
+    static function resolve_url($base,$href) {
+        $href=html_entity_decode(trim($href),ENT_QUOTES|ENT_HTML5,'UTF-8');
+        if($href==='' || $href[0]==='#' || str_starts_with($href,'//')) return '';
+        if(str_starts_with($href,'https://')) return preg_replace('/#.*$/','',$href);
+        if(preg_match('/^[a-z][a-z0-9+.-]*:/i',$href)) return '';
+        $b=wp_parse_url($base);
+        if(!$b || empty($b['host'])) return '';
+        $origin='https://'.$b['host'];
+        if($href[0]==='/') return preg_replace('/#.*$/','',$origin.$href);
+        $path=$b['path']??'/';
+        if($href[0]==='?') return preg_replace('/#.*$/','',$origin.$path.$href);
+        return preg_replace('/#.*$/','',$origin.substr($path,0,strrpos($path,'/')+1).$href);
+    }
+
+    static function text($value,$limit=400) {
+        $value=trim(preg_replace('/\s+/u',' ',wp_strip_all_tags((string)$value))??'');
+        return function_exists('mb_substr') ? mb_substr($value,0,$limit) : substr($value,0,$limit);
+    }
+
+    static function relevance($title) {
+        return (bool)preg_match('/\b(water\s+(?:supply|outage|interruptions?|restrictions?|quality|shortage|pressure|shutdown)|low\s+(?:water\s+)?pressure|reservoirs?|tankers?|pump\s+station|pipeline|burst\s+pipe|water\s+treatment|water\s+network|bulk\s+supply|boil.water)\b/i',$title);
+    }
+
+    static function collect_candidates($provider,$route,$body) {
+        if(!class_exists('DOMDocument') || !class_exists('DOMXPath')) return ['error'=>'PHP_DOM_UNAVAILABLE','candidates'=>[]];
+        $dom=new DOMDocument();
+        $prior=libxml_use_internal_errors(true);
+        try {
+            if(!$dom->loadHTML('<?xml encoding="UTF-8">'.$body,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING)){
+                return ['error'=>'HTML_PARSE_FAILED','candidates'=>[]];
+            }
+            $xp=new DOMXPath($dom);
+            $found=[];
+            foreach($xp->query('//a[@href]') as $a){
+                $url=self::resolve_url($route['url'],$a->getAttribute('href'));
+                if(!$url || $url===$route['url'] || !self::approved_url($provider,$url,$route)) continue;
+                $title=self::text($a->textContent,300);
+                $identity=null;
+                if(($route['kind']??'')==='OFFICIAL_SOCIAL'){
+                    $socialPath=wp_parse_url($url,PHP_URL_PATH)??'';
+                    if(!preg_match('~/status/([0-9]+)/*$~D',$socialPath,$m)) continue;
+                    $identity='x:'.$m[1];
+                }else{
+                    // A nav link or generic "read more" is not a candidate.
+                    // On the Tshwane listing the real heading is the anchor itself.
+                    if(!self::relevance($title)) continue;
+                    if(preg_match('/[?&]p=([0-9]+)(?:&|$)/D',$url,$m) && $provider!=='SECONDARY_DISCOVERY') $identity='web:'.$m[1];
+                }
+                if(isset($found[$url])) continue;
+                $found[$url]=[
+                    'url'=>$url,'title'=>$title,'candidate_identity'=>$identity,
+                    'state'=>'DISCOVERY_ONLY_REVIEW_REQUIRED',
+                    'publication_eligible'=>false,'kind'=>$route['kind']
+                ];
+                if(count($found)>=self::MAX_CANDIDATES) break;
+            }
+            return ['candidates'=>array_values($found)];
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($prior);
+        }
+    }
+
+    static function acquire($provider,$route) {
+        $out=['url'=>$route['url'],'kind'=>$route['kind'],'attempted_at_sast'=>self::time_sast(),
+            'state'=>'SOURCE_UNAVAILABLE','publication_eligible'=>false,'candidates'=>[]];
+        if(!self::approved_url($provider,$route['url'],$route)){
+            $out['error']='URL_NOT_APPROVED'; return $out;
+        }
+        // A route failing does not mean there are no alerts. Keep TLS
+        // validation on; never bypass a 526 or provider access restriction.
+        $r=wp_safe_remote_get($route['url'],[
+            'timeout'=>4,'redirection'=>0,'sslverify'=>true,
+            'limit_response_size'=>self::MAX_BYTES+1,
+            'headers'=>['Accept'=>'text/html,application/xhtml+xml']
+        ]);
+        if(is_wp_error($r)){ $out['error']=$r->get_error_code().': '.self::text($r->get_error_message(),300); return $out; }
+        $code=(int)wp_remote_retrieve_response_code($r);
+        $out['http_status']=$code;
+        if($code!==200){ $out['error']='HTTP_'.$code; return $out; }
+        $body=wp_remote_retrieve_body($r);
+        if(!is_string($body) || trim($body)===''){ $out['error']='EMPTY_BODY'; return $out; }
+        if(strlen($body)>self::MAX_BYTES){ $out['error']='RESPONSE_TOO_LARGE_OR_TRUNCATED'; return $out; }
+        $out['sha256']=hash('sha256',$body);
+        $out['bytes']=strlen($body);
+        $out['content_type']=self::text(wp_remote_retrieve_header($r,'content-type'),100);
+        if(!str_contains(strtolower($out['content_type']),'html')){
+            $out['state']='ACCESSIBLE_UNPARSED'; $out['error']='NON_HTML_REQUIRES_EXTRACTOR'; return $out;
+        }
+        $parsed=self::collect_candidates($provider,$route,$body);
+        if(!empty($parsed['error'])){ $out['state']='ACCESSIBLE_UNPARSED'; $out['error']=$parsed['error']; return $out; }
+        $out['candidates']=$parsed['candidates'];
+        $out['state']=$out['candidates']?'DISCOVERY_ONLY_REVIEW_REQUIRED':'ACCESSIBLE_UNPARSED';
+        if(!$out['candidates']) $out['error']='NO_PARSEABLE_RELEVANT_LINKS_NOT_PROOF_OF_NO_ALERTS';
+        return $out;
+    }
+
+
+    static function capture_candidate($provider,$route,$candidate){
+        $url=$candidate['url']??'';
+        $out=['url'=>$url,'candidate_identity'=>$candidate['candidate_identity']??null,
+            'retrieved_at_sast'=>self::time_sast(),'state'=>'REVIEW_REQUIRED','publication_eligible'=>false];
+        if(($route['kind']??'')!=='OFFICIAL_LISTING' || !self::approved_url($provider,$url,$route)){
+            $out['error']='NON_OFFICIAL_WEB_DETAIL_NOT_ELIGIBLE'; return $out;
+        }
+        $r=wp_safe_remote_get($url,['timeout'=>4,'redirection'=>0,'sslverify'=>true,
+            'limit_response_size'=>self::MAX_BYTES+1,'headers'=>['Accept'=>'text/html,application/xhtml+xml,application/pdf']]);
+        if(is_wp_error($r)){ $out['error']=$r->get_error_code().': '.self::text($r->get_error_message(),300); return $out; }
+        $out['http_status']=(int)wp_remote_retrieve_response_code($r);
+        if($out['http_status']!==200){ $out['error']='HTTP_'.$out['http_status']; return $out; }
+        $body=wp_remote_retrieve_body($r);
+        if(!is_string($body)||trim($body)===''||strlen($body)>self::MAX_BYTES){ $out['error']='EMPTY_OR_OVERSIZE_BODY';return $out; }
+        $out['sha256']=hash('sha256',$body);
+        $out['bytes']=strlen($body);
+        $type=strtolower((string)wp_remote_retrieve_header($r,'content-type'));
+        if(!str_contains($type,'html') || !class_exists('DOMDocument') || !class_exists('DOMXPath')){
+            $out['error']='OFFICIAL_MEDIA_OR_PDF_REQUIRES_NATIVE_EXTRACTION_OR_OCR'; return $out;
+        }
+        $dom=new DOMDocument();
+        $prior=libxml_use_internal_errors(true);
+        try {
+            if(!$dom->loadHTML('<?xml encoding="UTF-8">'.$body,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING)){
+                $out['error']='HTML_PARSE_FAILED';return $out;
+            }
+            $xp=new DOMXPath($dom);
+            // Only a document's article-content region, never the entire site
+            // chrome, navigation or footer as if it were factual evidence.
+            $nodes=$xp->query("//article//*[contains(concat(' ',normalize-space(@class),' '),' entry-content ')] | //main//article");
+            $best='';
+            foreach($nodes as $node) {
+                // Omit executable/style content from the stored plain text.
+                foreach(iterator_to_array($xp->query('.//script | .//style | .//noscript',$node)) as $n) if($n->parentNode) $n->parentNode->removeChild($n);
+                $t=self::text($node->textContent,12001);
+                if(strlen($t)>strlen($best))$best=$t;
+            }
+            if(strlen($best)<80){ $out['error']='OFFICIAL_ARTICLE_BODY_NOT_PARSED';return $out; }
+            $out['notice_text']=self::text($best,12000);
+            $out['text_truncated']=strlen($best)>12000;
+            $out['state']='OFFICIAL_TEXT_CAPTURED_REVIEW_REQUIRED';
+            $out['next']='VERIFY_EXACT_NOTICE_DATE_AREAS_MATERIAL_FACTS_AND_CURRENT_STATUS';
+            return $out;
+        } finally {
+            libxml_clear_errors(); libxml_use_internal_errors($prior);
+        }
+    }
+
+    static function persist($provider,$record) {
+        // Re-read immediately before every merge. Existing inline/scheduled
+        // receipts, accepted keys, backlog and acceptance flags are never set here.
+        $ledger=get_option(self::LEDGER,null);
+        if(!is_array($ledger) || !isset($ledger['schema']) || !is_array($ledger['known_records']??null)){
+            throw new RuntimeException('MAGOS_JOURNAL_LEDGER_MISSING_OR_INVALID');
+        }
+        if(!isset($ledger['host_collector'])) $ledger['host_collector']=['schema'=>'MAGOS_HOST_COLLECTION_V1','providers'=>[]];
+        if(!is_array($ledger['host_collector']) || ($ledger['host_collector']['schema']??'')!=='MAGOS_HOST_COLLECTION_V1' ||
+            !is_array($ledger['host_collector']['providers']??null)) throw new RuntimeException('MAGOS_HOST_COLLECTION_SCHEMA_CONFLICT');
+        $ledger['host_collector']['providers'][$provider]=$record;
+        update_option(self::LEDGER,$ledger,false);
+        $readback=get_option(self::LEDGER,null);
+        if(($readback['host_collector']['providers'][$provider]??null)!==$record){
+            throw new RuntimeException('MAGOS_HOST_COLLECTION_READBACK_FAILED');
+        }
+    }
+
+    static function acquire_lock() {
+        $token=wp_generate_uuid4();
+        // Separate nonautoload lock is transient control state, not a job/receipt ledger.
+        if(!add_option(self::LOCK,['token'=>$token,'expires'=>time()+120],'',false)){
+            $old=get_option(self::LOCK);
+            // Fail closed while another worker is active. Clear a stale lease
+            // only after its bounded execution window has elapsed. Next run retries.
+            if(is_array($old) && (int)($old['expires']??PHP_INT_MAX)<time()) delete_option(self::LOCK);
+            throw new RuntimeException('MAGOS_HOST_COLLECTION_LOCKED_RETRY_NEXT_ACTION');
+        }
+        return $token;
+    }
+
+    static function run($provider) {
+        if(!self::enabled()) return;
+        if(!isset(self::ROUTES[$provider])) throw new InvalidArgumentException('MAGOS_HOST_COLLECTION_PROVIDER_INVALID');
+        $lock=self::acquire_lock();
+        try {
+            $receipt=['mode'=>'HOST_ACTION_SCHEDULER_DISCOVERY_ONLY','run_id'=>wp_generate_uuid4(),
+                'provider'=>$provider,'started_at_sast'=>self::time_sast(),
+                'status'=>'IN_PROGRESS','routes'=>[],'publication_performed'=>false,
+                'next'=>'FETCH_REGISTERED_ROUTE','unresolved'=>['FACT_VERIFICATION','V4_PUBLICATION','PUBLIC_QA']];
+            // A terminated callback does not disappear on the next occurrence:
+            // retain the actual unfinished checkpoint and attempted routes (bounded to one previous run).
+            $oldLedger=get_option(self::LEDGER,[]);
+            $previous=$oldLedger['host_collector']['providers'][$provider]??null;
+            if(is_array($previous) && ($previous['status']??'')==='IN_PROGRESS'){
+                unset($previous['previous_incomplete']);
+                $receipt['previous_incomplete']=$previous;
+            }
+            self::persist($provider,$receipt);
+            foreach(self::ROUTES[$provider] as $route){
+                $receipt['next']=$route['url'];
+                self::persist($provider,$receipt);
+                try { $routeResult=self::acquire($provider,$route); }
+                catch(Throwable $e) {
+                    $routeResult=['url'=>$route['url'],'kind'=>$route['kind'],'state'=>'SOURCE_UNAVAILABLE',
+                        'attempted_at_sast'=>self::time_sast(),'error'=>self::text($e->getMessage(),300),
+                        'publication_eligible'=>false,'candidates'=>[]];
+                }
+                $receipt['routes'][]=$routeResult;
+                self::persist($provider,$receipt);
+                // Capture at most one exact official article per listing route.
+                // Other candidates remain referenced for the next verification stage.
+                if($route['kind']==='OFFICIAL_LISTING' && !empty($routeResult['candidates'])){
+                    $eligible=array_values(array_filter($routeResult['candidates'],function($c){
+                        return !empty($c['candidate_identity']) || preg_match('/\b[0-9]{1,2}\s+[A-Za-z]+\s+20[0-9]{2}\b/',$c['title']??'');
+                    }));
+                    if($eligible){
+                        $receipt['next']='CAPTURE_OFFICIAL_DETAIL: '.$eligible[0]['url'];
+                        self::persist($provider,$receipt);
+                        try {$detail=self::capture_candidate($provider,$route,$eligible[0]);}
+                        catch(Throwable $e){$detail=['url'=>$eligible[0]['url'],'state'=>'REVIEW_REQUIRED','error'=>self::text($e->getMessage(),300),'publication_eligible'=>false];}
+                        $receipt['routes'][count($receipt['routes'])-1]['detail']=$detail;
+                        self::persist($provider,$receipt);
+                    }
+                }
+            }
+            $receipt['finished_at_sast']=self::time_sast();
+            $receipt['status']='DISCOVERY_COMPLETE_REVIEW_REQUIRED';
+            $receipt['coverage_status']='PARTIAL_UNTIL_FACT_VERIFICATION_AND_SOURCE_GAPS_RESOLVED';
+            $receipt['next']='EXACT_OFFICIAL_SOURCE_RETRIEVAL_FACT_VERIFICATION_AND_V4_WRITE_GATES';
+            self::persist($provider,$receipt);
+        } finally {
+            $lease=get_option(self::LOCK);
+            if(is_array($lease) && ($lease['token']??null)===$lock) delete_option(self::LOCK);
+        }
+    }
+
+    static function schedule(){
+        if(!self::enabled() || !function_exists('as_has_scheduled_action') || !function_exists('as_schedule_cron_action')) return;
+        // Existing five daily occurrences: 07:15, 10:15, 13:15, 16:15, 19:15 SAST (UTC+2).
+        // Stagger the provider actions slightly; each has its own bounded receipt.
+        // Action Scheduler is a host queue; actual execution depends on its runner.
+        $minutes=[15,17,19,21];
+        foreach(array_keys(self::ROUTES) as $i=>$provider){
+            $args=[$provider];
+            if(!as_has_scheduled_action(self::HOOK,$args,self::GROUP)){
+                as_schedule_cron_action(time()+60,$minutes[$i].' 5,8,11,14,17 * * *',self::HOOK,$args,self::GROUP,true);
+            }
+        }
+    }
+
+    static function init(){
+        add_action('action_scheduler_init',[__CLASS__,'schedule']);
+        add_action(self::HOOK,[__CLASS__,'run'],10,1);
+    }
+}
+MAGOS_Water_Alert_Host_Collector::init();
