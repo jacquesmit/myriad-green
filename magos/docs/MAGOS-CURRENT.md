@@ -694,3 +694,7 @@ Status: DOCUMENTED / NOT IMPLEMENTED. User requested deferred implementation and
 - Securely connect existing schedule to governed runtime route using private credential configuration; no secrets in Git/prompts. Test source failure, OCR uncertainty, secondary-only rejection, unchanged replay, legitimate same-source revision, rollback and unattended execution. Record tested SHA, CI, deployment receipt and live evidence in CURRENT/STATUS/register and Control Hub. No completion claim until all relevant gates pass.
 
 **Next:** inspect current source adapters and publisher/cache code; implement and test on a controlled branch, then use existing host release procedure. Source retrieval root cause and exact fallback availability remain TO_CONFIRM. User approved this scope; this entry is not implementation evidence.
+
+## Future objective — approved distribution policy (29 December 2026)
+
+**Owner-approved future capability (29 December 2026):** [MAGOS Content Publishing & Distribution V1](MAGOS-CONTENT-DISTRIBUTION-V1.md) and its [machine-readable rules](../rules/content-distribution.v1.json) define the existing operator dashboard’s selectable, governed multi-channel publishing, per-item overrides, automatic/manual/disabled profiles, receipt/replay requirements and video-only YouTube eligibility. DOCUMENTED, runtime/integrations/deployment NOT IMPLEMENTED or validated by this policy. Reconcile existing registers/branches before execution; do not change Skydive’s active scope, startup/resume point or scheduled Water Alert Publisher acceptance.
