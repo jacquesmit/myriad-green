@@ -1,0 +1,260 @@
+{
+  "schema_version": "MAGOS_CONTENT_DISTRIBUTION_RULES_V1",
+  "status": "OWNER_APPROVED_POLICY_RUNTIME_NOT_IMPLEMENTED",
+  "effective_date_sast": "2026-12-29",
+  "capability": "content-distribution",
+  "owner": "MAGOS",
+  "scope": [
+    "water_alerts",
+    "journal_articles",
+    "business_announcements",
+    "campaigns",
+    "service_updates",
+    "product_launches",
+    "approved_case_studies",
+    "videos"
+  ],
+  "authority": {
+    "existing_content_publisher_remains_canonical": true,
+    "existing_governed_processor_and_transaction_writer_required": true,
+    "no_parallel_content_or_audit_store": true,
+    "default_new_external_channel_mode": "MANUAL",
+    "automatic_requires_explicit_owner_enablement": true,
+    "unverified_connection_blocks_delivery": true,
+    "manual_requires_authorized_confirmation": true,
+    "disable_all_override": true,
+    "website_publish_not_blocked_by_social_failure": true
+  },
+  "dashboard": {
+    "location": "existing /operator publishing and marketing workspace",
+    "channel_modes": [
+      "AUTO",
+      "MANUAL",
+      "DISABLED"
+    ],
+    "setting_precedence": [
+      "mandatory_safety_authority_and_compatibility_gates",
+      "global_channel_disabled_or_emergency_pause",
+      "explicit_per_content_override",
+      "content_type_profile",
+      "tenant_channel_default"
+    ],
+    "controls": [
+      "channel_selection",
+      "individual_account_selection",
+      "channel_mode",
+      "content_type_profile",
+      "per_content_override",
+      "select_none",
+      "preview_per_channel",
+      "schedule_per_channel",
+      "publish_selected",
+      "cancel_unsent",
+      "retry_reconciled_failures",
+      "pause_distribution",
+      "view_delivery_history",
+      "view_provider_post_url",
+      "view_last_error_and_next_action"
+    ],
+    "default_timezone": "Africa/Johannesburg",
+    "support_tenant_timezones": true,
+    "read_only_credential_cannot_write": true
+  },
+  "channels": [
+    {
+      "id": "website",
+      "formats": [
+        "ARTICLE",
+        "TEXT",
+        "IMAGE",
+        "VIDEO",
+        "LINK"
+      ],
+      "role": "CANONICAL_CONTENT_PUBLISHER",
+      "gate": "EXISTING_PUBLICATION_GOVERNANCE"
+    },
+    {
+      "id": "google_business_profile",
+      "formats": [
+        "TEXT",
+        "LINK",
+        "IMAGE"
+      ],
+      "target": "VERIFIED_BUSINESS_LOCATION",
+      "gate": "CURRENT_PROVIDER_CAPABILITY_AND_PERMISSION"
+    },
+    {
+      "id": "facebook",
+      "formats": [
+        "TEXT",
+        "LINK",
+        "IMAGE",
+        "VIDEO",
+        "REEL"
+      ],
+      "target": "VERIFIED_BUSINESS_PAGE",
+      "gate": "CURRENT_PROVIDER_CAPABILITY_AND_PERMISSION"
+    },
+    {
+      "id": "instagram",
+      "formats": [
+        "IMAGE",
+        "CAROUSEL",
+        "VIDEO",
+        "REEL"
+      ],
+      "target": "VERIFIED_BUSINESS_OR_CREATOR_ACCOUNT",
+      "requires_approved_media": true,
+      "gate": "CURRENT_PROVIDER_CAPABILITY_AND_PERMISSION"
+    },
+    {
+      "id": "linkedin",
+      "formats": [
+        "TEXT",
+        "LINK",
+        "IMAGE",
+        "VIDEO",
+        "DOCUMENT"
+      ],
+      "target": "VERIFIED_COMPANY_PAGE",
+      "gate": "CURRENT_PROVIDER_CAPABILITY_AND_PERMISSION"
+    },
+    {
+      "id": "tiktok",
+      "formats": [
+        "VIDEO"
+      ],
+      "target": "VERIFIED_BUSINESS_ACCOUNT",
+      "requires_approved_video": true,
+      "gate": "CURRENT_PROVIDER_CAPABILITY_AND_PERMISSION"
+    },
+    {
+      "id": "youtube",
+      "formats": [
+        "VIDEO",
+        "SHORT"
+      ],
+      "target": "VERIFIED_BUSINESS_CHANNEL",
+      "requires_approved_video": true,
+      "skip_without_compatible_video": true,
+      "no_article_only_upload": true,
+      "gate": "CURRENT_PROVIDER_CAPABILITY_AND_PERMISSION"
+    },
+    {
+      "id": "threads",
+      "formats": [
+        "TEXT",
+        "LINK",
+        "IMAGE",
+        "VIDEO"
+      ],
+      "target": "VERIFIED_BUSINESS_ACCOUNT",
+      "gate": "CURRENT_PROVIDER_CAPABILITY_AND_PERMISSION"
+    },
+    {
+      "id": "x",
+      "formats": [
+        "TEXT",
+        "LINK",
+        "IMAGE",
+        "VIDEO"
+      ],
+      "target": "VERIFIED_BUSINESS_ACCOUNT",
+      "gate": "CURRENT_PROVIDER_CAPABILITY_AND_PERMISSION"
+    }
+  ],
+  "channel_formats_are_candidate_intent_not_live_provider_guarantees": true,
+  "delivery": {
+    "requires_source_publication_and_public_qa": true,
+    "requires_current_source_validity": true,
+    "requires_current_channel_permission_and_format_validation": true,
+    "requires_approved_variant_and_media_rights": true,
+    "requires_privacy_and_brand_review": true,
+    "requires_explicit_account_identity": true,
+    "requires_current_policy_snapshot": true,
+    "never_backfill_without_explicit_selection": true,
+    "never_publish_placeholder_or_invented_facts": true,
+    "never_infer_delivery_success": true,
+    "automatic_scope": "ONLY_OWNER_ENABLED_CHANNELS_WITH_ALL_EXISTING_GATES_AND_REQUIRED_APPROVALS_PASSED",
+    "identity_fields": [
+      "tenant_id",
+      "canonical_source_content_id",
+      "material_revision_fingerprint",
+      "channel_id",
+      "destination_account_id",
+      "publication_variant_id"
+    ],
+    "record_before_send": true,
+    "single_flight_per_key": true,
+    "unknown_outcome_policy": "RECONCILE_PROVIDER_AND_LEDGER_BEFORE_RETRY",
+    "unchanged_replay": "DUPLICATE_NO_OP",
+    "material_change_policy": "UPDATE_EXISTING_IF_VERIFIED_SUPPORTED_AND_AUTHORIZED_OTHERWISE_LABELED_NEW_REVISION_ONLY_IF_APPROVED",
+    "expiry_check_before_send_or_retry": true,
+    "do_not_retry_blocked_credentials_automatically": true,
+    "states": [
+      "NOT_SELECTED",
+      "DISABLED",
+      "INCOMPATIBLE",
+      "WAITING_APPROVAL",
+      "QUEUED",
+      "SCHEDULED",
+      "EXECUTING",
+      "UNKNOWN_OUTCOME",
+      "PUBLISHED_VERIFIED",
+      "DUPLICATE_NO_OP",
+      "RETRY_REQUIRED",
+      "REVIEW_REQUIRED",
+      "BLOCKED",
+      "CANCELLED",
+      "EXPIRED"
+    ],
+    "receipt_fields": [
+      "event_key",
+      "source_id",
+      "canonical_url",
+      "material_revision_fingerprint",
+      "channel_id",
+      "destination_account_id",
+      "policy_version",
+      "mode",
+      "approved_variant_hash",
+      "scheduled_for",
+      "attempted_at",
+      "state",
+      "provider_post_id",
+      "provider_post_url",
+      "provider_readback",
+      "error",
+      "next_action",
+      "retry_after"
+    ],
+    "no_secrets_in_receipts": true
+  },
+  "water_alerts": {
+    "existing_v4_and_official_source_gates_unchanged": true,
+    "require_final_verified_publication_receipt": true,
+    "new_or_material_update_only": true,
+    "never_publish_secondary_only_or_unverified_restoration": true,
+    "avoid_reposting_expired_alerts": true,
+    "source_and_affected_area_date_status_required": true,
+    "public_article_link_required_where_supported": true,
+    "existing_scheduling_and_acceptance_unchanged": true
+  },
+  "acceptance": [
+    "policy_precedence_and_per_post_override",
+    "selected_channels_only",
+    "youtube_without_video_is_incompatible_no_write",
+    "media_and_source_qa_block_invalid",
+    "channel_auth_and_role_isolation",
+    "auto_enablement_and_manual_approval",
+    "one_successful_channel_does_not_mask_other_failure",
+    "reconcile_uncertain_result_before_retry",
+    "same_event_same_revision_replay_no_write",
+    "material_update_preserves_identity",
+    "expired_notice_not_resent",
+    "private_record_and_secret_redaction",
+    "authenticated_public_readback_id_url_and_durable_receipt",
+    "desktop_and_mobile_dashboard_accessibility",
+    "no_regression_existing_publisher_or_skydive_scope"
+  ]
+}
