@@ -853,14 +853,15 @@ final class MAGOS_Water_Alert_Host_Collector {
 
     static function schedule(){
         if(!self::enabled() || !function_exists('as_has_scheduled_action') || !function_exists('as_schedule_cron_action')) return;
-        // Existing five daily occurrences: 07:15, 10:15, 13:15, 16:15, 19:15 SAST (UTC+2).
+        // Publisher remains 07:15, 10:15, 13:15, 16:15, 19:15 SAST (UTC+2).
+        // Discover 39–45 minutes before the publisher, not after it; allow host queue lag.
         // Stagger the provider actions slightly; each has its own bounded receipt.
         // Action Scheduler is a host queue; actual execution depends on its runner.
-        $minutes=[15,17,19,21];
+        $minutes=[30,32,34,36];
         foreach(array_keys(self::ROUTES) as $i=>$provider){
             $args=[$provider];
             if(!as_has_scheduled_action(self::HOOK,$args,self::GROUP)){
-                as_schedule_cron_action(time()+60,$minutes[$i].' 5,8,11,14,17 * * *',self::HOOK,$args,self::GROUP,true);
+                as_schedule_cron_action(time()+60,$minutes[$i].' 4,7,10,13,16 * * *',self::HOOK,$args,self::GROUP,true);
             }
         }
     }
