@@ -24,9 +24,21 @@ test('host route coverage and bounded fallback are explicit',()=>{
 test('host worker persists progress and reads back before reporting completion',()=>{
  assert.match(source,/IN_PROGRESS/);
  assert.match(source,/update_option\(self::LEDGER,\$ledger,false\)/);
- assert.match(source,/get_option\(self::LEDGER,null\)/);
+ assert.match(source,/MAGOS_Water_Alert_Ledger::fresh\(\)/);
  assert.match(source,/MAGOS_HOST_COLLECTION_READBACK_FAILED/);
  assert.match(source,/DISCOVERY_COMPLETE_REVIEW_REQUIRED/);
  assert.match(source,/as_schedule_cron_action/);
  assert.match(source,/as_has_scheduled_action/);
+});
+
+test('shared ledger merge is authenticated, locked, revision checked and guarded',()=>{
+ const coordinator=full.slice(full.indexOf('final class MAGOS_Water_Alert_Ledger'),full.indexOf('final class MAGOS_Water_Alert_Host_Collector'));
+ assert.match(coordinator,/current_user_can\('manage_options'\)/);
+ assert.match(coordinator,/SELECT GET_LOCK/);
+ assert.match(coordinator,/SELECT RELEASE_LOCK/);
+ assert.match(coordinator,/MAGOS_LEDGER_REVISION_CONFLICT/);
+ assert.match(coordinator,/pre_update_option_/);
+ assert.match(coordinator,/MAGOS_LEDGER_FIELD_NOT_ALLOWED/);
+ assert.match(coordinator,/unset\(\$ledger\['host_collector'\]\)/);
+ assert.doesNotMatch(coordinator,/wp_insert_post\(|wp_update_post\(|::publish\(/);
 });
