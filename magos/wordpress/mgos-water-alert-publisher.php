@@ -393,6 +393,171 @@ MAGOS_Water_Alert_Publisher::init();
  * verification, ACTIVE eligibility, or approval for the old V1 renderer.
  * All receipts are merged into the existing Journal option, not a new ledger.
  */
+/**
+ * Receipt coordination for the existing publisher and host collector.
+ * This is NOT a publication endpoint. No post, acceptance or source facts
+ * are invented here. A named DB advisory lock protects the brief option
+ * read/merge/read-back section, not network fetching or article authoring.
+ */
+final class MAGOS_Water_Alert_Ledger {
+    const OPTION = 'mg_journal_publisher_receipt_v1';
+    const ROUTE = '/water-alert-ledger';
+    private static $lock = null;
+    private static $writing = false;
+
+    static function permission() { return current_user_can('manage_options'); }
+
+    static function lock_name() {
+        global $wpdb;
+        return hash('sha256','mgos-water-receipt|'.DB_NAME.'|'.$wpdb->prefix);
+    }
+
+    static function owns_lock() {
+        global $wpdb;
+        if (!self::$lock) return false;
+        return (string)$wpdb->get_var($wpdb->prepare('SELECT IF(IS_USED_LOCK(%s)=CONNECTION_ID(),1,0)',self::$lock))==='1';
+    }
+
+    static function locked($callback) {
+        global $wpdb;
+        if(self::$lock!==null) throw new RuntimeException('MAGOS_LEDGER_NESTED_LOCK');
+        $name=self::lock_name();
+        // Named connection-scoped advisory lock: SELECT only, no mutating SQL.
+        if((string)$wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 2)',$name))!=='1')
+            throw new RuntimeException('MAGOS_LEDGER_BUSY_RETRY');
+        self::$lock=$name;
+        try {
+            if(!self::owns_lock()) throw new RuntimeException('MAGOS_LEDGER_LOCK_LOST');
+            return $callback();
+        } finally {
+            $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)',$name));
+            self::$lock=null;
+        }
+    }
+
+    static function fresh() {
+        // Non-autoload ledger: invalidate this option's cache before the
+        // locked read, and again on read-back. Never trust a pre-lock cache.
+        wp_cache_delete(self::OPTION,'options');
+        $ledger=get_option(self::OPTION,null);
+        if(!is_array($ledger) || !isset($ledger['schema']) || !is_array($ledger['known_records']??null))
+            throw new RuntimeException('MAGOS_JOURNAL_LEDGER_MISSING_OR_INVALID');
+        return $ledger;
+    }
+
+    static function publisher_fields($ledger) {
+        unset($ledger['host_collector']);
+        return $ledger;
+    }
+
+    static function revision($ledger) {
+        return hash('sha256',serialize(self::publisher_fields($ledger)));
+    }
+
+    // When the collector is active, reject uncoordinated whole-option
+    // replacement of this one ledger. The authenticated merge route is the
+    // supported writer. Leaving the collector off restores legacy writes.
+    static function guard($value,$old) {
+        if(!MAGOS_Water_Alert_Host_Collector::enabled()) return $value;
+        return self::$writing && self::owns_lock() ? $value : $old;
+    }
+
+    static function write($ledger,$writer) {
+        if(!self::owns_lock()) throw new RuntimeException('MAGOS_LEDGER_LOCK_LOST');
+        self::$writing=true;
+        try {$writer();} finally {self::$writing=false;}
+        if(!self::owns_lock() || self::fresh()!==$ledger)
+            throw new RuntimeException('MAGOS_LEDGER_READBACK_FAILED');
+    }
+
+    static function read_route() {
+        try {
+            $ledger=self::fresh();
+            return rest_ensure_response(['revision'=>self::revision($ledger),'publisher'=>self::publisher_fields($ledger)]);
+        } catch(Throwable $e) {
+            return new WP_Error('magos_ledger_read_failed',$e->getMessage(),['status'=>503]);
+        }
+    }
+
+    static function validate_patch($mode,$patch,$ledger) {
+        $common=['known_records','verified_pending','secondary_pending','recent_runs'];
+        $allowed=$mode==='SCHEDULED'?array_merge($common,['scheduled_checkpoint','last_scheduled_receipt','last_observed_scheduler','acceptance']):array_merge($common,['last_inline_receipt']);
+        if(!is_array($patch)||!$patch || count($patch)>count($allowed)) throw new InvalidArgumentException('MAGOS_LEDGER_PATCH_INVALID');
+        foreach($patch as $key=>$value){
+            if(!in_array($key,$allowed,true)||!is_array($value)) throw new InvalidArgumentException('MAGOS_LEDGER_FIELD_NOT_ALLOWED');
+            if(in_array($key,['scheduled_checkpoint','last_scheduled_receipt'],true) && ($value['mode']??null)!=='SCHEDULED')
+                throw new InvalidArgumentException('MAGOS_LEDGER_SCHEDULED_MODE_REQUIRED');
+            if($key==='last_inline_receipt' && !str_starts_with((string)($value['mode']??''),'INLINE'))
+                throw new InvalidArgumentException('MAGOS_LEDGER_INLINE_MODE_REQUIRED');
+            if(in_array($key,$common,true) && ($value!==[] && array_keys($value)!==range(0,count($value)-1))) throw new InvalidArgumentException('MAGOS_LEDGER_LIST_REQUIRED');
+        }
+        if(isset($patch['recent_runs'])&&count($patch['recent_runs'])>5) throw new InvalidArgumentException('MAGOS_LEDGER_RECENT_LIMIT');
+        if(isset($patch['known_records'])){
+            $old=[];foreach($ledger['known_records'] as $record) if(isset($record['post_id'],$record['source_key'])) $old[(int)$record['post_id']]=$record['source_key'];
+            $seen=[];
+            foreach($patch['known_records'] as $record){
+                $id=(int)($record['post_id']??0);$key=$record['source_key']??'';
+                if($id<1 || isset($seen[$id]) || !is_string($key) || !preg_match('/^WATER_ALERT\\|[A-Z0-9_]+\\|[^\\s]+$/D',$key))
+                    throw new InvalidArgumentException('MAGOS_LEDGER_KNOWN_IDENTITY_INVALID');
+                if(isset($old[$id]) && $old[$id]!==$key) throw new InvalidArgumentException('MAGOS_LEDGER_IMMUTABLE_KEY');
+                if(!isset($old[$id]) && get_post_meta($id,'_mgos_water_alert_source_key',true)!==$key)
+                    throw new InvalidArgumentException('MAGOS_LEDGER_SOURCE_KEY_NOT_VERIFIED');
+                $seen[$id]=true;
+            }
+            foreach($old as $id=>$key) if(!isset($seen[$id])) throw new InvalidArgumentException('MAGOS_LEDGER_KNOWN_RECORD_REMOVAL');
+        }
+        if(isset($patch['acceptance'])){
+            $a=$patch['acceptance'];
+            if(count($a)!==2 || !is_bool($a['independent_scheduled_publication']??null) || !is_bool($a['scheduled_replay_no_op']??null) ||
+                ($a['scheduled_replay_no_op']&&!$a['independent_scheduled_publication']) ||
+                !isset($patch['last_scheduled_receipt']))
+                throw new InvalidArgumentException('MAGOS_LEDGER_ACCEPTANCE_SHAPE');
+            foreach($a as $key=>$v) if(($ledger['acceptance'][$key]??false)===true && $v!==true)
+                throw new InvalidArgumentException('MAGOS_LEDGER_ACCEPTANCE_REGRESSION');
+        }
+    }
+
+    static function merge($mode,$expected,$patch) {
+        if(!in_array($mode,['SCHEDULED','INLINE'],true) || !is_string($expected)||!preg_match('/^[a-f0-9]{64}$/D',$expected))
+            throw new InvalidArgumentException('MAGOS_LEDGER_REQUEST_INVALID');
+        return self::locked(function() use($mode,$expected,$patch) {
+            $ledger=self::fresh();
+            if(!hash_equals(self::revision($ledger),$expected)) throw new RuntimeException('MAGOS_LEDGER_REVISION_CONFLICT');
+            self::validate_patch($mode,$patch,$ledger);
+            foreach($patch as $key=>$value)$ledger[$key]=$value;
+            self::write($ledger,function()use($ledger){update_option(self::OPTION,$ledger,false);});
+            return ['revision'=>self::revision($ledger),'written_fields'=>array_keys($patch),'readback'=>true];
+        });
+    }
+
+    static function write_route($request) {
+        try {
+            if(strlen($request->get_body())>262144) throw new InvalidArgumentException('MAGOS_LEDGER_PATCH_TOO_LARGE');
+            $body=$request->get_json_params();
+            if(!is_array($body))throw new InvalidArgumentException('MAGOS_LEDGER_REQUEST_INVALID');
+            return rest_ensure_response(self::merge($body['mode']??null,$body['expected_revision']??null,$body['patch']??null));
+        } catch(InvalidArgumentException $e) {
+            return new WP_Error('magos_ledger_invalid',$e->getMessage(),['status'=>400]);
+        } catch(Throwable $e) {
+            $conflict=in_array($e->getMessage(),['MAGOS_LEDGER_REVISION_CONFLICT','MAGOS_LEDGER_BUSY_RETRY'],true);
+            return new WP_Error($conflict?'magos_ledger_conflict':'magos_ledger_write_failed',$e->getMessage(),['status'=>$conflict?409:503]);
+        }
+    }
+
+    static function register() {
+        register_rest_route('mgos/v1',self::ROUTE,[
+            ['methods'=>'GET','callback'=>[__CLASS__,'read_route'],'permission_callback'=>[__CLASS__,'permission']],
+            ['methods'=>'POST','callback'=>[__CLASS__,'write_route'],'permission_callback'=>[__CLASS__,'permission']]
+        ]);
+    }
+
+    static function init() {
+        add_action('rest_api_init',[__CLASS__,'register']);
+        add_filter('pre_update_option_'.self::OPTION,[__CLASS__,'guard'],10,2);
+    }
+}
+MAGOS_Water_Alert_Ledger::init();
+
 final class MAGOS_Water_Alert_Host_Collector {
     const HOOK = 'mgos_water_alert_host_collect';
     const GROUP = 'magos-water-alert';
@@ -603,21 +768,18 @@ final class MAGOS_Water_Alert_Host_Collector {
     }
 
     static function persist($provider,$record) {
-        // Re-read immediately before every merge. Existing inline/scheduled
-        // receipts, accepted keys, backlog and acceptance flags are never set here.
-        $ledger=get_option(self::LEDGER,null);
-        if(!is_array($ledger) || !isset($ledger['schema']) || !is_array($ledger['known_records']??null)){
-            throw new RuntimeException('MAGOS_JOURNAL_LEDGER_MISSING_OR_INVALID');
-        }
-        if(!isset($ledger['host_collector'])) $ledger['host_collector']=['schema'=>'MAGOS_HOST_COLLECTION_V1','providers'=>[]];
-        if(!is_array($ledger['host_collector']) || ($ledger['host_collector']['schema']??'')!=='MAGOS_HOST_COLLECTION_V1' ||
-            !is_array($ledger['host_collector']['providers']??null)) throw new RuntimeException('MAGOS_HOST_COLLECTION_SCHEMA_CONFLICT');
-        $ledger['host_collector']['providers'][$provider]=$record;
-        update_option(self::LEDGER,$ledger,false);
-        $readback=get_option(self::LEDGER,null);
-        if(($readback['host_collector']['providers'][$provider]??null)!==$record){
-            throw new RuntimeException('MAGOS_HOST_COLLECTION_READBACK_FAILED');
-        }
+        // Shared short critical section: no network requests within this lock.
+        MAGOS_Water_Alert_Ledger::locked(function()use($provider,$record){
+            $ledger=MAGOS_Water_Alert_Ledger::fresh();
+            if(!isset($ledger['host_collector'])) $ledger['host_collector']=['schema'=>'MAGOS_HOST_COLLECTION_V1','providers'=>[]];
+            if(!is_array($ledger['host_collector']) || ($ledger['host_collector']['schema']??'')!=='MAGOS_HOST_COLLECTION_V1' ||
+                !is_array($ledger['host_collector']['providers']??null)) throw new RuntimeException('MAGOS_HOST_COLLECTION_SCHEMA_CONFLICT');
+            $ledger['host_collector']['providers'][$provider]=$record;
+            MAGOS_Water_Alert_Ledger::write($ledger,function()use($ledger){update_option(self::LEDGER,$ledger,false);});
+            $readback=MAGOS_Water_Alert_Ledger::fresh();
+            if(($readback['host_collector']['providers'][$provider]??null)!==$record)
+                throw new RuntimeException('MAGOS_HOST_COLLECTION_READBACK_FAILED');
+        });
     }
 
     static function acquire_lock() {
