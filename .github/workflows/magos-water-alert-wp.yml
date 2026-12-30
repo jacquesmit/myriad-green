@@ -9,6 +9,8 @@ on:
       - 'magos/rules/water-alert-publisher.v1.json'
       - 'magos/tests/wordpress-water-alert-publisher.test.js'
       - 'magos/tests/wordpress-water-alert-plugin-source.test.js'
+      - 'magos/tests/wordpress-water-alert-host-collector.test.js'
+      - 'magos/tests/wordpress-water-alert-host-collector.fixture.php'
       - 'magos/tests/water-alert-publish-runtime.test.js'
       - 'magos/scripts/package-water-alert-plugin.sh'
       - '.github/workflows/magos-water-alert-wp.yml'
@@ -22,6 +24,8 @@ on:
       - 'magos/rules/water-alert-publisher.v1.json'
       - 'magos/tests/wordpress-water-alert-publisher.test.js'
       - 'magos/tests/wordpress-water-alert-plugin-source.test.js'
+      - 'magos/tests/wordpress-water-alert-host-collector.test.js'
+      - 'magos/tests/wordpress-water-alert-host-collector.fixture.php'
       - 'magos/tests/water-alert-publish-runtime.test.js'
       - 'magos/scripts/package-water-alert-plugin.sh'
       - '.github/workflows/magos-water-alert-wp.yml'
@@ -33,6 +37,8 @@ jobs:
       - uses: actions/checkout@v5
       - name: PHP syntax
         run: php -l magos/wordpress/mgos-water-alert-publisher.php
+      - name: Run isolated PHP host collector fixtures
+        run: php magos/tests/wordpress-water-alert-host-collector.fixture.php
       - uses: actions/setup-node@v5
         with:
           node-version: 20
@@ -42,7 +48,7 @@ jobs:
         working-directory: magos
         run: npm install --no-audit --no-fund
       - name: Node publication tests
-        run: node --test magos/tests/wordpress-water-alert-publisher.test.js magos/tests/wordpress-water-alert-plugin-source.test.js magos/tests/water-alert-publish-runtime.test.js
+        run: node --test magos/tests/wordpress-water-alert-publisher.test.js magos/tests/wordpress-water-alert-plugin-source.test.js magos/tests/water-alert-publish-runtime.test.js magos/tests/wordpress-water-alert-host-collector.test.js
       - name: Build reproducible plugin
         run: bash magos/scripts/package-water-alert-plugin.sh
       - name: Verify ZIP contains only reviewed plugin files
