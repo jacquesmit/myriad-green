@@ -2,6 +2,14 @@
 // Isolated fixture test: no WordPress instance, no public writes or network.
 define('ABSPATH', __DIR__);
 define('MAGOS_WATER_ALERT_HOST_COLLECTOR_ENABLED', true);
+define('DB_NAME','fixture-db');
+class FixtureDb { public $prefix='fixture_';public $busy=false;public $owned=false; function prepare($q,$v){return $q;} function get_var($q){if(str_contains($q,'GET_LOCK')){if($this->busy||$this->owned)return 0;$this->owned=true;return 1;} if(str_contains($q,'IS_USED_LOCK'))return $this->owned?1:0;if(str_contains($q,'RELEASE_LOCK')){$this->owned=false;return 1;}throw new RuntimeException('unexpected fixture query');}}
+$GLOBALS['wpdb']=new FixtureDb();
+function wp_cache_delete(...$args){}
+function add_filter(...$args){}
+function current_user_can($cap){return $cap==='manage_options' && !empty($GLOBALS['admin']);}
+function get_post_meta($id,$key,$single){return '';}
+
 $GLOBALS['options']=[
  'mg_journal_publisher_receipt_v1'=>['schema'=>'existing','known_records'=>[['post_id'=>11398,'source_key'=>'WATER_ALERT|JOHANNESBURG_WATER|x:2137831137644843439']],
  'last_inline_receipt'=>['existing'=>true],'last_scheduled_receipt'=>null,'scheduled_checkpoint'=>['status'=>'IN_PROGRESS'],
@@ -16,7 +24,7 @@ function wp_strip_all_tags($value){return strip_tags($value);}
 function wp_generate_uuid4(){return uniqid('fixture-',true);}
 function get_option($key,$default=false){return $GLOBALS['options'][$key]??$default;}
 function add_option($key,$value,$deprecated='',$autoload=null){if(isset($GLOBALS['options'][$key]))return false;$GLOBALS['options'][$key]=$value;return true;}
-function update_option($key,$value,$autoload=null){$GLOBALS['options'][$key]=$value;$GLOBALS['history'][]=$value;return true;}
+function update_option($key,$value,$autoload=null){if($key==='mg_journal_publisher_receipt_v1')$value=MAGOS_Water_Alert_Ledger::guard($value,$GLOBALS['options'][$key]??null);$GLOBALS['options'][$key]=$value;$GLOBALS['history'][]=$value;return true;}
 function delete_option($key){unset($GLOBALS['options'][$key]);return true;}
 function is_wp_error($v){return $v instanceof WP_Error;}
 class WP_Error {function get_error_code(){return 'fixture_error';}function get_error_message(){return 'fixture transport failure';}}
@@ -68,3 +76,32 @@ catch(RuntimeException $e){check(str_contains($e->getMessage(),'LOCKED'),'concur
 delete_option($worker::LOCK);
 foreach($GLOBALS['requests'] as [$url,$args])check($args['sslverify']===true && $args['redirection']===0,'TLS and redirects constrained for '.$url);
 echo "All host collector fixtures passed.\n";
+
+$coordinator='MAGOS_Water_Alert_Ledger';
+check(!$coordinator::permission(),'anonymous ledger REST access refused');
+$GLOBALS['admin']=true;check($coordinator::permission(),'administrator ledger access permitted');
+$initial=$coordinator::fresh();$rev=$coordinator::revision($initial);
+$changed=$initial;$changed['scheduled_checkpoint']=['mode'=>'SCHEDULED','status'=>'INVALID_LEGACY_WRITE'];
+update_option($worker::LEDGER,$changed,false);
+check(get_option($worker::LEDGER)===$initial,'uncoordinated whole option write fails closed');
+$worker::run('CITY_OF_TSHWANE');
+check($coordinator::revision($coordinator::fresh())===$rev,'host-only progress does not stale publisher revision');
+$host=$coordinator::fresh()['host_collector'];
+$GLOBALS['wpdb']->busy=true;
+try{$coordinator::merge('SCHEDULED',$rev,['scheduled_checkpoint'=>['mode'=>'SCHEDULED','status'=>'IN_PROGRESS']]);throw new RuntimeException('fixture contention did not throw');}
+catch(RuntimeException $e){check($e->getMessage()==='MAGOS_LEDGER_BUSY_RETRY','shared busy lock refuses write');}
+$GLOBALS['wpdb']->busy=false;
+try{$coordinator::merge('INLINE',$rev,['scheduled_checkpoint'=>['mode'=>'SCHEDULED','status'=>'IN_PROGRESS']]);throw new RuntimeException('inline incorrectly allowed');}
+catch(InvalidArgumentException $e){check($e->getMessage()==='MAGOS_LEDGER_FIELD_NOT_ALLOWED','inline cannot set scheduled receipt');}
+try{$coordinator::merge('SCHEDULED',$rev,['host_collector'=>[]]);throw new RuntimeException('host override incorrectly allowed');}
+catch(InvalidArgumentException $e){check($e->getMessage()==='MAGOS_LEDGER_FIELD_NOT_ALLOWED','publisher cannot overwrite host collector');}
+$written=$coordinator::merge('SCHEDULED',$rev,['scheduled_checkpoint'=>['mode'=>'SCHEDULED','status'=>'IN_PROGRESS']]);
+check($written['readback']===true && $written['revision']!==$rev,'scheduled patch read back, revision advances');
+check($coordinator::fresh()['host_collector']===$host,'scheduled merge preserves host collector');
+check($coordinator::fresh()['known_records']===$initial['known_records'],'scheduled merge preserves known records');
+try{$coordinator::merge('SCHEDULED',$rev,['scheduled_checkpoint'=>['mode'=>'SCHEDULED','status'=>'PARTIAL']]);throw new RuntimeException('stale revision incorrectly allowed');}
+catch(RuntimeException $e){check($e->getMessage()==='MAGOS_LEDGER_REVISION_CONFLICT','stale publisher revision refused');}
+$inline=$coordinator::merge('INLINE',$written['revision'],['last_inline_receipt'=>['mode'=>'INLINE','status'=>'READ_ONLY']]);
+check($inline['readback'] && $coordinator::fresh()['scheduled_checkpoint']['status']==='IN_PROGRESS','inline write does not modify scheduled checkpoint');
+check(!$GLOBALS['wpdb']->owned,'advisory lock released after validation, conflicts and successful writes');
+echo "All receipt coordination fixtures passed.\n";
