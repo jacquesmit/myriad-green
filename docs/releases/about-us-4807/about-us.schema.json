@@ -1,0 +1,138 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": "https://myriadgreen.co.za/about-us/#webpage",
+      "url": "https://myriadgreen.co.za/about-us/",
+      "name": "About Myriad Green",
+      "description": "Myriad Green installs and repairs irrigation, pumps, filtration and backup water systems. We also unblock drains and investigate water leaks. Our team is based in Pretoria. We serve Centurion, Midrand, Johannesburg, Sandton, Randburg and surrounding areas in Gauteng.",
+      "isPartOf": {
+        "@id": "https://myriadgreen.co.za/#website"
+      },
+      "about": {
+        "@id": "https://myriadgreen.co.za/#organization"
+      }
+    },
+    {
+      "@type": [
+        "LocalBusiness",
+        "HomeAndConstructionBusiness"
+      ],
+      "@id": "https://myriadgreen.co.za/#organization",
+      "name": "Myriad Green",
+      "url": "https://myriadgreen.co.za/",
+      "telephone": "+27629233952",
+      "email": "info@myriadgreen.co.za",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Pretoria",
+        "addressRegion": "Gauteng",
+        "addressCountry": "ZA"
+      },
+      "areaServed": [
+        "Pretoria",
+        "Pretoria East",
+        "Centurion",
+        "Johannesburg",
+        "Sandton",
+        "Midrand",
+        "Randburg",
+        "Moreleta Park",
+        "Garsfontein",
+        "Waterkloof",
+        "Midstream",
+        "Irene",
+        "Gauteng"
+      ],
+      "description": "Myriad Green installs and repairs irrigation, pumps, filtration and backup water systems. We also unblock drains and investigate water leaks. Our team is based in Pretoria. We serve Centurion, Midrand, Johannesburg, Sandton, Randburg and surrounding areas in Gauteng.",
+      "knowsAbout": [
+        "Irrigation systems",
+        "Irrigation repairs",
+        "Sprinkler repairs",
+        "Smart irrigation controllers",
+        "Drain unblocking",
+        "Leak detection support",
+        "Pump systems",
+        "Pressure systems",
+        "JoJo tanks",
+        "Backup water systems",
+        "Rainwater harvesting",
+        "Drainage assessments",
+        "Water-system fault finding",
+        "Irrigation installation Pretoria",
+        "Water filtration"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://myriadgreen.co.za/about-us/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does Myriad Green do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Myriad Green installs and repairs irrigation, pumps, filtration and backup water systems. We also unblock drains and investigate water leaks."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where is Myriad Green based?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Our team is based in Pretoria. We serve Centurion, Midrand, Johannesburg, Sandton, Randburg and surrounding areas in Gauteng."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Myriad Green a general handyman service?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. We specialise in irrigation, drainage, leak detection, pumps and water storage."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Myriad Green repair existing irrigation systems?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. We test controllers, wiring, valves and sprinklers to find out why a zone won’t run or the lawn has dry patches."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Myriad Green install new irrigation systems?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. We plan the zones, pipework and sprinkler positions around the available pressure and flow. We also install controllers and smart timers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Myriad Green work with estates, schools and body corporates?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. We work on shared irrigation, drainage, pumps and water storage for estates, schools and complexes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Myriad Green ask for photos or videos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A photo can help us identify a part or see where water is escaping. If the fault is hidden, we may recommend a paid visit to test the system before quoting."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How should I contact Myriad Green?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Call or WhatsApp 062 923 3952. Include your suburb and a short description of the problem."
+          }
+        }
+      ]
+    }
+  ]
+}
