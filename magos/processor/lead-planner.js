@@ -50,6 +50,40 @@ function evidenceLink(envelope) {
   return envelope.evidence?.[0]?.ref || '';
 }
 
+// Preserve upload references in the private intake record, not as verified files.
+function fluentAttachmentEvidence(envelope) {
+  const inputs = envelope.metadata?.source_metadata?.upload_refs;
+  if (envelope.source !== 'FLUENT_FORMS' || !Array.isArray(inputs) || !inputs.length) {
+    return { fields: {}, review: '' };
+  }
+  const refs = new Set();
+  let rejected = false;
+  for (const ref of inputs) {
+    try {
+      const provider = new URL(evidenceLink(envelope));
+      const url = new URL(ref);
+      if (url.protocol !== 'https:' || url.origin !== provider.origin ||
+          url.username || url.password || url.search || url.hash ||
+          /[|\r\n]/.test(ref)) {
+        rejected = true;
+        continue;
+      }
+      refs.add(url.href);
+    } catch {
+      rejected = true;
+    }
+  }
+  return {
+    fields: {
+      attachment_refs: [...refs].join(' | '),
+      attachment_accessibility: 'UNKNOWN'
+    },
+    review: rejected
+      ? 'Verify omitted upload references against the original Fluent Forms entry.'
+      : ''
+  };
+}
+
 function intakeValues(envelope, match, ids, now) {
   const lead = envelope.payload.lead || {};
   const crmId =
@@ -58,7 +92,8 @@ function intakeValues(envelope, match, ids, now) {
   const opportunityId =
     match.canonical_ids?.opportunity_id ||
     (match.create_opportunity_allowed ? ids.opportunity_id : '');
-  const needsReview = Boolean(match.review_required_after_capture);
+  const attachments = fluentAttachmentEvidence(envelope);
+  const needsReview = Boolean(match.review_required_after_capture || attachments.review);
 
   return {
     intake_id: ids.intake_id,
@@ -79,6 +114,7 @@ function intakeValues(envelope, match, ids, now) {
     service_category: lead.service_category || '',
     urgency: lead.urgency || 'UNKNOWN',
     source_link: evidenceLink(envelope),
+    ...attachments.fields,
     match_status:
       match.status === 'MATCHED'
         ? 'EXACT_MATCH'
@@ -98,7 +134,7 @@ function intakeValues(envelope, match, ids, now) {
               ? 'CREATE_CRM_REVIEW_OPPORTUNITY'
               : 'REVIEW_REQUIRED',
     processing_status: needsReview ? 'REVIEW_REQUIRED' : 'LINKED',
-    review_reason: match.review_reason || '',
+    review_reason: [match.review_reason, attachments.review].filter(Boolean).join(' '),
     last_checked_at: now.toISOString(),
     notes: lead.notes || ''
   };
