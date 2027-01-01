@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Myriad Green</title>
+  <defs>
+    <linearGradient id="leftFold" gradientUnits="userSpaceOnUse" x1="73" y1="146" x2="46" y2="391">
+      <stop offset="0" stop-color="#268f34"/>
+      <stop offset="0.1" stop-color="#66bd2c"/>
+      <stop offset="0.25" stop-color="#a4d92c"/>
+      <stop offset="0.47" stop-color="#c8e333"/>
+      <stop offset="0.68" stop-color="#b9e331"/>
+      <stop offset="0.85" stop-color="#94d32b"/>
+      <stop offset="1" stop-color="#49b739"/>
+    </linearGradient>
+    <linearGradient id="rightFold" gradientUnits="userSpaceOnUse" x1="462" y1="135" x2="473" y2="366">
+      <stop offset="0" stop-color="#c4e536"/>
+      <stop offset="0.17" stop-color="#9dda38"/>
+      <stop offset="0.38" stop-color="#54cd45"/>
+      <stop offset="0.68" stop-color="#0fbd57"/>
+      <stop offset="0.89" stop-color="#00ab52"/>
+      <stop offset="1" stop-color="#008d46"/>
+    </linearGradient>
+    <linearGradient id="leftTurn" gradientUnits="userSpaceOnUse" x1="21" y1="89" x2="183" y2="193">
+      <stop offset="0" stop-color="#daea36"/>
+      <stop offset="0.46" stop-color="#cfe734"/>
+      <stop offset="1" stop-color="#b8e238"/>
+    </linearGradient>
+    <linearGradient id="rightTurn" gradientUnits="userSpaceOnUse" x1="33" y1="110" x2="196" y2="170">
+      <stop offset="0" stop-color="#00b45c"/>
+      <stop offset="0.48" stop-color="#20c254"/>
+      <stop offset="1" stop-color="#81d740"/>
+    </linearGradient>
+    <linearGradient id="span" gradientUnits="userSpaceOnUse" x1="38" y1="395" x2="481" y2="105">
+      <stop offset="0" stop-color="#d7ea34"/>
+      <stop offset="0.23" stop-color="#b5e137"/>
+      <stop offset="0.5" stop-color="#76d741"/>
+      <stop offset="0.8" stop-color="#20c54c"/>
+      <stop offset="1" stop-color="#00b259"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#leftFold)" d="M16 401V115H82V377Z"/>
+  <path fill="url(#rightFold)" d="M496 111V397H430V135Z"/>
+  <path fill="url(#leftTurn)" d="M16 229V111A40 40 0 0 1 77.2 77.08L181.46 142.24A31.75 31.75 0 0 1 147.8 196.09L82 154.97C50 134.97 28 161 16 229Z"/>
+  <path fill="url(#rightTurn)" transform="rotate(180 256 256)" d="M16 229V111A40 40 0 0 1 77.2 77.08L181.46 142.24A31.75 31.75 0 0 1 147.8 196.09L82 154.97C50 134.97 28 161 16 229Z"/>
+  <path fill="url(#span)" d="M16 401C16 390 22 381.39 32 374L432.25 78.82A40 40 0 0 1 496 111C496 122 490 130.61 480 138L79.75 433.18A40 40 0 0 1 16 401Z"/>
+</svg>
